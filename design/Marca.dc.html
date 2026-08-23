@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<style>
+  body { margin:0; background:#EDEDF0; -webkit-font-smoothing:antialiased; }
+  a { color:#1E9E5A; text-decoration:none; }
+  a:hover { color:#177C46; }
+</style>
+</helmet>
+
+<div style="padding:72px;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,sans-serif;color:#1C1C1E;display:flex;flex-direction:column;gap:20px">
+
+  <div style="display:flex;align-items:baseline;gap:16px">
+    <div style="font-size:34px;font-weight:700;letter-spacing:-0.02em">Marca</div>
+    <div style="font-size:15px;color:#8E8E93">Lee y anota PDFs en el navegador. Sin cuenta, sin instalar.</div>
+  </div>
+  <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#A1A1A6;margin-bottom:28px">Acento verde · #1E9E5A · 8 pantallas</div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:72px">
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8E8E93">01 · Empty state</div>
+      <div style="width:1280px;height:820px;border-radius:14px;overflow:hidden;background:#FAFAFA;box-shadow:0 24px 60px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.05);display:flex;flex-direction:column">
+        <div style="flex:0 0 52px;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(255,255,255,.72);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.05)">
+          <div style="display:flex;gap:7px">
+            <div style="width:11px;height:11px;border-radius:99px;background:#DCDCE0"></div>
+            <div style="width:11px;height:11px;border-radius:99px;background:#DCDCE0"></div>
+            <div style="width:11px;height:11px;border-radius:99px;background:#DCDCE0"></div>
+          </div>
+          <div style="font-size:13px;font-weight:600;letter-spacing:-0.01em;margin-left:6px">Marca</div>
+          <div style="flex:1"></div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:#8E8E93">
+            <div style="width:6px;height:6px;border-radius:99px;background:#1E9E5A"></div>Todo local
+          </div>
+          <div style="width:28px;height:28px;border-radius:8px;background:rgba(0,0,0,.04);display:flex;align-items:center;justify-content:center;font-size:14px;color:#6E6E73">⚙</div>
+        </div>
+
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:64px 96px 0">
+          <div style="width:100%;max-width:720px;height:280px;border:1.5px dashed #D4D4D8;border-radius:16px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 1px 2px rgba(0,0,0,.03)">
+            <div style="width:46px;height:56px;border-radius:6px;background:#F2F2F5;border:1px solid #E5E5EA;position:relative">
+              <div style="position:absolute;left:10px;right:10px;top:14px;height:3px;border-radius:9px;background:#DCDCE0"></div>
+              <div style="position:absolute;left:10px;right:16px;top:23px;height:3px;border-radius:9px;background:#DCDCE0"></div>
+              <div style="position:absolute;left:10px;right:12px;top:32px;height:3px;border-radius:9px;background:#DCDCE0"></div>
+            </div>
+            <div style="font-size:22px;font-weight:650;letter-spacing:-0.02em">Arrastra tu PDF aquí</div>
+            <div style="font-size:14px;color:#8E8E93">o <a href="#0" style="color:#1E9E5A;font-weight:550">selecciona un archivo</a></div>
+          </div>
+
+          <div style="width:100%;max-width:720px;margin-top:56px">
+            <div style="font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#A1A1A6;margin-bottom:18px">Recientes</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">
+
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="height:196px;border-radius:12px;background:#FFF;box-shadow:0 4px 14px rgba(0,0,0,.07);padding:16px 14px;display:flex;flex-direction:column;gap:6px">
+                  <div style="font-family:Georgia,serif;font-size:9px;line-height:1.5;color:#3A3A3C">Cuatro</div>
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px;width:80%"></div>
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px"></div>
+                  <div style="height:3px;background:#FFE066;border-radius:9px;width:60%"></div>
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px"></div>
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px;width:70%"></div>
+                </div>
+                <div style="font-size:13px;font-weight:600;letter-spacing:-0.01em">La estación de las contraventanas</div>
+                <div style="font-size:12px;color:#A1A1A6">62 % · ayer</div>
+                <div style="height:3px;border-radius:9px;background:#E5E5EA;overflow:hidden"><div style="width:62%;height:100%;background:#1E9E5A"></div></div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="height:196px;border-radius:12px;background:#FFF;box-shadow:0 4px 14px rgba(0,0,0,.07);padding:16px 14px;display:flex;flex-direction:column;gap:6px">
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px;width:50%"></div>
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px"></div>
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px;width:88%"></div>
+                  <div style="height:3px;background:#A8D8FF;border-radius:9px;width:44%"></div>
+                </div>
+                <div style="font-size:13px;font-weight:600;letter-spacing:-0.01em">Informe anual 2025</div>
+                <div style="font-size:12px;color:#A1A1A6">18 % · 4 mar</div>
+                <div style="height:3px;border-radius:9px;background:#E5E5EA;overflow:hidden"><div style="width:18%;height:100%;background:#1E9E5A"></div></div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="height:196px;border-radius:12px;background:#FFF;box-shadow:0 4px 14px rgba(0,0,0,.07);padding:16px 14px;display:flex;flex-direction:column;gap:6px">
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px;width:70%"></div>
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px"></div>
+                  <div style="height:3px;background:#EDEDF0;border-radius:9px;width:60%"></div>
+                </div>
+                <div style="font-size:13px;font-weight:600;letter-spacing:-0.01em">Contrato de arrendamiento</div>
+                <div style="font-size:12px;color:#A1A1A6">100 % · 28 feb</div>
+                <div style="height:3px;border-radius:9px;background:#E5E5EA;overflow:hidden"><div style="width:100%;height:100%;background:#1E9E5A"></div></div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:10px;opacity:.55">
+                <div style="height:196px;border-radius:12px;border:1.5px dashed #D4D4D8;display:flex;align-items:center;justify-content:center;font-size:26px;color:#C7C7CC;font-weight:300">+</div>
+                <div style="font-size:13px;color:#8E8E93">Añadir otro</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8E8E93">02 · Lector — 3 zonas</div>
+      <div style="width:1280px;height:820px;border-radius:14px;overflow:hidden;background:#F2F2F5;box-shadow:0 24px 60px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.05);display:flex;flex-direction:column;position:relative">
+
+        <div style="flex:0 0 52px;display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(255,255,255,.72);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.05);z-index:3">
+          <div style="display:flex;gap:7px;margin-right:8px">
+            <div style="width:11px;height:11px;border-radius:99px;background:#DCDCE0"></div>
+            <div style="width:11px;height:11px;border-radius:99px;background:#DCDCE0"></div>
+            <div style="width:11px;height:11px;border-radius:99px;background:#DCDCE0"></div>
+          </div>
+          <div style="position:relative;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:rgba(0,0,0,.05);font-size:13px;color:#3A3A3C">◧
+            <div style="position:absolute;top:36px;left:-6px;background:#2C2C2E;color:#FFF;font-size:11px;padding:5px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.22)">Panel lateral <span style="color:#98989D;margin-left:4px">⌘\</span></div>
+          </div>
+          <div style="width:1px;height:22px;background:rgba(0,0,0,.07);margin:0 4px"></div>
+          <div style="display:flex;align-items:center;gap:2px;background:rgba(0,0,0,.045);border-radius:9px;padding:3px">
+            <div style="width:26px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#3A3A3C">−</div>
+            <div style="font-size:12px;font-weight:600;color:#3A3A3C;width:42px;text-align:center;font-variant-numeric:tabular-nums">120 %</div>
+            <div style="width:26px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#3A3A3C">+</div>
+          </div>
+          <div style="display:flex;background:rgba(0,0,0,.045);border-radius:9px;padding:3px;gap:2px">
+            <div style="padding:5px 12px;border-radius:7px;background:#FFF;box-shadow:0 1px 2px rgba(0,0,0,.10);font-size:12px;font-weight:600;color:#1C1C1E">Ancho</div>
+            <div style="padding:5px 12px;border-radius:7px;font-size:12px;font-weight:500;color:#8E8E93">Página</div>
+          </div>
+          <div style="flex:1"></div>
+          <div style="display:flex;align-items:center;gap:8px;width:220px;height:30px;border-radius:8px;background:rgba(0,0,0,.045);padding:0 10px;font-size:13px;color:#A1A1A6">
+            <span style="font-size:12px">⌕</span>Buscar en el documento
+            <div style="flex:1"></div>
+            <span style="font-size:11px;color:#B0B0B5">⌘F</span>
+          </div>
+          <div style="width:30px;height:30px;border-radius:8px;background:rgba(0,0,0,.045);display:flex;align-items:center;justify-content:center;font-size:13px;color:#3A3A3C">◐</div>
+          <div style="display:flex;align-items:center;gap:7px;padding:0 10px;height:30px;border-radius:8px;background:rgba(30,158,90,.09);font-size:12px;font-weight:550;color:#177C46">
+            <div style="width:6px;height:6px;border-radius:99px;background:#1E9E5A"></div>Guardado localmente
+          </div>
+        </div>
+
+        <div style="flex:1;display:flex;min-height:0">
+
+          <div style="width:212px;flex:0 0 212px;background:#FFF;border-right:1px solid rgba(0,0,0,.05);display:flex;flex-direction:column;padding:14px 12px;gap:14px">
+            <div style="display:flex;background:rgba(0,0,0,.045);border-radius:9px;padding:3px;gap:2px">
+              <div style="flex:1;text-align:center;padding:5px 0;border-radius:7px;background:#FFF;box-shadow:0 1px 2px rgba(0,0,0,.10);font-size:12px;font-weight:600">Páginas</div>
+              <div style="flex:1;text-align:center;padding:5px 0;border-radius:7px;font-size:12px;font-weight:500;color:#8E8E93">Índice</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;overflow:hidden">
+              <div style="display:flex;flex-direction:column;gap:5px">
+                <div style="height:150px;border-radius:8px;background:#FFF;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:12px 10px;display:flex;flex-direction:column;gap:5px">
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px;width:60%"></div>
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px"></div>
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px;width:85%"></div>
+                  <div style="height:2px;background:#A8D8FF;border-radius:9px;width:70%"></div>
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px"></div>
+                </div>
+                <div style="font-size:11px;color:#A1A1A6;text-align:center">83</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px">
+                <div style="height:150px;border-radius:8px;background:#FFF;box-shadow:0 0 0 2px #1E9E5A,0 4px 12px rgba(0,0,0,.10);padding:12px 10px;display:flex;flex-direction:column;gap:5px">
+                  <div style="font-family:Georgia,serif;font-size:8px;color:#3A3A3C">Cuatro</div>
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px;width:70%"></div>
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px"></div>
+                  <div style="height:2px;background:#A8E6A3;border-radius:9px;width:80%"></div>
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px"></div>
+                  <div style="height:2px;background:#FFE066;border-radius:9px;width:50%"></div>
+                </div>
+                <div style="font-size:11px;color:#1C1C1E;font-weight:600;text-align:center">84</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;opacity:.9">
+                <div style="height:150px;border-radius:8px;background:#FFF;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:12px 10px;display:flex;flex-direction:column;gap:5px">
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px"></div>
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px;width:75%"></div>
+                  <div style="height:2px;background:#EDEDF0;border-radius:9px"></div>
+                </div>
+                <div style="font-size:11px;color:#A1A1A6;text-align:center">85</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex:1;min-width:0;display:flex;justify-content:center;padding:40px 0 0;overflow:hidden">
+            <div style="width:520px;height:700px;background:#FFF;border-radius:3px;box-shadow:0 10px 34px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.06);padding:60px 56px;font-family:Georgia,'Times New Roman',serif;color:#1C1C1E">
+              <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#A1A1A6;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;margin-bottom:34px">Cuatro</div>
+              <div style="font-size:26px;line-height:1.25;font-weight:400;margin-bottom:30px;letter-spacing:-0.01em">La estación de las contraventanas</div>
+              <div style="font-size:14.5px;line-height:1.85;text-wrap:pretty;display:flex;flex-direction:column;gap:16px">
+                <div>El invierno llegó a la costa antes de lo previsto. Las barcas quedaron amarradas durante semanas y el pueblo aprendió a medir el tiempo por el ruido del viento contra las contraventanas.</div>
+                <div>Mi abuela decía que <span style="background:#A8E6A3;padding:1px 2px;border-radius:2px">el mar no se enfada, que solo cambia de idea</span>. Lo repetía cada mañana mientras colgaba la ropa en el patio, con la certeza de quien ha visto suficientes tormentas para no discutir con ellas.</div>
+                <div>Aquel año, sin embargo, la calma tardó en volver. Los pescadores bajaban al muelle igual, se quedaban mirando el agua un rato y regresaban sin decir nada. Nadie hablaba de pérdidas todavía.</div>
+                <div>Fue en febrero cuando apareció el primer barco extranjero. Traía sal, cuerdas nuevas y noticias de <span style="background:#FFE066;padding:1px 2px;border-radius:2px">un puerto que ninguno de nosotros sabía situar en el mapa</span>.</div>
+              </div>
+              <div style="margin-top:44px;font-size:11px;color:#B0B0B5;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;text-align:center">84</div>
+            </div>
+          </div>
+
+          <div style="width:312px;flex:0 0 312px;background:#FFF;border-left:1px solid rgba(0,0,0,.05);display:flex;flex-direction:column">
+            <div style="padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid rgba(0,0,0,.05)">
+              <div style="display:flex;align-items:center">
+                <div style="font-size:14px;font-weight:650;letter-spacing:-0.01em">Anotaciones</div>
+                <div style="font-size:12px;color:#A1A1A6;margin-left:8px">7</div>
+                <div style="flex:1"></div>
+                <div style="font-size:12px;font-weight:550;color:#1E9E5A">Exportar</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;height:30px;border-radius:8px;background:rgba(0,0,0,.045);padding:0 10px;font-size:13px;color:#A1A1A6"><span style="font-size:12px">⌕</span>Filtrar anotaciones</div>
+              <div style="display:flex;gap:7px;align-items:center">
+                <div style="width:20px;height:20px;border-radius:99px;background:#FFE066;box-shadow:0 0 0 2px #FFF,0 0 0 3.5px #1E9E5A"></div>
+                <div style="width:20px;height:20px;border-radius:99px;background:#A8E6A3"></div>
+                <div style="width:20px;height:20px;border-radius:99px;background:#A8D8FF"></div>
+                <div style="width:20px;height:20px;border-radius:99px;background:#FFB3C7"></div>
+                <div style="width:20px;height:20px;border-radius:99px;background:#D8B8FF"></div>
+                <div style="flex:1"></div>
+                <div style="font-size:11px;color:#A1A1A6">1–5</div>
+              </div>
+            </div>
+            <div style="padding:14px;display:flex;flex-direction:column;gap:16px;overflow:hidden">
+              <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#A1A1A6">Página 84</div>
+              <div style="background:#FAFAFA;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)">
+                <div style="display:flex;gap:10px">
+                  <div style="width:3px;border-radius:9px;background:#A8E6A3;flex:0 0 3px"></div>
+                  <div style="font-family:Georgia,serif;font-size:13px;line-height:1.6;color:#3A3A3C">el mar no se enfada, que solo cambia de idea</div>
+                </div>
+                <div style="font-size:12.5px;line-height:1.55;color:#1C1C1E;background:#FFF;border-radius:8px;padding:10px 11px;box-shadow:0 1px 2px rgba(0,0,0,.05)">Frase clave del capítulo. Recuperar para la reseña.</div>
+                <div style="font-size:11px;color:#A1A1A6">hace 4 min</div>
+              </div>
+              <div style="background:#FAFAFA;border-radius:12px;padding:14px;display:flex;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)">
+                <div style="width:3px;border-radius:9px;background:#FFE066;flex:0 0 3px"></div>
+                <div style="font-family:Georgia,serif;font-size:13px;line-height:1.6;color:#3A3A3C">un puerto que ninguno de nosotros sabía situar en el mapa</div>
+              </div>
+              <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#A1A1A6;margin-top:4px">Página 79</div>
+              <div style="background:#FAFAFA;border-radius:12px;padding:14px;display:flex;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)">
+                <div style="width:3px;border-radius:9px;background:#A8D8FF;flex:0 0 3px"></div>
+                <div style="font-family:Georgia,serif;font-size:13px;line-height:1.6;color:#3A3A3C">aprendió a medir el tiempo por el ruido del viento contra las contraventanas</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <sc-if value="{{ showPwaBanner }}" hint-placeholder-val="{{ true }}">
+          <div style="position:absolute;left:230px;bottom:20px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.86);backdrop-filter:blur(20px);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:4">
+            <div style="width:28px;height:28px;border-radius:8px;background:rgba(30,158,90,.10);display:flex;align-items:center;justify-content:center;font-size:13px;color:#1E9E5A">↓</div>
+            <div>
+              <div style="font-size:13px;font-weight:600;letter-spacing:-0.01em">Instala Marca para acceso offline</div>
+              <div style="font-size:12px;color:#8E8E93">Se añade al Dock. Sigue sin cuenta.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-left:10px">
+              <div style="font-size:12.5px;font-weight:550;color:#8E8E93;padding:6px 10px">Ahora no</div>
+              <div style="font-size:12.5px;font-weight:600;color:#FFF;background:#1E9E5A;padding:7px 14px;border-radius:8px">Instalar</div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:72px;margin-top:24px">
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8E8E93">03 · Subrayado</div>
+      <div style="width:600px;height:520px;border-radius:14px;overflow:hidden;background:#F2F2F5;box-shadow:0 24px 60px rgba(0,0,0,.10);display:flex;justify-content:center;align-items:flex-start;padding-top:36px;position:relative">
+        <div style="width:470px;background:#FFF;border-radius:3px;box-shadow:0 10px 34px rgba(0,0,0,.10);padding:44px 44px;font-family:Georgia,serif;font-size:14.5px;line-height:1.85;color:#1C1C1E;display:flex;flex-direction:column;gap:16px">
+          <div>Aquel año, sin embargo, la calma tardó en volver. Los pescadores bajaban al muelle igual, se quedaban mirando el agua un rato y regresaban sin decir nada. Nadie hablaba de pérdidas todavía.</div>
+          <div>Fue en febrero cuando apareció el primer barco extranjero. <span style="background:#C9DDFF;padding:1px 2px">Traía sal, cuerdas nuevas y noticias de un puerto que ninguno de nosotros sabía situar en el mapa.</span></div>
+          <div style="margin-top:88px">Nadie preguntó de dónde venía. Descargaron durante dos días con la misma calma con la que se descarga cualquier cosa, y al tercero el muelle volvió a quedarse vacío.</div>
+        </div>
+        <div style="position:absolute;top:250px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#FFF;border-radius:12px;padding:9px 12px;box-shadow:0 16px 40px rgba(0,0,0,.20),0 2px 6px rgba(0,0,0,.08)">
+          <div style="display:flex;gap:8px">
+            <div style="width:22px;height:22px;border-radius:99px;background:#FFE066;box-shadow:0 0 0 1px rgba(0,0,0,.05)"></div>
+            <div style="width:22px;height:22px;border-radius:99px;background:#A8E6A3;box-shadow:0 0 0 1px rgba(0,0,0,.05)"></div>
+            <div style="width:22px;height:22px;border-radius:99px;background:#A8D8FF;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 0 0 3px #1E9E5A"></div>
+            <div style="width:22px;height:22px;border-radius:99px;background:#FFB3C7;box-shadow:0 0 0 1px rgba(0,0,0,.05)"></div>
+            <div style="width:22px;height:22px;border-radius:99px;background:#D8B8FF;box-shadow:0 0 0 1px rgba(0,0,0,.05)"></div>
+          </div>
+          <div style="width:1px;height:20px;background:rgba(0,0,0,.08)"></div>
+          <div style="width:26px;height:26px;border-radius:7px;background:rgba(0,0,0,.045);display:flex;align-items:center;justify-content:center;font-size:12px;color:#3A3A3C">✎</div>
+          <div style="width:26px;height:26px;border-radius:7px;background:rgba(0,0,0,.045);display:flex;align-items:center;justify-content:center;font-size:12px;color:#3A3A3C">⧉</div>
+        </div>
+        <div style="position:absolute;top:306px;left:50%;transform:translateX(-50%);background:#2C2C2E;color:#FFF;font-size:11px;padding:5px 9px;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.22)">Colores <span style="color:#98989D;margin-left:4px">1–5</span></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8E8E93">04 · Nota adjunta</div>
+      <div style="width:600px;height:520px;border-radius:14px;overflow:hidden;background:#F2F2F5;box-shadow:0 24px 60px rgba(0,0,0,.10);display:flex;position:relative">
+        <div style="flex:1;padding:44px 0 0 40px;overflow:hidden">
+          <div style="width:340px;background:#FFF;border-radius:3px;box-shadow:0 10px 34px rgba(0,0,0,.08);padding:36px 32px;font-family:Georgia,serif;font-size:13px;line-height:1.85;color:#3A3A3C">Mi abuela decía que <span style="background:#A8E6A3;padding:1px 2px">el mar no se enfada, que solo cambia de idea</span>. Lo repetía cada mañana mientras colgaba la ropa en el patio.</div>
+        </div>
+        <div style="width:320px;flex:0 0 320px;background:#FFF;box-shadow:-10px 0 40px rgba(0,0,0,.10);display:flex;flex-direction:column;padding:18px;gap:16px">
+          <div style="display:flex;align-items:center">
+            <div style="font-size:14px;font-weight:650;letter-spacing:-0.01em">Nota</div>
+            <div style="flex:1"></div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#1E9E5A;font-weight:550"><div style="width:5px;height:5px;border-radius:99px;background:#1E9E5A"></div>Guardando</div>
+            <div style="width:24px;height:24px;border-radius:7px;background:rgba(0,0,0,.045);display:flex;align-items:center;justify-content:center;font-size:12px;color:#6E6E73;margin-left:10px">✕</div>
+          </div>
+          <div style="background:#F5F5F7;border-radius:10px;padding:12px 13px;display:flex;gap:10px">
+            <div style="width:3px;border-radius:9px;background:#A8E6A3;flex:0 0 3px"></div>
+            <div style="font-family:Georgia,serif;font-size:13px;line-height:1.6;color:#3A3A3C">el mar no se enfada, que solo cambia de idea</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:13.5px;line-height:1.6;color:#1C1C1E">Frase clave del capítulo. Recuperar para la reseña<span style="display:inline-block;width:1.5px;height:15px;background:#1E9E5A;vertical-align:-3px;margin-left:1px"></span></div>
+          </div>
+          <div style="font-size:11px;color:#A1A1A6;border-top:1px solid rgba(0,0,0,.06);padding-top:12px">Página 84 · guardado automáticamente</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8E8E93">05 · Anotaciones vacío</div>
+      <div style="width:312px;height:520px;border-radius:14px;overflow:hidden;background:#FFF;box-shadow:0 24px 60px rgba(0,0,0,.10);display:flex;flex-direction:column">
+        <div style="padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid rgba(0,0,0,.05)">
+          <div style="display:flex;align-items:center">
+            <div style="font-size:14px;font-weight:650;letter-spacing:-0.01em">Anotaciones</div>
+            <div style="flex:1"></div>
+            <div style="font-size:12px;font-weight:550;color:#C7C7CC">Exportar</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;height:30px;border-radius:8px;background:rgba(0,0,0,.035);padding:0 10px;font-size:13px;color:#C7C7CC"><span style="font-size:12px">⌕</span>Filtrar anotaciones</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 40px;text-align:center">
+          <div style="display:flex;gap:6px">
+            <div style="width:18px;height:18px;border-radius:99px;background:#FFE066;opacity:.5"></div>
+            <div style="width:18px;height:18px;border-radius:99px;background:#A8E6A3;opacity:.5"></div>
+            <div style="width:18px;height:18px;border-radius:99px;background:#A8D8FF;opacity:.5"></div>
+          </div>
+          <div style="font-size:14px;font-weight:600;letter-spacing:-0.01em">Aún no hay subrayados</div>
+          <div style="font-size:12.5px;line-height:1.55;color:#8E8E93">Selecciona cualquier texto de la página y elige un color. Aparecerá aquí.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:72px;margin-top:24px">
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8E8E93">06 · Ajustes</div>
+      <div style="width:380px;height:700px;border-radius:14px;overflow:hidden;background:#FFF;box-shadow:0 24px 60px rgba(0,0,0,.10);display:flex;flex-direction:column;padding:20px;gap:22px">
+        <div style="display:flex;align-items:center">
+          <div style="font-size:19px;font-weight:700;letter-spacing:-0.02em">Ajustes</div>
+          <div style="flex:1"></div>
+          <div style="width:26px;height:26px;border-radius:7px;background:rgba(0,0,0,.045);display:flex;align-items:center;justify-content:center;font-size:12px;color:#6E6E73">✕</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#A1A1A6">Almacenamiento</div>
+          <div style="background:#FAFAFA;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:baseline"><div style="font-size:22px;font-weight:650;letter-spacing:-0.02em">184 MB</div><div style="font-size:12.5px;color:#8E8E93;margin-left:7px">de 2 GB disponibles</div></div>
+            <div style="height:6px;border-radius:9px;background:#E5E5EA;overflow:hidden"><div style="width:9%;height:100%;background:#1E9E5A"></div></div>
+            <div style="font-size:12px;color:#8E8E93">3 documentos · 42 anotaciones · todo en este dispositivo</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#A1A1A6">Tema</div>
+          <div style="display:flex;background:rgba(0,0,0,.045);border-radius:10px;padding:3px;gap:2px">
+            <div style="flex:1;text-align:center;padding:7px 0;border-radius:8px;background:#FFF;box-shadow:0 1px 2px rgba(0,0,0,.10);font-size:13px;font-weight:600">Claro</div>
+            <div style="flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:13px;font-weight:500;color:#8E8E93">Oscuro</div>
+            <div style="flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:13px;font-weight:500;color:#8E8E93">Sistema</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#A1A1A6">Documentos</div>
+          <div style="display:flex;flex-direction:column;background:#FAFAFA;border-radius:12px;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.05)">
+              <div style="width:26px;height:32px;border-radius:4px;background:#FFF;box-shadow:0 1px 3px rgba(0,0,0,.10)"></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:600;letter-spacing:-0.01em">La estación de las contraventanas</div><div style="font-size:11.5px;color:#A1A1A6">142 MB · 38 anotaciones</div></div>
+              <div style="font-size:13px;color:#C7C7CC">✕</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.05)">
+              <div style="width:26px;height:32px;border-radius:4px;background:#FFF;box-shadow:0 1px 3px rgba(0,0,0,.10)"></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:600;letter-spacing:-0.01em">Informe anual 2025</div><div style="font-size:11.5px;color:#A1A1A6">38 MB · 4 anotaciones</div></div>
+              <div style="font-size:13px;color:#C7C7CC">✕</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 14px">
+              <div style="width:26px;height:32px;border-radius:4px;background:#FFF;box-shadow:0 1px 3px rgba(0,0,0,.10)"></div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:600;letter-spacing:-0.01em">Contrato de arrendamiento</div><div style="font-size:11.5px;color:#A1A1A6">4 MB · sin anotaciones</div></div>
+              <div style="font-size:13px;color:#C7C7CC">✕</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <div style="flex:1;text-align:center;padding:10px 0;border-radius:8px;background:rgba(0,0,0,.045);font-size:13px;font-weight:600;color:#1C1C1E">Exportar todo</div>
+          <div style="flex:1;text-align:center;padding:10px 0;border-radius:8px;background:rgba(0,0,0,.045);font-size:13px;font-weight:600;color:#C0342B">Borrar datos</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;opacity:.55">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#A1A1A6">Sincronización entre dispositivos</div>
+            <div style="font-size:10px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#8E8E93;background:rgba(0,0,0,.06);padding:3px 7px;border-radius:6px">Pronto</div>
+          </div>
+          <div style="font-size:12.5px;line-height:1.55;color:#8E8E93">Tus anotaciones seguirán siendo tuyas: cifradas en el dispositivo antes de salir.</div>
+        </div>
+
+        <div style="flex:1"></div>
+        <div style="font-size:11px;color:#C7C7CC">Marca 1.0 · funciona sin conexión</div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8E8E93">07 · Móvil — lector y bottom sheet</div>
+      <div style="display:flex;gap:32px">
+
+        <div style="width:390px;height:700px;border-radius:26px;overflow:hidden;background:#F2F2F5;box-shadow:0 24px 60px rgba(0,0,0,.12);display:flex;flex-direction:column;position:relative">
+          <div style="flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600;color:#1C1C1E">
+            <div>9:41</div><div style="display:flex;gap:5px;color:#3A3A3C">▮▮▮</div>
+          </div>
+          <div style="flex:0 0 46px;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(255,255,255,.74);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.05)">
+            <div style="font-size:15px;color:#1E9E5A">‹</div>
+            <div style="flex:1;font-size:13px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">La estación de las contraventanas</div>
+            <div style="font-size:13px;color:#3A3A3C">⌕</div>
+            <div style="font-size:13px;color:#3A3A3C">◐</div>
+          </div>
+          <div style="flex:1;padding:14px 14px 0;overflow:hidden">
+            <div style="background:#FFF;border-radius:4px;box-shadow:0 8px 26px rgba(0,0,0,.09);padding:30px 26px;font-family:Georgia,serif;font-size:13.5px;line-height:1.85;color:#1C1C1E;display:flex;flex-direction:column;gap:14px;height:100%">
+              <div style="font-size:20px;line-height:1.25;font-family:Georgia,serif">La estación de las contraventanas</div>
+              <div>El invierno llegó a la costa antes de lo previsto. Las barcas quedaron amarradas durante semanas y el pueblo aprendió a medir el tiempo por el ruido del viento contra las contraventanas.</div>
+              <div>Mi abuela decía que <span style="background:#A8E6A3;padding:1px 2px">el mar no se enfada, que solo cambia de idea</span>. Lo repetía cada mañana mientras colgaba la ropa en el patio, con la certeza de quien ha visto suficientes tormentas.</div>
+              <div>Aquel año, sin embargo, la calma tardó en volver.</div>
+            </div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:64px;background:rgba(255,255,255,.78);backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,.05);display:flex;align-items:center;justify-content:space-around;padding:0 26px">
+            <div style="font-size:15px;color:#3A3A3C">◧</div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:550;color:#177C46;background:rgba(30,158,90,.10);padding:6px 11px;border-radius:99px"><div style="width:5px;height:5px;border-radius:99px;background:#1E9E5A"></div>Guardado</div>
+            <div style="font-size:15px;color:#3A3A3C">✎</div>
+            <div style="font-size:15px;color:#3A3A3C">⚙</div>
+          </div>
+        </div>
+
+        <div style="width:390px;height:700px;border-radius:26px;overflow:hidden;background:#1C1C1E;box-shadow:0 24px 60px rgba(0,0,0,.12);display:flex;flex-direction:column;position:relative">
+          <div style="flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600;color:#F2F2F5">
+            <div>9:41</div><div style="display:flex;gap:5px;color:#C7C7CC">▮▮▮</div>
+          </div>
+          <div style="flex:1;padding:0 14px;opacity:.32;overflow:hidden">
+            <div style="background:#2C2C2E;border-radius:4px;padding:26px;font-family:Georgia,serif;font-size:13px;line-height:1.85;color:#D1D1D6;height:100%">Fue en febrero cuando apareció el primer barco extranjero. Traía sal, cuerdas nuevas y noticias de un puerto que ninguno de nosotros sabía situar en el mapa.</div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;background:#242426;border-radius:20px 20px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.45);padding:12px 16px 26px;display:flex;flex-direction:column;gap:16px;max-height:72%">
+            <div style="width:38px;height:4px;border-radius:9px;background:#48484A;align-self:center"></div>
+            <div style="display:flex;align-items:center">
+              <div style="font-size:15px;font-weight:650;color:#F2F2F5;letter-spacing:-0.01em">Anotaciones</div>
+              <div style="font-size:12px;color:#8E8E93;margin-left:8px">7</div>
+              <div style="flex:1"></div>
+              <div style="font-size:12.5px;font-weight:550;color:#34C77B">Exportar</div>
+            </div>
+            <div style="display:flex;gap:7px;align-items:center">
+              <div style="width:20px;height:20px;border-radius:99px;background:#FFE066;box-shadow:0 0 0 2px #242426,0 0 0 3.5px #34C77B"></div>
+              <div style="width:20px;height:20px;border-radius:99px;background:#A8E6A3"></div>
+              <div style="width:20px;height:20px;border-radius:99px;background:#A8D8FF"></div>
+              <div style="width:20px;height:20px;border-radius:99px;background:#FFB3C7"></div>
+              <div style="width:20px;height:20px;border-radius:99px;background:#D8B8FF"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8E8E93">Página 84</div>
+              <div style="background:#2C2C2E;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;gap:10px">
+                  <div style="width:3px;border-radius:9px;background:#A8E6A3;flex:0 0 3px"></div>
+                  <div style="font-family:Georgia,serif;font-size:13px;line-height:1.6;color:#D1D1D6">el mar no se enfada, que solo cambia de idea</div>
+                </div>
+                <div style="font-size:12.5px;line-height:1.55;color:#F2F2F5;background:#38383A;border-radius:8px;padding:10px 11px">Frase clave del capítulo. Recuperar para la reseña.</div>
+              </div>
+              <div style="background:#2C2C2E;border-radius:12px;padding:14px;display:flex;gap:10px">
+                <div style="width:3px;border-radius:9px;background:#FFE066;flex:0 0 3px"></div>
+                <div style="font-family:Georgia,serif;font-size:13px;line-height:1.6;color:#D1D1D6">un puerto que ninguno de nosotros sabía situar en el mapa</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:24px">
+    <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8E8E93">08 · Lector — modo oscuro</div>
+    <div style="width:1280px;height:760px;border-radius:14px;overflow:hidden;background:#1C1C1E;box-shadow:0 24px 60px rgba(0,0,0,.18);display:flex;flex-direction:column">
+      <div style="flex:0 0 52px;display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(44,44,46,.72);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.07)">
+        <div style="display:flex;gap:7px;margin-right:8px">
+          <div style="width:11px;height:11px;border-radius:99px;background:#48484A"></div>
+          <div style="width:11px;height:11px;border-radius:99px;background:#48484A"></div>
+          <div style="width:11px;height:11px;border-radius:99px;background:#48484A"></div>
+        </div>
+        <div style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:13px;color:#D1D1D6">◧</div>
+        <div style="display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.07);border-radius:9px;padding:3px">
+          <div style="width:26px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#D1D1D6">−</div>
+          <div style="font-size:12px;font-weight:600;color:#F2F2F5;width:42px;text-align:center;font-variant-numeric:tabular-nums">120 %</div>
+          <div style="width:26px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#D1D1D6">+</div>
+        </div>
+        <div style="display:flex;background:rgba(255,255,255,.07);border-radius:9px;padding:3px;gap:2px">
+          <div style="padding:5px 12px;border-radius:7px;background:#48484A;font-size:12px;font-weight:600;color:#FFF">Ancho</div>
+          <div style="padding:5px 12px;border-radius:7px;font-size:12px;font-weight:500;color:#8E8E93">Página</div>
+        </div>
+        <div style="flex:1"></div>
+        <div style="display:flex;align-items:center;gap:8px;width:220px;height:30px;border-radius:8px;background:rgba(255,255,255,.07);padding:0 10px;font-size:13px;color:#8E8E93"><span style="font-size:12px">⌕</span>Buscar<div style="flex:1"></div><span style="font-size:11px;color:#6E6E73">⌘F</span></div>
+        <div style="width:30px;height:30px;border-radius:8px;background:rgba(52,199,123,.16);display:flex;align-items:center;justify-content:center;font-size:13px;color:#34C77B">◐</div>
+        <div style="display:flex;align-items:center;gap:7px;padding:0 10px;height:30px;border-radius:8px;background:rgba(52,199,123,.14);font-size:12px;font-weight:550;color:#34C77B"><div style="width:6px;height:6px;border-radius:99px;background:#34C77B"></div>Guardado localmente</div>
+      </div>
+
+      <div style="flex:1;display:flex;min-height:0">
+        <div style="width:212px;flex:0 0 212px;background:#242426;border-right:1px solid rgba(255,255,255,.06);padding:14px 12px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;background:rgba(255,255,255,.07);border-radius:9px;padding:3px;gap:2px">
+            <div style="flex:1;text-align:center;padding:5px 0;border-radius:7px;font-size:12px;font-weight:500;color:#8E8E93">Páginas</div>
+            <div style="flex:1;text-align:center;padding:5px 0;border-radius:7px;background:#48484A;font-size:12px;font-weight:600;color:#FFF">Índice</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;font-size:12.5px">
+            <div style="padding:7px 8px;border-radius:7px;color:#8E8E93">Uno · La casa del muelle</div>
+            <div style="padding:7px 8px;border-radius:7px;color:#8E8E93">Dos · Cartas sin sello</div>
+            <div style="padding:7px 8px;border-radius:7px;color:#8E8E93">Tres · Marzo</div>
+            <div style="padding:7px 8px;border-radius:7px;background:rgba(52,199,123,.14);color:#34C77B;font-weight:600">Cuatro · La estación de las contraventanas</div>
+            <div style="padding:7px 8px;border-radius:7px;color:#8E8E93">Cinco · El mapa prestado</div>
+          </div>
+        </div>
+
+        <div style="flex:1;min-width:0;display:flex;justify-content:center;padding:40px 0 0;background:#1C1C1E;overflow:hidden">
+          <div style="width:520px;background:#2C2C2E;border-radius:3px;box-shadow:0 10px 34px rgba(0,0,0,.4);padding:56px 52px;font-family:Georgia,serif;color:#E5E5EA">
+            <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#8E8E93;font-family:-apple-system,BlinkMacSystemFont,sans-serif;margin-bottom:30px">Cuatro</div>
+            <div style="font-size:26px;line-height:1.25;margin-bottom:28px">La estación de las contraventanas</div>
+            <div style="font-size:14.5px;line-height:1.85;display:flex;flex-direction:column;gap:16px">
+              <div>El invierno llegó a la costa antes de lo previsto. Las barcas quedaron amarradas durante semanas y el pueblo aprendió a medir el tiempo por el ruido del viento contra las contraventanas.</div>
+              <div>Mi abuela decía que <span style="background:rgba(168,230,163,.28);color:#FFF;padding:1px 2px;border-radius:2px">el mar no se enfada, que solo cambia de idea</span>. Lo repetía cada mañana mientras colgaba la ropa en el patio, con la certeza de quien ha visto suficientes tormentas para no discutir con ellas.</div>
+              <div>Fue en febrero cuando apareció el primer barco extranjero. Traía sal, cuerdas nuevas y noticias de <span style="background:rgba(255,224,102,.24);color:#FFF;padding:1px 2px;border-radius:2px">un puerto que ninguno de nosotros sabía situar en el mapa</span>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="width:312px;flex:0 0 312px;background:#242426;border-left:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column">
+          <div style="padding:16px;display:flex;align-items:center;border-bottom:1px solid rgba(255,255,255,.06)">
+            <div style="font-size:14px;font-weight:650;color:#F2F2F5;letter-spacing:-0.01em">Anotaciones</div>
+            <div style="flex:1"></div>
+            <div style="font-size:12px;font-weight:550;color:#34C77B">Exportar</div>
+          </div>
+          <div style="padding:14px;display:flex;flex-direction:column;gap:14px">
+            <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8E8E93">Página 84</div>
+            <div style="background:#2C2C2E;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:10px">
+                <div style="width:3px;border-radius:9px;background:#A8E6A3;flex:0 0 3px"></div>
+                <div style="font-family:Georgia,serif;font-size:13px;line-height:1.6;color:#D1D1D6">el mar no se enfada, que solo cambia de idea</div>
+              </div>
+              <div style="font-size:12.5px;line-height:1.55;color:#F2F2F5;background:#38383A;border-radius:8px;padding:10px 11px">Frase clave del capítulo. Recuperar para la reseña.</div>
+            </div>
+            <div style="background:#2C2C2E;border-radius:12px;padding:14px;display:flex;gap:10px">
+              <div style="width:3px;border-radius:9px;background:#FFE066;flex:0 0 3px"></div>
+              <div style="font-family:Georgia,serif;font-size:13px;line-height:1.6;color:#D1D1D6">un puerto que ninguno de nosotros sabía situar en el mapa</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showPwaBanner&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Estados&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    return { showPwaBanner: this.props.showPwaBanner ?? true };
+  }
+}
+</script>
+</body>
+</html>

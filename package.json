@@ -1,0 +1,40 @@
+{
+  "name": "marca",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Lee y anota PDFs en el navegador. Sin cuenta, sin instalar.",
+  "packageManager": "pnpm@11.15.0",
+  "scripts": {
+    "dev": "node scripts/sync-pdfjs-assets.mjs && vite",
+    "build": "node scripts/sync-pdfjs-assets.mjs && tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "typecheck": "tsc -b --noEmit",
+    "sync:pdfjs": "node scripts/sync-pdfjs-assets.mjs",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "dexie": "4.4.5",
+    "dexie-react-hooks": "4.4.0",
+    "pdfjs-dist": "6.2.108",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "zustand": "5.0.15"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "26.2.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "@vitejs/plugin-react": "6.1.0",
+    "oxlint": "1.79.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "7.0.2",
+    "vite": "8.2.2",
+    "vite-plugin-pwa": "1.3.0"
+  }
+}

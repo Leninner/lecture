@@ -1,0 +1,128 @@
+import type { SVGProps } from 'react'
+
+function Glyph({ children, ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {children}
+    </svg>
+  )
+}
+
+export const SunIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" />
+  </Glyph>
+)
+
+export const MoonIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M20 13.4A8 8 0 1 1 10.6 4a6.5 6.5 0 0 0 9.4 9.4Z" />
+  </Glyph>
+)
+
+export const ContrastIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none" />
+  </Glyph>
+)
+
+export const PlusIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Glyph>
+)
+
+export const CloseIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Glyph>
+)
+
+export const LockIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5" />
+    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+  </Glyph>
+)
+
+export const AlertIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5v5.5M12 16.2v.3" />
+  </Glyph>
+)
+
+export const ArrowRightIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M5 12h13M13 6.5 18.5 12 13 17.5" />
+  </Glyph>
+)
+
+/** Hoja de papel con renglones: la usan el estado vacío y la portada ausente. */
+export const PageIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M6 3.5h7.5L18 8v12.5H6z" />
+    <path d="M13.5 3.5V8H18" />
+    <path d="M8.75 12h6.5M8.75 15h6.5M8.75 18h4" strokeWidth={1.3} />
+  </Glyph>
+)
+
+/** Panel lateral: el marco con la columna izquierda ocupada. */
+export const PanelIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+    <path d="M9.5 4.5v15" />
+    <path d="M3.5 4.5h6v15h-6z" fill="currentColor" fillOpacity="0.16" stroke="none" />
+  </Glyph>
+)
+
+export const SearchIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <circle cx="11" cy="11" r="6.2" />
+    <path d="m15.6 15.6 4 4" />
+  </Glyph>
+)
+
+export const MinusIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M5 12h14" />
+  </Glyph>
+)
+
+export const ArrowLeftIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M19 12H6M11 5.5 5.5 12 11 18.5" />
+  </Glyph>
+)
+
+export const ChevronUpIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="m6.5 14.5 5.5-5.5 5.5 5.5" />
+  </Glyph>
+)
+
+export const ChevronDownIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="m6.5 9.5 5.5 5.5 5.5-5.5" />
+  </Glyph>
+)
+
+/** Índice: renglones con marcadores, para distinguirlo de las miniaturas. */
+export const OutlineIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M9 6.5h11M9 12h11M9 17.5h7" />
+    <path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" strokeWidth={2.2} />
+  </Glyph>
+)
