@@ -13,6 +13,7 @@
     "typecheck": "tsc -b --noEmit",
     "sync:pdfjs": "node scripts/sync-pdfjs-assets.mjs",
     "fixture:scan": "node scripts/make-scan-fixture.mjs",
+    "icons": "node scripts/make-icons.mjs",
     "test": "playwright test",
     "test:ui": "playwright test --ui"
   },
@@ -36,6 +37,7 @@
     "tailwindcss": "4.3.3",
     "typescript": "7.0.2",
     "vite": "8.2.2",
-    "vite-plugin-pwa": "1.3.0"
+    "vite-plugin-pwa": "1.3.0",
+    "workbox-window": "7.4.1"
   }
 }

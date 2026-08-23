@@ -21,6 +21,15 @@ export function formatBytes(bytes: number): string {
 
 export const formatPercent = (ratio: number): string => percentFmt.format(ratio)
 
+const longDate = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
+
+/** «4 de marzo de 2026». Va en la cabecera de lo exportado. */
+export const formatDate = (epoch: number): string => longDate.format(new Date(epoch))
+
 const DAY = 86_400_000
 
 /** «hoy» · «ayer» · «hace 3 días» · «4 mar» · «28 feb 2024» — como el design. */

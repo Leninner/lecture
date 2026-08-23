@@ -124,6 +124,13 @@ export const useImports = create<ImportStore>()((set, get) => {
       // y el hilo principal se nota.
       for (const { file, job } of queued) {
         if (!isPdf(file)) {
+          if (/\.json$/i.test(file.name)) {
+            patch(job.id, {
+              kind: 'failed',
+              message: 'Eso parece una copia de Marca: se importa desde Ajustes.',
+            })
+            continue
+          }
           patch(job.id, { kind: 'failed', message: 'No es un PDF.' })
           continue
         }

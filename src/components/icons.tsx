@@ -169,3 +169,40 @@ export const UnlinkIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M4 4l16 16" />
   </Glyph>
 )
+
+export const SettingsIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20" />
+    <circle cx="15" cy="7.5" r="2.3" />
+    <circle cx="9" cy="16.5" r="2.3" />
+  </Glyph>
+)
+
+export const DownloadIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5" />
+    <path d="M4.5 17v1.5A2 2 0 0 0 6.5 20.5h11a2 2 0 0 0 2-2V17" />
+  </Glyph>
+)
+
+export const UploadIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M12 15.5v-11M7.5 8.5 12 4l4.5 4.5" />
+    <path d="M4.5 17v1.5A2 2 0 0 0 6.5 20.5h11a2 2 0 0 0 2-2V17" />
+  </Glyph>
+)
+
+export const RefreshIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M20 12a8 8 0 1 1-2.6-5.9" />
+    <path d="M20 4v4.5h-4.5" />
+  </Glyph>
+)
+
+/** Prefijo de comando en la paleta: la tecla ⌘ dibujada. */
+export const CommandIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M9 9h6v6H9z" />
+    <path d="M9 9V7a2 2 0 1 0-2 2h2ZM15 9V7a2 2 0 1 1 2 2h-2ZM9 15v2a2 2 0 1 1-2-2h2ZM15 15v2a2 2 0 1 0 2-2h-2Z" />
+  </Glyph>
+)

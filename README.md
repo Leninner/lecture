@@ -1,6 +1,7 @@
 # Marca
 
-Lee y anota PDFs en el navegador. Sin cuenta, sin instalar, sin servidor.
+Lee y anota PDFs en el navegador. Sin cuenta, sin servidor. Se puede instalar
+como aplicación y funciona entera sin conexión.
 
 Todo —documentos y anotaciones— vive en IndexedDB en el propio dispositivo.
 En runtime la app no hace **ninguna** petición fuera de su origen; hay un test
@@ -24,7 +25,7 @@ minors.
 src/lib/        datos y PDF: esquema Dexie, capa pdf.js, texto, búsqueda, formato
 src/store/      estado global (zustand): tema, cola de importación, ruta, lector
 src/components/ primitivas de UI compartidas
-src/features/   pantallas: biblioteca y lector
+src/features/   pantallas: biblioteca, lector y ajustes
 design/         el design original del que sale el sistema visual
 tests/          Playwright + PDFs de prueba (normal, con índice, protegido,
                 dañado, escaneado)
@@ -60,13 +61,14 @@ La posición (`lastPage` y `progress`) se guarda con retardo y al cerrar la
 pestaña. La contraseña de un PDF protegido no se guarda nunca: el archivo
 sigue cifrado en IndexedDB y el lector vuelve a pedirla en cada apertura.
 
-Atajos: `⌘\` panel lateral · `⌘J` anotaciones · `⌘F` buscar · `⌘±`/`⌘0` zoom ·
-`←`/`→` página · `1`–`5` color. Del scroll (flechas, espacio, av pág,
-inicio/fin) se encarga el navegador: el contenedor se lleva el foco al abrir.
+Atajos: `⌘K` paleta de comandos · `⌘\` panel lateral · `⌘J` anotaciones ·
+`⌘F` buscar · `⌘±`/`⌘0` zoom · `←`/`→` página · `1`–`5` color. Del scroll
+(flechas, espacio, av pág, inicio/fin) se encarga el navegador: el contenedor
+se lleva el foco al abrir.
 
 `1`–`5` solo hacen algo cuando hay a qué aplicarlo —con el popover abierto o
-sobre la anotación elegida—; nunca cambian un ajuste invisible. `⌘K` sigue
-libre a propósito.
+sobre la anotación elegida—; nunca cambian un ajuste invisible. Con la paleta
+delante, los atajos del lector se callan.
 
 ## Anotaciones
 
@@ -108,6 +110,43 @@ guarda solo `rects` y el panel la llama «resaltado por área».
 imagen en gris, sin una sola operación de texto—; lo genera
 `pnpm fixture:scan`, que escribe el PDF a mano para no añadir una dependencia
 que solo sirve para esto.
+
+## Sin conexión
+
+La app se instala y abre sin red. El service worker (vite-plugin-pwa, modo
+`generateSW`) precachea 34 entradas y unos 2,8 MB: el shell, pdf.js con su
+worker, las 14 fuentes base y los perfiles de color. Con eso se abre la
+biblioteca y se lee un documento entero estando desconectado, y hay una prueba
+que lo hace de verdad —`context.setOffline(true)` y recargar—.
+
+Fuera del precache van los 169 bcmaps (CJK) y los 1,7 MB de wasm (JPEG2000,
+JBIG2, QCMS): 169 entradas engordarían el manifiesto y la instalación para algo
+que la mayoría de PDFs no pide nunca. Se cachean en runtime con `CacheFirst`,
+así que a la segunda ya están.
+
+La actualización se ofrece, no se impone: `registerType: 'prompt'` y un aviso
+discreto. Recargar la pestaña por su cuenta a media lectura es grosero.
+
+Los iconos del manifiesto los rasteriza `pnpm icons` desde las mismas formas
+del favicon, escribiendo el PNG a mano con `zlib` para no añadir una
+dependencia de imagen.
+
+## Exportar e importar
+
+El panel del lector exporta el documento abierto a **Markdown** —para pegar en
+tus notas; el color no viaja porque en Obsidian un «— amarillo» colgando de
+cada cita es ruido— o a **JSON**. Ajustes exporta toda la biblioteca a un JSON.
+
+El JSON lleva los registros completos menos el blob del PDF: incrustarlos sería
+1,37× la biblioteca entera en base64, construida en memoria. Al importar, cada
+documento se busca primero por `id` y, si no está, por `fileName` + `byteSize`,
+que reconoce el mismo PDF importado en otro dispositivo. Las anotaciones se
+funden por `id` y gana la escritura más reciente: para eso lleva `updatedAt` y
+`deviceId` desde la fase 1. Lo que no encuentra documento se cuenta y se dice
+por su nombre; ni se inventa ni se tira en silencio.
+
+Las descargas van por `blob:`, que no es una petición de red: la promesa de que
+nada sale del dispositivo se mantiene.
 
 ## pdf.js
 

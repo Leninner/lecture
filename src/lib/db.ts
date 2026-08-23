@@ -164,3 +164,20 @@ export async function markOrphaned(id: string, orphaned: boolean): Promise<void>
     await db.annotations.put({ ...current, orphaned })
   })
 }
+
+/** Borra todo de verdad, no con baja lógica: quien pulsa «Borrar datos» quiere
+ *  recuperar el espacio, y un registro dado de baja lo sigue ocupando. */
+export async function wipeEverything(): Promise<void> {
+  await db.transaction('rw', db.documents, db.annotations, async () => {
+    await db.documents.clear()
+    await db.annotations.clear()
+  })
+}
+
+/** Todas las anotaciones vivas de la biblioteca, para exportarlas de una vez. */
+export async function listAllAnnotations(): Promise<AnnotationRecord[]> {
+  const all = await db.annotations.toArray()
+  return all
+    .filter((n) => !n.deleted)
+    .sort((a, b) => a.docId.localeCompare(b.docId) || a.page - b.page)
+}

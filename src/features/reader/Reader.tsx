@@ -3,9 +3,11 @@ import { AlertIcon, ArrowRightIcon, LockIcon } from '../../components/icons'
 import { Spinner } from '../../components/Spinner'
 import { useMediaQuery } from '../../components/useMediaQuery'
 import { useAnnotations } from '../../store/annotations'
+import { usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
 import { useRoute } from '../../store/route'
 import { Annotations } from './Annotations'
+import { readerCommands } from './commands'
 import { AnnotationsSheet } from './AnnotationsSheet'
 import { HighlightPopover } from './HighlightPopover'
 import { PageList } from './PageList'
@@ -119,6 +121,14 @@ export default function Reader({ docId }: { docId: string }) {
 
   useShortcuts()
   useSelectionDraft(ready)
+
+  // La paleta vive en el shell y no puede importar este store sin arrastrar
+  // pdf.js: los comandos del lector se los entrega el lector mientras está.
+  useEffect(() => {
+    const { provide } = usePalette.getState()
+    provide(readerCommands)
+    return () => provide(null)
+  }, [])
 
   useEffect(() => {
     void open(docId)

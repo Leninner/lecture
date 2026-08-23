@@ -152,6 +152,85 @@ test('captura del PDF escaneado', async ({ page }) => {
   await page.screenshot({ path: shot('22-modo-area') })
 })
 
+test('capturas de los ajustes', async ({ page }) => {
+  await page.goto('/')
+  await seed(page)
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: shot('25-ajustes-claro') })
+
+  await page.getByRole('radio', { name: 'Oscuro' }).click()
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: shot('26-ajustes-oscuro') })
+  await page.getByRole('radio', { name: 'Claro' }).click()
+  await page.waitForTimeout(300)
+
+  // Resumen de una importación con un documento que no está aquí.
+  await page.getByLabel('Importar una copia de Marca').setInputFiles({
+    name: 'copia.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        format: 'marca/1',
+        exportedAt: Date.now(),
+        documents: [{ id: 'x', title: 'La estación de las contraventanas', fileName: 'x.pdf', byteSize: 1 }],
+        annotations: [],
+      }),
+    ),
+  })
+  await expect(page.getByRole('status')).toBeVisible()
+  await page.waitForTimeout(250)
+  await page.screenshot({ path: shot('27-ajustes-importar') })
+})
+
+test('captura de la paleta de comandos', async ({ page }) => {
+  await page.goto('/')
+  await seed(page)
+  await page.getByRole('link', { name: 'Abrir sample' }).click()
+  await expect(page.getByLabel('Página actual')).toHaveValue('1')
+  await page.waitForTimeout(500)
+
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(page.getByRole('dialog', { name: 'Paleta de comandos' })).toBeVisible()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: shot('28-paleta') })
+})
+
+test('captura del banner de instalación', async ({ page }) => {
+  await page.goto('/')
+  await seed(page)
+
+  // Chromium solo dispara `beforeinstallprompt` con la app servida por HTTPS y
+  // sin instalar: para la captura se simula el evento tal cual llega.
+  await page.evaluate(() => {
+    const event = new Event('beforeinstallprompt') as Event & Record<string, unknown>
+    event.prompt = () => Promise.resolve()
+    event.userChoice = Promise.resolve({ outcome: 'dismissed' })
+    window.dispatchEvent(event)
+  })
+  await expect(page.getByText('Instala Marca para acceso offline')).toBeVisible()
+  await page.waitForTimeout(350)
+  await page.screenshot({ path: shot('29-instalar') })
+})
+
+test('captura del menú de exportar', async ({ page }) => {
+  await page.goto('/')
+  await load(page, ['libro.pdf'])
+  await expect(page.getByRole('link', { name: 'Abrir libro' })).toBeVisible()
+  await page.getByRole('link', { name: 'Abrir libro' }).click()
+  await expect(page.locator('canvas.pdf-canvas').first()).toBeVisible()
+  await page.waitForTimeout(600)
+
+  await page.getByRole('button', { name: 'Anotaciones', exact: true }).click()
+  await selectSpan(page, 2)
+  await page.getByRole('button', { name: 'Subrayar en verde' }).click()
+  await page.getByRole('button', { name: 'Exportar' }).click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await page.waitForTimeout(250)
+  await page.screenshot({ path: shot('30-exportar') })
+})
+
 test('captura del lector con contraseña', async ({ page }) => {
   await page.goto('/')
   await load(page, ['locked.pdf'])
@@ -221,5 +300,14 @@ test('capturas de móvil', async ({ browser }) => {
   await expect(page.getByRole('dialog', { name: 'Anotaciones' })).toBeVisible()
   await page.waitForTimeout(400)
   await page.screenshot({ path: shot('24-movil-anotaciones-oscuro') })
+
+  // 06 en móvil: a pantalla completa, no un panel flotante.
+  await page.mouse.click(195, 60)
+  await expect(page.getByRole('dialog', { name: 'Anotaciones' })).toHaveCount(0)
+  await setTheme(page, 'Claro')
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: shot('31-movil-ajustes'), fullPage: true })
   await context.close()
 })

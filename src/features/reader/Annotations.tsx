@@ -1,5 +1,6 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { SearchIcon } from '../../components/icons'
+import { exportDocument } from '../../lib/backup'
 import { useMediaQuery } from '../../components/useMediaQuery'
 import type { AnnotationRecord } from '../../lib/db'
 import { HIGHLIGHTS, highlightDot } from '../../lib/highlights'
@@ -29,6 +30,80 @@ function Empty() {
       <p className="text-meta leading-[1.55] text-ink-3">
         Selecciona cualquier texto de la página y elige un color. Aparecerá aquí.
       </p>
+    </div>
+  )
+}
+
+/** «Exportar» del design 02. En gris y sin menú cuando no hay nada que sacar,
+ *  igual que en la pantalla 05. */
+function ExportMenu({ docId, count }: { docId: string | null; count: number }) {
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const disabled = count === 0 || !docId
+
+  const pick = (format: 'markdown' | 'json') => {
+    setOpen(false)
+    if (docId) void exportDocument(docId, format)
+  }
+
+  return (
+    <div ref={root} className="relative">
+      <button
+        type="button"
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={`text-meta font-[550] transition-colors duration-150 ease-out ${
+          disabled ? 'cursor-default text-ink-dim' : 'text-accent-ink hover:text-accent-hover'
+        }`}
+      >
+        Exportar
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          className="absolute top-[calc(100%+6px)] right-0 z-40 w-[206px] origin-top-right animate-pop overflow-hidden rounded-panel bg-panel p-1 shadow-popover"
+        >
+          {(
+            [
+              ['markdown', 'Markdown', 'para tus notas'],
+              ['json', 'JSON', 'para recuperar'],
+            ] as const
+          ).map(([format, label, detail]) => (
+            <button
+              key={format}
+              type="button"
+              role="menuitem"
+              onClick={() => pick(format)}
+              className="flex w-full items-baseline gap-2 rounded-btn px-2.5 py-2 text-left text-label text-ink transition-colors duration-100 ease-out hover:bg-fill"
+            >
+              {label}
+              <span className="text-eyebrow tracking-normal whitespace-nowrap normal-case text-ink-4">
+                {detail}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -103,6 +178,8 @@ export function Annotations() {
           <span className="tnum text-meta text-ink-4">
             {filtering ? `${shown.length} de ${total}` : total}
           </span>
+          <span className="flex-1" />
+          <ExportMenu docId={docId} count={total} />
         </div>
 
         <AreaBadge className="self-start" />

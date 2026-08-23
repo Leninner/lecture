@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, MarkerIcon, PanelIcon, SearchIcon } from '../../components/icons'
+import {
+  ArrowLeftIcon,
+  MarkerIcon,
+  PanelIcon,
+  SearchIcon,
+  SettingsIcon,
+} from '../../components/icons'
 import { ThemeControl } from '../../components/ThemeControl'
 import { useAnnotations } from '../../store/annotations'
 import { useReader } from '../../store/reader'
@@ -56,6 +62,7 @@ export function ReaderDock() {
   const toggleSidebar = useReader((s) => s.toggleSidebar)
   const panel = useAnnotations((s) => s.panel)
   const togglePanel = useAnnotations((s) => s.togglePanel)
+  const go = useRoute((s) => s.go)
 
   return (
     <nav className="z-30 flex min-h-16 shrink-0 items-center justify-between gap-2 border-t border-hairline bg-toolbar px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur-[20px]">
@@ -81,6 +88,14 @@ export function ReaderDock() {
         }`}
       >
         <MarkerIcon className="size-[18px]" />
+      </button>
+      <button
+        type="button"
+        aria-label="Ajustes"
+        onClick={() => go({ name: 'settings' })}
+        className="grid size-11 place-items-center rounded-btn text-ink-2"
+      >
+        <SettingsIcon className="size-[18px]" />
       </button>
       <SavedBadge compact />
     </nav>

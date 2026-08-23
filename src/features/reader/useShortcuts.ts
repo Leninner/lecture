@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { HIGHLIGHTS } from '../../lib/highlights'
 import { useAnnotations } from '../../store/annotations'
+import { usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
 
 const FIELDS = /^(INPUT|TEXTAREA|SELECT)$/
@@ -10,6 +11,8 @@ const FIELDS = /^(INPUT|TEXTAREA|SELECT)$/
 export function useShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      // Con la paleta abierta manda ella: su Escape la cierra, no la búsqueda.
+      if (usePalette.getState().open) return
       const reader = useReader.getState()
       const notes = useAnnotations.getState()
       const target = event.target as HTMLElement | null
