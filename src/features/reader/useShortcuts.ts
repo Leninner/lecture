@@ -1,14 +1,17 @@
 import { useEffect } from 'react'
+import { HIGHLIGHTS } from '../../lib/highlights'
+import { useAnnotations } from '../../store/annotations'
 import { useReader } from '../../store/reader'
 
 const FIELDS = /^(INPUT|TEXTAREA|SELECT)$/
 
-/** Atajos del lector. Los que aún no tienen dueño (⌘K, 1–5) se dejan libres
- *  a propósito: los reclaman las anotaciones y los ajustes. */
+/** Atajos del lector. `⌘K` sigue libre: se la queda la paleta de comandos de
+ *  la fase 4, junto a los ajustes y la exportación. */
 export function useShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const reader = useReader.getState()
+      const notes = useAnnotations.getState()
       const target = event.target as HTMLElement | null
       const typing = Boolean(target?.isContentEditable) || FIELDS.test(target?.tagName ?? '')
       const mod = event.metaKey || event.ctrlKey
@@ -19,6 +22,11 @@ export function useShortcuts(): void {
           case 'F':
             event.preventDefault()
             reader.openSearch(true)
+            return
+          case 'j':
+          case 'J':
+            event.preventDefault()
+            notes.togglePanel()
             return
           case '\\':
             event.preventDefault()
@@ -40,11 +48,37 @@ export function useShortcuts(): void {
         }
       }
 
-      if (event.key === 'Escape' && reader.search.open) {
-        reader.openSearch(false)
-        return
+      // Escape va por encima del guardián de escritura: cerrar la nota se pide
+      // justo mientras se está escribiendo en ella.
+      if (event.key === 'Escape') {
+        if (notes.draft) {
+          notes.closeDraft()
+          return
+        }
+        if (notes.editing) {
+          notes.edit(null)
+          return
+        }
+        if (reader.search.open) {
+          reader.openSearch(false)
+          return
+        }
       }
       if (typing || mod || event.shiftKey) return
+
+      // 1–5 solo hacen algo cuando hay a qué aplicarlo: con el popover abierto
+      // o sobre la anotación elegida. Nunca cambian un ajuste invisible.
+      const highlight = HIGHLIGHTS.find((h) => h.shortcut === event.key)
+      if (highlight) {
+        if (notes.draft) {
+          event.preventDefault()
+          void notes.apply(highlight.id)
+        } else if (notes.selected) {
+          event.preventDefault()
+          void notes.recolor(notes.selected, highlight.id)
+        }
+        return
+      }
 
       // Arriba, abajo, av pág y espacio los lleva el propio contenedor de
       // scroll, que va enfocado; aquí solo el salto de página completa.

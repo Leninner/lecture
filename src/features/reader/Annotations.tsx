@@ -1,0 +1,175 @@
+import { useMemo } from 'react'
+import { SearchIcon } from '../../components/icons'
+import { useMediaQuery } from '../../components/useMediaQuery'
+import type { AnnotationRecord } from '../../lib/db'
+import { HIGHLIGHTS, highlightDot } from '../../lib/highlights'
+import { fold } from '../../lib/search'
+import { useAnnotations } from '../../store/annotations'
+import { useReader } from '../../store/reader'
+import { AnnotationCard } from './AnnotationCard'
+import { AreaBadge } from './AreaBadge'
+import { NoteEditor } from './NoteEditor'
+import { useNotes } from './useNotes'
+
+/** Estado vacío de la pantalla 05: tres puntos apagados y una frase que dice
+ *  exactamente qué hacer. */
+function Empty() {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-10 text-center">
+      <div aria-hidden className="flex gap-1.5">
+        {HIGHLIGHTS.slice(0, 3).map((highlight) => (
+          <span
+            key={highlight.id}
+            className="size-[18px] rounded-full opacity-50"
+            style={{ background: highlightDot(highlight.id) }}
+          />
+        ))}
+      </div>
+      <p className="text-body font-semibold tracking-[-0.01em]">Aún no hay subrayados</p>
+      <p className="text-meta leading-[1.55] text-ink-3">
+        Selecciona cualquier texto de la página y elige un color. Aparecerá aquí.
+      </p>
+    </div>
+  )
+}
+
+function NoResults({ onClear }: { onClear: () => void }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-10 text-center">
+      <p className="text-body font-semibold tracking-[-0.01em]">Sin resultados</p>
+      <button
+        type="button"
+        onClick={onClear}
+        className="h-8 rounded-btn bg-fill px-3 text-meta font-[550] text-ink-2 transition-colors duration-150 ease-out hover:bg-fill-hover hover:text-ink"
+      >
+        Quitar los filtros
+      </button>
+    </div>
+  )
+}
+
+/** Panel derecho de 312 px (pantallas 02 y 05). En móvil lo reutiliza el
+ *  bottom sheet con el mismo contenido. «Exportar» es de la fase 4 y por eso
+ *  no hay ningún botón que no lleve a ninguna parte. */
+export function Annotations() {
+  // Sin ratón, o en la maquetación de móvil, las acciones de cada tarjeta se
+  // quedan a la vista: en `hover` serían inalcanzables con el dedo.
+  const touch = useMediaQuery('(hover: none), (max-width: 767px)')
+  const docId = useReader((s) => s.docId)
+  const goToPage = useReader((s) => s.goToPage)
+  const notes = useNotes(docId)
+
+  const editing = useAnnotations((s) => s.editing)
+  const selected = useAnnotations((s) => s.selected)
+  const query = useAnnotations((s) => s.query)
+  const colors = useAnnotations((s) => s.colors)
+  const setQuery = useAnnotations((s) => s.setQuery)
+  const toggleColor = useAnnotations((s) => s.toggleColor)
+  const clearFilter = useAnnotations((s) => s.clearFilter)
+  const select = useAnnotations((s) => s.select)
+  const edit = useAnnotations((s) => s.edit)
+  const remove = useAnnotations((s) => s.remove)
+
+  // Filtrar y agrupar en un solo paso: la lista ya viene ordenada por página y
+  // por dónde empieza la cita, así que basta con cortar cuando cambia de página.
+  const { shown, groups } = useMemo(() => {
+    const needle = fold(query.trim())
+    const shown = (notes ?? []).filter((note) => {
+      if (colors.length > 0 && !colors.includes(note.color)) return false
+      if (needle === '') return true
+      return fold(`${note.quote ?? ''} ${note.note ?? ''}`).includes(needle)
+    })
+
+    const groups: Array<{ page: number; notes: AnnotationRecord[] }> = []
+    for (const note of shown) {
+      const last = groups[groups.length - 1]
+      if (last?.page === note.page) last.notes.push(note)
+      else groups.push({ page: note.page, notes: [note] })
+    }
+    return { shown, groups }
+  }, [notes, query, colors])
+
+  const open = editing ? notes?.find((note) => note.id === editing) : undefined
+  if (open) return <NoteEditor key={open.id} note={open} />
+
+  const total = notes?.length ?? 0
+  const filtering = query.trim() !== '' || colors.length > 0
+
+  return (
+    <div data-annotations-ui className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 flex-col gap-3 border-b border-hairline px-4 pt-4 pb-3">
+        <div className="flex items-center gap-2">
+          <h2 className="text-body font-strong tracking-[-0.01em]">Anotaciones</h2>
+          <span className="tnum text-meta text-ink-4">
+            {filtering ? `${shown.length} de ${total}` : total}
+          </span>
+        </div>
+
+        <AreaBadge className="self-start" />
+
+        <div className="flex h-[30px] items-center gap-2 rounded-btn bg-fill px-2.5">
+          <SearchIcon className="size-3.5 shrink-0 text-ink-4" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Filtrar anotaciones"
+            aria-label="Filtrar anotaciones"
+            className="min-w-0 flex-1 bg-transparent text-label text-ink outline-none placeholder:text-ink-4"
+          />
+        </div>
+
+        <div className="flex items-center gap-[7px]">
+          {HIGHLIGHTS.map((highlight) => {
+            const on = colors.includes(highlight.id)
+            return (
+              <button
+                key={highlight.id}
+                type="button"
+                aria-label={`Filtrar por ${highlight.label.toLowerCase()}`}
+                aria-pressed={on}
+                onClick={() => toggleColor(highlight.id)}
+                className="size-5 rounded-full transition-transform duration-150 ease-out hover:scale-110"
+                style={{
+                  background: highlightDot(highlight.id),
+                  boxShadow: on
+                    ? '0 0 0 2px var(--c-panel), 0 0 0 3.5px var(--c-accent)'
+                    : undefined,
+                }}
+              />
+            )
+          })}
+          <span className="flex-1" />
+          <span className="text-eyebrow text-ink-4">1–5</span>
+        </div>
+      </div>
+
+      {total === 0 ? (
+        <Empty />
+      ) : shown.length === 0 ? (
+        <NoResults onClear={clearFilter} />
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3.5">
+          {groups.map((group) => (
+            <section key={group.page} className="flex flex-col gap-3">
+              <h3 className="eyebrow">Página {group.page}</h3>
+              {group.notes.map((note) => (
+                <AnnotationCard
+                  key={note.id}
+                  note={note}
+                  active={note.id === selected}
+                  touch={touch}
+                  onOpen={(target) => {
+                    select(target.id)
+                    goToPage(target.page)
+                  }}
+                  onEdit={edit}
+                  onRemove={(id) => void remove(id)}
+                />
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

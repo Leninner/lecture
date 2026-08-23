@@ -10,6 +10,12 @@ export type HighlightId = (typeof HIGHLIGHTS)[number]['id']
 
 export const DEFAULT_HIGHLIGHT: HighlightId = 'yellow'
 
-/** El color vive en CSS para que el tema oscuro lo convierta en velo
- *  translúcido sin tocar los datos guardados. */
-export const highlightVar = (id: HighlightId): string => `var(--hl-${HIGHLIGHTS.findIndex((h) => h.id === id) + 1})`
+const slot = (id: HighlightId): number => HIGHLIGHTS.findIndex((h) => h.id === id) + 1
+
+/** Color para el papel. Vive en CSS para que el tema oscuro lo convierta en
+ *  velo translúcido sin tocar los datos guardados. */
+export const highlightVar = (id: HighlightId): string => `var(--hl-${slot(id)})`
+
+/** Color para la UI: los puntos del popover y las barritas del panel no van
+ *  sobre la hoja, así que se pintan enteros en los dos temas. */
+export const highlightDot = (id: HighlightId): string => `var(--dot-${slot(id)})`

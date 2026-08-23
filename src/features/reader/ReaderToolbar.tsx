@@ -1,9 +1,11 @@
-import { ArrowLeftIcon, PanelIcon } from '../../components/icons'
+import { ArrowLeftIcon, MarkerIcon, PanelIcon } from '../../components/icons'
 import { Segmented } from '../../components/Segmented'
 import { ThemeControl } from '../../components/ThemeControl'
 import { Tooltip } from '../../components/Tooltip'
+import { useAnnotations } from '../../store/annotations'
 import { type FitMode, useReader } from '../../store/reader'
 import { useRoute } from '../../store/route'
+import { AreaBadge } from './AreaBadge'
 import { PageField } from './PageField'
 import { SavedBadge } from './SavedBadge'
 import { SearchField } from './SearchField'
@@ -22,6 +24,8 @@ export function ReaderToolbar({ ready }: { ready: boolean }) {
   const toggleSidebar = useReader((s) => s.toggleSidebar)
   const fit = useReader((s) => s.fit)
   const setFit = useReader((s) => s.setFit)
+  const panel = useAnnotations((s) => s.panel)
+  const togglePanel = useAnnotations((s) => s.togglePanel)
 
   return (
     <header className="z-30 flex h-[52px] shrink-0 items-center gap-2.5 border-b border-hairline bg-toolbar px-4 backdrop-blur-[20px]">
@@ -64,9 +68,23 @@ export function ReaderToolbar({ ready }: { ready: boolean }) {
 
           <div className="flex-1" />
 
+          <AreaBadge className="hidden lg:flex" />
           <div className="hidden md:block">
             <SearchField />
           </div>
+          <Tooltip label="Anotaciones" keys="⌘J">
+            <button
+              type="button"
+              aria-label="Anotaciones"
+              aria-pressed={panel}
+              onClick={() => togglePanel()}
+              className={`grid size-[30px] place-items-center rounded-btn transition-colors duration-150 ease-out ${
+                panel ? 'bg-accent-soft text-accent-ink' : 'bg-fill text-ink-2 hover:bg-fill-hover'
+              }`}
+            >
+              <MarkerIcon className="size-[17px]" />
+            </button>
+          </Tooltip>
           <ThemeControl />
           <div className="hidden xl:block">
             <SavedBadge />

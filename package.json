@@ -12,6 +12,7 @@
     "lint": "oxlint",
     "typecheck": "tsc -b --noEmit",
     "sync:pdfjs": "node scripts/sync-pdfjs-assets.mjs",
+    "fixture:scan": "node scripts/make-scan-fixture.mjs",
     "test": "playwright test",
     "test:ui": "playwright test --ui"
   },

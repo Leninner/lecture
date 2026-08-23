@@ -2,13 +2,19 @@ import { useEffect, useState } from 'react'
 import { AlertIcon, ArrowRightIcon, LockIcon } from '../../components/icons'
 import { Spinner } from '../../components/Spinner'
 import { useMediaQuery } from '../../components/useMediaQuery'
+import { useAnnotations } from '../../store/annotations'
 import { useReader } from '../../store/reader'
 import { useRoute } from '../../store/route'
+import { Annotations } from './Annotations'
+import { AnnotationsSheet } from './AnnotationsSheet'
+import { HighlightPopover } from './HighlightPopover'
 import { PageList } from './PageList'
 import { ReaderDock, ReaderMobileBar } from './ReaderMobile'
 import { ReaderToolbar } from './ReaderToolbar'
 import { Sidebar } from './Sidebar'
 import { dropThumbnails } from './thumbCache'
+import { useNotes } from './useNotes'
+import { useSelectionDraft } from './useSelectionDraft'
 import { useShortcuts } from './useShortcuts'
 
 const WIDE = '(min-width: 768px)'
@@ -103,15 +109,31 @@ export default function Reader({ docId }: { docId: string }) {
   const close = useReader((s) => s.close)
   const wide = useMediaQuery(WIDE)
 
+  const panel = useAnnotations((s) => s.panel)
+  const togglePanel = useAnnotations((s) => s.togglePanel)
+  const prime = useAnnotations((s) => s.prime)
+  const resetNotes = useAnnotations((s) => s.reset)
+  const notes = useNotes(docId)
+
+  const ready = status === 'ready'
+
   useShortcuts()
+  useSelectionDraft(ready)
 
   useEffect(() => {
     void open(docId)
     return () => {
       close()
+      resetNotes()
       dropThumbnails(docId)
     }
-  }, [docId, open, close])
+  }, [docId, open, close, resetNotes])
+
+  // El panel se abre solo la primera vez que se sabe cuántas anotaciones hay,
+  // y solo si ya había alguna: a quien no anota no se le roba ancho de papel.
+  useEffect(() => {
+    if (notes) prime(notes.length > 0)
+  }, [notes, prime])
 
   useEffect(() => {
     if (!title) return
@@ -121,8 +143,6 @@ export default function Reader({ docId }: { docId: string }) {
       document.title = previous
     }
   }, [title])
-
-  const ready = status === 'ready'
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-reader text-ink">
@@ -150,9 +170,21 @@ export default function Reader({ docId }: { docId: string }) {
         ) : (
           <FailurePanel message={message ?? 'No se pudo abrir el documento.'} />
         )}
+
+        {wide && ready && panel ? (
+          <aside className="w-[312px] shrink-0 border-l border-hairline bg-panel">
+            <Annotations />
+          </aside>
+        ) : null}
       </div>
 
+      {ready ? <HighlightPopover /> : null}
+
       {!wide && ready ? <ReaderDock /> : null}
+
+      {!wide && ready && panel ? (
+        <AnnotationsSheet onClose={() => togglePanel(false)} />
+      ) : null}
 
       {!wide && ready && sidebar ? (
         <div className="fixed inset-0 z-40">

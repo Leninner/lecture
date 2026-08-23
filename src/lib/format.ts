@@ -43,6 +43,9 @@ export function formatWhen(epoch: number, now = Date.now()): string {
 /** «12 páginas» / «1 página» */
 export const formatPages = (n: number): string => `${n} ${n === 1 ? 'página' : 'páginas'}`
 
+/** «1 nota» / «7 notas» */
+export const formatNotes = (n: number): string => `${n} ${n === 1 ? 'nota' : 'notas'}`
+
 /** Nombre de archivo sin extensión, como título de reserva. */
 export function titleFromFileName(fileName: string): string {
   const withoutExt = fileName.replace(/\.pdf$/i, '').trim()

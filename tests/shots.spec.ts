@@ -80,6 +80,78 @@ test('capturas del lector', async ({ page }) => {
   await page.screenshot({ path: shot('13-lector-busqueda') })
 })
 
+/** Arrastra el ratón por un renglón de la capa de texto. */
+async function selectSpan(page: Page, index: number): Promise<void> {
+  const span = page.locator('.pdf-page[data-page="1"] .textLayer span').nth(index)
+  await expect(span).toBeVisible()
+  const box = (await span.boundingBox())!
+  await page.mouse.move(box.x + 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 12 })
+  await page.mouse.up()
+}
+
+test('capturas de las anotaciones', async ({ page }) => {
+  await page.goto('/')
+  await load(page, ['libro.pdf'])
+  await expect(page.getByRole('link', { name: 'Abrir libro' })).toBeVisible()
+  await page.getByRole('link', { name: 'Abrir libro' }).click()
+  await expect(page.getByLabel('Página actual')).toHaveValue('1')
+  await expect(page.locator('canvas.pdf-canvas').first()).toBeVisible()
+  await page.waitForTimeout(700)
+
+  // 05 · panel vacío
+  await page.getByRole('button', { name: 'Anotaciones', exact: true }).click()
+  await expect(page.getByText('Aún no hay subrayados')).toBeVisible()
+  await page.waitForTimeout(250)
+  await page.screenshot({ path: shot('17-anotaciones-vacio') })
+
+  // 03 · popover sobre la selección
+  await selectSpan(page, 2)
+  await expect(page.getByRole('toolbar', { name: 'Subrayar la selección' })).toBeVisible()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: shot('18-popover-subrayado') })
+
+  // 02 · panel con anotaciones
+  await page.getByRole('button', { name: 'Subrayar en verde' }).click()
+  await selectSpan(page, 3)
+  await page.getByRole('button', { name: 'Subrayar en amarillo' }).click()
+  await selectSpan(page, 1)
+  await page.getByRole('button', { name: 'Subrayar en azul' }).click()
+  await expect(page.getByRole('button', { name: /Ir a la anotación/ })).toHaveCount(3)
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: shot('19-anotaciones-claro') })
+
+  await setTheme(page, 'Oscuro')
+  await page.screenshot({ path: shot('20-anotaciones-oscuro') })
+  await setTheme(page, 'Claro')
+
+  // 04 · editor de nota
+  await page.getByRole('button', { name: 'Añadir una nota' }).first().click()
+  await page.getByLabel('Nota de la anotación').fill('Frase clave del capítulo. Recuperar para la reseña.')
+  await page.waitForTimeout(250)
+  await page.screenshot({ path: shot('21-nota') })
+})
+
+test('captura del PDF escaneado', async ({ page }) => {
+  await page.goto('/')
+  await load(page, ['escaneado.pdf'])
+  await expect(page.getByRole('link', { name: 'Abrir escaneado' })).toBeVisible()
+  await page.getByRole('link', { name: 'Abrir escaneado' }).click()
+  await expect(page.locator('canvas.pdf-canvas').first()).toBeVisible()
+  await page.waitForTimeout(600)
+
+  const sheet = page.locator('.pdf-page[data-page="1"]')
+  const box = (await sheet.boundingBox())!
+  await page.mouse.move(box.x + 70, box.y + 110)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 380, box.y + 176, { steps: 14 })
+  await page.mouse.up()
+  await expect(page.getByRole('toolbar', { name: 'Subrayar la selección' })).toBeVisible()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: shot('22-modo-area') })
+})
+
 test('captura del lector con contraseña', async ({ page }) => {
   await page.goto('/')
   await load(page, ['locked.pdf'])
@@ -124,5 +196,30 @@ test('capturas de móvil', async ({ browser }) => {
   await page.getByRole('button', { name: 'Panel lateral' }).click()
   await page.waitForTimeout(700)
   await page.screenshot({ path: shot('16-movil-panel') })
+  // El cajón se cierra por su fondo, y hay que pulsar a la derecha del propio
+  // cajón: ocupa 264 de los 390 px de ancho.
+  await page.mouse.click(350, 420)
+  await expect(page.getByRole('button', { name: 'Ir a la página 1' })).toHaveCount(0)
+
+  // 07 · bottom sheet de anotaciones
+  await selectSpan(page, 1)
+  await expect(page.getByRole('toolbar', { name: 'Subrayar la selección' })).toBeVisible()
+  await page.getByRole('button', { name: 'Subrayar en verde' }).click()
+  await selectSpan(page, 3)
+  await page.getByRole('button', { name: 'Subrayar en amarillo' }).click()
+  await page.getByRole('button', { name: 'Anotaciones', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Anotaciones' })).toBeVisible()
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: shot('23-movil-anotaciones') })
+
+  // La hoja tapa la cabecera: hay que cerrarla por su fondo para llegar al
+  // control de tema, y volver a abrirla ya en oscuro.
+  await page.mouse.click(195, 60)
+  await expect(page.getByRole('dialog', { name: 'Anotaciones' })).toHaveCount(0)
+  await setTheme(page, 'Oscuro')
+  await page.getByRole('button', { name: 'Anotaciones', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Anotaciones' })).toBeVisible()
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: shot('24-movil-anotaciones-oscuro') })
   await context.close()
 })

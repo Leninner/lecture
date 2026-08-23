@@ -126,3 +126,46 @@ export const OutlineIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" strokeWidth={2.2} />
   </Glyph>
 )
+
+/** Rotulador: el toggle del panel de anotaciones y el modo área. */
+export const MarkerIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M15.5 4.5 19.5 8.5 10 18H6v-4z" />
+    <path d="M4 21h16" strokeWidth={2} />
+  </Glyph>
+)
+
+export const NoteIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M16.5 4.5 19.5 7.5 9 18l-4 1 1-4z" />
+  </Glyph>
+)
+
+export const CopyIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <rect x="9" y="9" width="11" height="11" rx="2.5" />
+    <path d="M15 6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15" />
+  </Glyph>
+)
+
+export const CheckIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7" />
+  </Glyph>
+)
+
+export const TrashIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M4.5 6.5h15M9.5 6.5V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7" />
+    <path d="M6.5 6.5 7.4 19a1.6 1.6 0 0 0 1.6 1.5h6a1.6 1.6 0 0 0 1.6-1.5l.9-12.5" />
+  </Glyph>
+)
+
+/** Aviso de anotación sin anclaje: se pinta donde estaba, en gris. */
+export const UnlinkIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M10 14 7.5 16.5a3.5 3.5 0 0 1-5-5L5 9" />
+    <path d="M14 10l2.5-2.5a3.5 3.5 0 0 1 5 5L19 15" />
+    <path d="M4 4l16 16" />
+  </Glyph>
+)

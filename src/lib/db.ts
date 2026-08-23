@@ -114,3 +114,53 @@ export async function annotationCounts(): Promise<Map<string, number>> {
   })
   return counts
 }
+
+export type NewAnnotation = Omit<AnnotationRecord, keyof BaseRecord>
+
+export async function createAnnotation(data: NewAnnotation): Promise<AnnotationRecord> {
+  const record: AnnotationRecord = { ...baseRecord(), ...data }
+  await db.annotations.add(record)
+  return record
+}
+
+/** Anotaciones vivas de un documento, en orden de lectura: por página y, dentro
+ *  de cada una, por dónde empieza la cita. Las de área no tienen offset y se
+ *  ordenan por dónde caen en la hoja. */
+export async function listAnnotations(docId: string): Promise<AnnotationRecord[]> {
+  const all = await db.annotations.where('docId').equals(docId).toArray()
+  return all
+    .filter((n) => !n.deleted)
+    .sort((a, b) => {
+      if (a.page !== b.page) return a.page - b.page
+      const byOffset = (a.startOffset ?? Infinity) - (b.startOffset ?? Infinity)
+      if (byOffset !== 0 && Number.isFinite(byOffset)) return byOffset
+      const top = (a.rects[0]?.y ?? 0) - (b.rects[0]?.y ?? 0)
+      return top !== 0 ? top : a.createdAt - b.createdAt
+    })
+}
+
+export async function updateAnnotation(
+  id: string,
+  patch: Partial<AnnotationRecord>,
+): Promise<void> {
+  await db.transaction('rw', db.annotations, async () => {
+    const current = await db.annotations.get(id)
+    if (!current) return
+    await db.annotations.put(touch(current, patch))
+  })
+}
+
+export async function softDeleteAnnotation(id: string): Promise<void> {
+  await updateAnnotation(id, { deleted: true })
+}
+
+/** Única escritura que **no** pasa por `touch()`: perder el anclaje no es una
+ *  edición del usuario, y sellar `updatedAt` haría que el panel dijera «hace un
+ *  momento» cada vez que se abre un documento que cambió por debajo. */
+export async function markOrphaned(id: string, orphaned: boolean): Promise<void> {
+  await db.transaction('rw', db.annotations, async () => {
+    const current = await db.annotations.get(id)
+    if (!current || current.deleted || current.orphaned === orphaned) return
+    await db.annotations.put({ ...current, orphaned })
+  })
+}

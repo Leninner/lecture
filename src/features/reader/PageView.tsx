@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { TextLayer } from 'pdfjs-dist'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
-import { getPageText, type PageText } from '../../lib/pageText'
+import { boundingBox } from '../../lib/anchor'
+import type { AnnotationRecord, NormRect } from '../../lib/db'
+import { getPageText } from '../../lib/pageText'
 import { type PageSize, pageSize } from '../../lib/pdf'
 import { clearMatches, paintMatches, type TextRange } from './highlight'
+import { HighlightLayer } from './HighlightLayer'
+import { makeHandle, type PageHandle, registerPage } from './pageRegistry'
+import { type PaintedNote, usePaintedNotes } from './painted'
 
 interface PageViewProps {
   pdf: PDFDocumentProxy
@@ -13,7 +18,16 @@ interface PageViewProps {
   /** Fuera de la ventana de virtualización solo queda el hueco en blanco. */
   active: boolean
   ranges: readonly TextRange[]
+  notes: readonly AnnotationRecord[]
+  selected: string | null
+  /** Rectángulo de área ya soltado y a la espera de color: se sigue viendo
+   *  mientras el popover está abierto, o el popover flotaría sobre nada. */
+  pending: NormRect | null
+  /** PDF sin capa de texto: el arrastre dibuja un rectángulo en vez de seleccionar. */
+  area: boolean
   onSize: (pageNumber: number, size: PageSize) => void
+  onPick: (id: string, box: DOMRect) => void
+  onArea: (pageNumber: number, rect: NormRect, box: DOMRect) => void
 }
 
 interface Job {
@@ -25,18 +39,54 @@ interface Job {
   draws: number
 }
 
+interface Marquee {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 // Más de 2× no se distingue en pantalla y cuadruplica la memoria del lienzo.
 const maxRatio = 2
 
-export function PageView({ pdf, pageNumber, scale, size, active, ranges, onSize }: PageViewProps) {
+/** Por debajo de esto el arrastre fue un clic torcido, no un rectángulo. */
+const MIN_AREA = { w: 0.012, h: 0.006 }
+
+const pct = (value: number) => `${(value * 100).toFixed(3)}%`
+
+export function PageView({
+  pdf,
+  pageNumber,
+  scale,
+  size,
+  active,
+  ranges,
+  notes,
+  selected,
+  pending,
+  area,
+  onSize,
+  onPick,
+  onArea,
+}: PageViewProps) {
+  const pageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
   const jobRef = useRef<Job | null>(null)
   const scaleRef = useRef(scale)
   const divsRef = useRef<readonly HTMLElement[]>([])
   const touchedRef = useRef<HTMLElement[]>([])
-  const [text, setText] = useState<PageText | null>(null)
+  const dragRef = useRef<{ x: number; y: number } | null>(null)
+  const [handle, setHandle] = useState<PageHandle | null>(null)
   const [userUnit, setUserUnit] = useState(1)
+  const [marquee, setMarquee] = useState<Marquee | null>(null)
+
+  const painted = usePaintedNotes(handle, notes)
+  const paintedRef = useRef(painted)
+
+  useEffect(() => {
+    paintedRef.current = painted
+  }, [painted])
 
   const draw = useCallback(async (job: Job) => {
     const page = job.page
@@ -85,6 +135,7 @@ export function PageView({ pdf, pageNumber, scale, size, active, ranges, onSize 
 
     const job: Job = { cancelled: false, page: null, layer: null, task: null, draws: 0 }
     jobRef.current = job
+    let unregister: (() => void) | null = null
 
     void (async () => {
       const page = await pdf.getPage(pageNumber)
@@ -96,7 +147,8 @@ export function PageView({ pdf, pageNumber, scale, size, active, ranges, onSize 
 
       const pageText = await getPageText(pdf, pageNumber)
       const host = textRef.current
-      if (job.cancelled || !host) return
+      const root = pageRef.current
+      if (job.cancelled || !host || !root) return
 
       host.replaceChildren()
       const layer = new TextLayer({
@@ -113,7 +165,11 @@ export function PageView({ pdf, pageNumber, scale, size, active, ranges, onSize 
       }
       if (job.cancelled) return
       divsRef.current = layer.textDivs
-      setText(pageText)
+      // El registro se publica junto al estado: cuando `handle` deja de ser
+      // null, la selección global ya puede encontrar esta página.
+      const next = makeHandle(pageNumber, root, layer.textDivs, pageText)
+      unregister = registerPage(next)
+      setHandle(next)
     })()
 
     return () => {
@@ -121,10 +177,12 @@ export function PageView({ pdf, pageNumber, scale, size, active, ranges, onSize 
       job.task?.cancel()
       job.layer?.cancel()
       job.page?.cleanup()
+      unregister?.()
       jobRef.current = null
       divsRef.current = []
       touchedRef.current = []
-      setText(null)
+      setHandle(null)
+      setMarquee(null)
     }
   }, [pdf, pageNumber, active, draw, onSize])
 
@@ -140,24 +198,119 @@ export function PageView({ pdf, pageNumber, scale, size, active, ranges, onSize 
   }, [scale, draw])
 
   useEffect(() => {
-    if (!text) return
+    if (!handle) return
     clearMatches(touchedRef.current)
     touchedRef.current = []
     if (ranges.length === 0) return
 
-    const painted = paintMatches(divsRef.current, text, ranges)
-    touchedRef.current = painted.touched
-    painted.current?.scrollIntoView({ block: 'center', inline: 'nearest' })
-  }, [text, ranges])
+    const marks = paintMatches(divsRef.current, handle.text, ranges)
+    touchedRef.current = marks.touched
+    marks.current?.scrollIntoView({ block: 'center', inline: 'nearest' })
+  }, [handle, ranges])
 
+  /** Caja en pantalla de una anotación, para colocarle el popover encima. */
+  const screenBox = useCallback((rects: readonly NormRect[]): DOMRect | null => {
+    const box = pageRef.current?.getBoundingClientRect()
+    const bounds = boundingBox(rects)
+    if (!box || !bounds) return null
+    return new DOMRect(
+      box.x + bounds.x * box.width,
+      box.y + bounds.y * box.height,
+      bounds.w * box.width,
+      bounds.h * box.height,
+    )
+  }, [])
+
+  /** Anotación bajo el puntero. Gana la más pequeña: dos subrayados que se
+   *  solapan siguen siendo alcanzables por separado. */
+  const hitTest = useCallback((clientX: number, clientY: number): PaintedNote | null => {
+    const box = pageRef.current?.getBoundingClientRect()
+    if (!box || box.width <= 0 || box.height <= 0) return null
+    const x = (clientX - box.x) / box.width
+    const y = (clientY - box.y) / box.height
+
+    let best: PaintedNote | null = null
+    let smallest = Infinity
+    for (const note of paintedRef.current) {
+      for (const rect of note.rects) {
+        if (x < rect.x || x > rect.x + rect.w || y < rect.y || y > rect.y + rect.h) continue
+        const size = rect.w * rect.h
+        if (size < smallest) {
+          smallest = size
+          best = note
+        }
+      }
+    }
+    return best
+  }, [])
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!area || event.button !== 0) return
+    const box = pageRef.current?.getBoundingClientRect()
+    if (!box) return
+    // En un PDF escaneado no hay texto que arrastrar, así que el arrastre
+    // simple queda libre para dibujar el rectángulo.
+    event.preventDefault()
+    pageRef.current?.setPointerCapture(event.pointerId)
+    const point = { x: (event.clientX - box.x) / box.width, y: (event.clientY - box.y) / box.height }
+    dragRef.current = point
+    setMarquee({ ...point, w: 0, h: 0 })
+  }
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const from = dragRef.current
+    const box = pageRef.current?.getBoundingClientRect()
+    if (!from || !box) return
+    const x = Math.min(1, Math.max(0, (event.clientX - box.x) / box.width))
+    const y = Math.min(1, Math.max(0, (event.clientY - box.y) / box.height))
+    setMarquee({
+      x: Math.min(from.x, x),
+      y: Math.min(from.y, y),
+      w: Math.abs(x - from.x),
+      h: Math.abs(y - from.y),
+    })
+  }
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current
+    dragRef.current = null
+    pageRef.current?.releasePointerCapture?.(event.pointerId)
+
+    if (drag && marquee) {
+      setMarquee(null)
+      if (marquee.w >= MIN_AREA.w && marquee.h >= MIN_AREA.h) {
+        const box = screenBox([marquee])
+        if (box) onArea(pageNumber, marquee, box)
+        return
+      }
+    }
+    if (event.button !== 0) return
+
+    // Con selección activa manda el popover de subrayado, no el clic.
+    const selection = window.getSelection()
+    if (selection && !selection.isCollapsed) return
+
+    const hit = hitTest(event.clientX, event.clientY)
+    if (!hit) return
+    const box = screenBox(hit.rects)
+    if (box) onPick(hit.id, box)
+  }
+
+  const frame = marquee ?? pending
   const width = Math.max(1, Math.floor(size.width * scale))
   const height = Math.max(1, Math.floor(size.height * scale))
 
   return (
     <div
+      ref={pageRef}
       data-page={pageNumber}
       aria-label={`Página ${pageNumber}`}
-      className="pdf-page relative rounded-paper bg-paper shadow-paper"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      className={`pdf-page relative rounded-paper bg-paper shadow-paper ${
+        area ? 'cursor-crosshair' : ''
+      }`}
       style={{ width, height, ['--total-scale-factor' as string]: scale * userUnit }}
     >
       {active ? (
@@ -166,7 +319,20 @@ export function PageView({ pdf, pageNumber, scale, size, active, ranges, onSize 
             ref={canvasRef}
             className="pdf-canvas absolute inset-0 size-full rounded-paper"
           />
+          <HighlightLayer notes={painted} selected={selected} />
           <div ref={textRef} className="textLayer" />
+          {frame ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute z-[2] rounded-[2px] border border-dashed border-accent bg-accent-soft"
+              style={{
+                left: pct(frame.x),
+                top: pct(frame.y),
+                width: pct(frame.w),
+                height: pct(frame.h),
+              }}
+            />
+          ) : null}
         </>
       ) : null}
     </div>

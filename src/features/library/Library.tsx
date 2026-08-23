@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { PlusIcon } from '../../components/icons'
-import { listDocuments, softDeleteDocument } from '../../lib/db'
+import { annotationCounts, listDocuments, softDeleteDocument } from '../../lib/db'
 import { readStorageStatus, type StorageStatus } from '../../lib/storage'
 import { useImports } from '../../store/imports'
 import { DocumentCard } from './DocumentCard'
@@ -12,6 +12,7 @@ import { useFileDrop } from './useFileDrop'
 
 export function Library() {
   const docs = useLiveQuery(() => listDocuments(), [])
+  const notes = useLiveQuery(() => annotationCounts(), [])
   const jobs = useImports((s) => s.jobs)
   const importFiles = useImports((s) => s.importFiles)
   const [storage, setStorage] = useState<StorageStatus | null>(null)
@@ -57,6 +58,7 @@ export function Library() {
               <DocumentCard
                 key={doc.id}
                 doc={doc}
+                notes={notes?.get(doc.id) ?? 0}
                 onRemove={(id) => void softDeleteDocument(id)}
               />
             ))}

@@ -68,6 +68,24 @@
   --hl-4: #ffb3c7;
   --hl-5: #d8b8ff;
   --hl-ink: #1c1c1e;
+
+  /* Anotación que perdió el anclaje: se pinta donde estaba, en gris, para que
+     no mienta sobre el texto que ahora hay debajo. Nunca desaparece. */
+  --c-hl-orphan: rgb(0 0 0 / 0.08);
+  --c-hl-orphan-line: rgb(0 0 0 / 0.22);
+
+  /* Los mismos cinco colores, siempre sólidos. Los puntos del popover y las
+     barritas del panel no van sobre el papel, así que no se atenúan en oscuro:
+     el design los pinta enteros también ahí. */
+  --dot-1: #ffe066;
+  --dot-2: #a8e6a3;
+  --dot-3: #a8d8ff;
+  --dot-4: #ffb3c7;
+  --dot-5: #d8b8ff;
+
+  /* El bloque de la nota dentro de su tarjeta. Sube en claro y baja en oscuro:
+     en los dos casos tiene que despegarse del papel de la tarjeta. */
+  --c-note: #ffffff;
 }
 
 :root[data-theme='dark'] {
@@ -128,6 +146,11 @@
   --hl-4: rgb(255 179 199 / 0.26);
   --hl-5: rgb(216 184 255 / 0.28);
   --hl-ink: #ffffff;
+
+  --c-hl-orphan: rgb(255 255 255 / 0.10);
+  --c-hl-orphan-line: rgb(255 255 255 / 0.26);
+
+  --c-note: #38383a;
 }
 
 @theme inline {
@@ -170,6 +193,8 @@
   --color-hl-3: var(--hl-3);
   --color-hl-4: var(--hl-4);
   --color-hl-5: var(--hl-5);
+  --color-hl-orphan: var(--c-hl-orphan);
+  --color-note: var(--c-note);
 
   --shadow-hair: var(--sh-hair);
   --shadow-card: var(--sh-card);
@@ -388,10 +413,26 @@
   background: var(--c-find-current);
 }
 
-/* pdf.js redondea el tamaño de la capa de texto contra estas dos variables. */
+/* pdf.js redondea el tamaño de la capa de texto contra estas dos variables.
+   `isolation` encierra la mezcla de los subrayados dentro de la hoja: sin ella
+   el multiply se iría a buscar el fondo del lector. */
 .pdf-page {
   --scale-round-x: 1px;
   --scale-round-y: 1px;
+  isolation: isolate;
+}
+
+/* Los subrayados van encima del lienzo —para que el filtro del tema oscuro no
+   los toque— y las letras están *dentro* del lienzo, no en la capa de texto.
+   En claro, un color opaco encima las taparía: se mezcla en multiply, que es
+   exactamente lo que hace un rotulador sobre papel. En oscuro los colores ya
+   son velos translúcidos sobre una hoja invertida y multiplicar los quemaría. */
+.hl-layer {
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme='dark'] .hl-layer {
+  mix-blend-mode: normal;
 }
 
 /* En oscuro la hoja se invierte en lugar de quemar la pantalla con un folio

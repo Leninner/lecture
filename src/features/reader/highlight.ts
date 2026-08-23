@@ -14,7 +14,7 @@ interface Piece {
 
 /** Primer item cuyo final cae después de `offset`. Los offsets vienen
  *  ordenados, así que basta con partir por la mitad. */
-function firstItemAfter(page: PageText, offset: number): number {
+export function firstItemAfter(page: PageText, offset: number): number {
   let low = 0
   let high = page.starts.length - 1
   let found = page.starts.length

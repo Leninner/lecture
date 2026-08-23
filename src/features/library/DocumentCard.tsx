@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { CloseIcon, PageIcon } from '../../components/icons'
 import type { DocumentRecord } from '../../lib/db'
-import { formatBytes, formatPages, formatPercent, formatWhen } from '../../lib/format'
+import { formatBytes, formatNotes, formatPages, formatPercent, formatWhen } from '../../lib/format'
 import { readerHref } from '../../store/route'
 
 interface DocumentCardProps {
   doc: DocumentRecord
+  /** Anotaciones vivas del documento; 0 no se pinta. */
+  notes: number
   onRemove: (id: string) => void
 }
 
-export function DocumentCard({ doc, onRemove }: DocumentCardProps) {
+export function DocumentCard({ doc, notes, onRemove }: DocumentCardProps) {
   // Quitar es en dos toques en vez de un diálogo: el primero arma el botón,
   // el segundo confirma, y se desarma solo si el usuario se va.
   const [armed, setArmed] = useState(false)
@@ -60,6 +62,7 @@ export function DocumentCard({ doc, onRemove }: DocumentCardProps) {
         </h3>
         <p className="tnum text-meta text-ink-4">
           {status} · {when}
+          {notes > 0 ? ` · ${formatNotes(notes)}` : ''}
         </p>
         <span className="block h-[3px] overflow-hidden rounded-full bg-track">
           <span

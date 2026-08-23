@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { AnnotationRecord, NormRect } from '../../lib/db'
 import type { PageSize } from '../../lib/pdf'
+import { useAnnotations } from '../../store/annotations'
 import { useReader } from '../../store/reader'
 import type { TextRange } from './highlight'
 import { PageView } from './PageView'
+import { useNotes } from './useNotes'
 
 const GAP = 20
 /** Un salto a una página la deja pegada al borde, pero no del todo. */
@@ -11,6 +14,7 @@ const INSET = 8
 const OVERSCAN = 2
 const FALLBACK: PageSize = { width: 612, height: 792 }
 const NO_RANGES: TextRange[] = []
+const NO_NOTES: AnnotationRecord[] = []
 
 interface Layout {
   offsets: number[]
@@ -53,6 +57,12 @@ export function PageList() {
   const notePageSize = useReader((s) => s.notePageSize)
   const matches = useReader((s) => s.search.matches)
   const currentMatch = useReader((s) => s.search.current)
+  const docId = useReader((s) => s.docId)
+  // Un PDF escaneado no tiene nada que seleccionar: ahí el arrastre dibuja.
+  const area = useReader((s) => s.doc?.hasTextLayer === false)
+  const notes = useNotes(docId)
+  const selected = useAnnotations((s) => s.selected)
+  const draft = useAnnotations((s) => s.draft)
 
   const scroller = useRef<HTMLDivElement>(null)
   const layoutRef = useRef<Layout | null>(null)
@@ -183,6 +193,37 @@ export function PageList() {
     return map
   }, [matches, currentMatch])
 
+  const notesByPage = useMemo(() => {
+    const map = new Map<number, AnnotationRecord[]>()
+    for (const note of notes ?? NO_NOTES) {
+      const list = map.get(note.page)
+      if (list) list.push(note)
+      else map.set(note.page, [note])
+    }
+    return map
+  }, [notes])
+
+  const byId = useMemo(
+    () => new Map((notes ?? NO_NOTES).map((note) => [note.id, note])),
+    [notes],
+  )
+
+  const onPick = useCallback(
+    (id: string, box: DOMRect) => {
+      const note = byId.get(id)
+      if (!note) return
+      const store = useAnnotations.getState()
+      store.select(id)
+      store.openDraft({ kind: 'edit', id, color: note.color, quote: note.quote, box })
+    },
+    [byId],
+  )
+
+  const onArea = useCallback((pageNumber: number, rect: NormRect, box: DOMRect) => {
+    useAnnotations.getState().openDraft({ kind: 'area', page: pageNumber, rect, box })
+  }, [])
+
+  const pendingArea = draft?.kind === 'area' ? draft : null
   const contentWidth = layout.widest + pad.x * 2
   // Un poco más allá de lo que se pinta se dejan hojas en blanco: al bajar
   // deprisa se ve papel, no el fondo del lector.
@@ -216,7 +257,13 @@ export function PageList() {
                   size={sizes[i] ?? baseSize ?? FALLBACK}
                   active={i >= range.from && i <= range.to}
                   ranges={rangesByPage.get(i + 1) ?? NO_RANGES}
+                  notes={notesByPage.get(i + 1) ?? NO_NOTES}
+                  selected={selected}
+                  pending={pendingArea?.page === i + 1 ? pendingArea.rect : null}
+                  area={area}
                   onSize={notePageSize}
+                  onPick={onPick}
+                  onArea={onArea}
                 />
               </div>
             ))
