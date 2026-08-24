@@ -4,6 +4,7 @@ import { CloseIcon } from '../../components/icons'
 import { Segmented } from '../../components/Segmented'
 import { annotationCounts, listAllAnnotations, listDocuments, softDeleteDocument } from '../../lib/db'
 import { readStorageStatus, type StorageStatus } from '../../lib/storage'
+import { LAYOUT_OPTIONS, useLayoutPref } from '../../store/layout'
 import { useRoute } from '../../store/route'
 import { THEME_OPTIONS, useTheme } from '../../store/theme'
 import { BackupPanel } from './BackupPanel'
@@ -23,6 +24,8 @@ export function Settings() {
   const back = useRoute((s) => s.back)
   const pref = useTheme((s) => s.pref)
   const setPref = useTheme((s) => s.setPref)
+  const layout = useLayoutPref((s) => s.pref)
+  const setLayout = useLayoutPref((s) => s.setPref)
 
   const documents = useLiveQuery(() => listDocuments(), [])
   const annotations = useLiveQuery(() => listAllAnnotations(), [])
@@ -59,6 +62,20 @@ export function Settings() {
 
         <Section title="Tema">
           <Segmented value={pref} onChange={setPref} options={THEME_OPTIONS} fill label="Tema" />
+        </Section>
+
+        <Section title="Disposición de las páginas">
+          <Segmented
+            value={layout}
+            onChange={setLayout}
+            options={LAYOUT_OPTIONS}
+            fill
+            label="Disposición de las páginas"
+          />
+          <p className="text-meta leading-[1.55] text-ink-3">
+            Con «Auto» se pagina en pantallas táctiles y se hace scroll continuo con ratón. «Libro»
+            necesita una pantalla de al menos 1024&nbsp;px; por debajo se lee continuo.
+          </p>
         </Section>
 
         <Section title="Documentos">

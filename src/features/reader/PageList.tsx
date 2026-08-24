@@ -5,26 +5,20 @@ import type { PageSize } from '../../lib/pdf'
 import { useAnnotations } from '../../store/annotations'
 import { useReader } from '../../store/reader'
 import type { TextRange } from './highlight'
+import { buildLayout, GAP, type Layout, SHAPE, slotAt } from './layout'
 import { PageView } from './PageView'
 import { useChromeAutoHide } from './useChromeAutoHide'
+import { useLayoutMode } from './useLayoutMode'
 import { useNotes } from './useNotes'
 
-const GAP = 20
 /** Un salto a una página la deja pegada al borde, pero no del todo. */
 const INSET = 8
-/** Páginas de más que se pintan a cada lado de lo que se ve. */
+/** Huecos de más que se pintan a cada lado de lo que se ve. */
 const OVERSCAN = 2
 const FALLBACK: PageSize = { width: 612, height: 792 }
 const NO_RANGES: TextRange[] = []
 const NO_NOTES: AnnotationRecord[] = []
 const NO_INSETS = { top: 0, bottom: 0 }
-
-interface Layout {
-  offsets: number[]
-  heights: number[]
-  widest: number
-  total: number
-}
 
 interface Padding {
   x: number
@@ -43,25 +37,6 @@ const padding = (width: number, insets: { top: number; bottom: number }): Paddin
 
 const samePadding = (a: Padding, b: Padding) =>
   a.x === b.x && a.top === b.top && a.bottom === b.bottom
-
-/** Índice de la página que ocupa una posición vertical del lienzo. */
-function pageAt(offsets: number[], heights: number[], top: number): number {
-  let low = 0
-  let high = offsets.length - 1
-  // Por encima de la última página se devuelve la última: pasa al rebotar
-  // el scroll al final del documento.
-  let found = high
-  while (low <= high) {
-    const mid = (low + high) >> 1
-    if ((offsets[mid] ?? 0) + (heights[mid] ?? 0) + GAP <= top) {
-      low = mid + 1
-    } else {
-      found = mid
-      high = mid - 1
-    }
-  }
-  return found
-}
 
 export function PageList() {
   const pdf = useReader((s) => s.pdf)
@@ -82,17 +57,28 @@ export function PageList() {
   const selected = useAnnotations((s) => s.selected)
   const draft = useAnnotations((s) => s.draft)
 
+  const mode = useLayoutMode()
+  const shape = SHAPE[mode]
+  const vertical = shape.axis === 'y'
+
   const scroller = useRef<HTMLDivElement>(null)
   const layoutRef = useRef<Layout | null>(null)
-  // Como `layoutRef`: si el salto dependiera de los insets, cada medida de las
-  // barras volvería a tirar del scroll en vez de dejar seguir leyendo.
+  // Como `layoutRef`: si el salto dependiera de ellos, cada medida que llega
+  // volvería a tirar del scroll en vez de dejar seguir leyendo.
   const insetRef = useRef(0)
+  const snapRef = useRef(false)
   /** Dónde se estaba leyendo, para no moverlo al cambiar la maquetación.
    *  `fraction` es contenido y escala con el zoom; `gap` es cromo —el hueco
-   *  bajo la barra al saltar a una página— y se mide en píxeles, porque una
-   *  barra de 46 px mide 46 px a cualquier zoom. */
+   *  bajo la barra— y se mide en píxeles, porque una barra de 46 px mide 46 px
+   *  a cualquier zoom. `index` es índice de hueco, no de página. */
   const anchor = useRef<{ index: number; fraction: number; gap: number } | null>(null)
   const frame = useRef(0)
+  /** El `scroll-snap-type` que *debería* haber. Se guarda aquí y no se lee del
+   *  DOM: `setScroll` lo apaga para asignar, y dos llamadas en el mismo frame
+   *  —el ancla y el salto pueden coincidir— harían que la segunda guardase el
+   *  «none» de la primera y lo dejase apagado para siempre. */
+  const snapStyle = useRef('none')
+
   const measured = useReader((s) => s.insets)
   const wide = useMediaQuery(WIDE)
   // En escritorio las barras están en el flujo y no tapan nada. El gate va
@@ -100,53 +86,71 @@ export function PageList() {
   // respuesta en el primer render, y los insets solo llegan tras el primero.
   const insets = wide ? NO_INSETS : measured
   const [pad, setPad] = useState(() => padding(window.innerWidth, insets))
+  // Área útil del scroller, sin las barras. Se siembra con la ventana por el
+  // mismo motivo que los insets: los modos que encajan la necesitan ya en el
+  // primer render, porque el salto a la página guardada se calcula contra ese
+  // layout y unos huecos que crecieran después dejarían la página mal puesta.
+  const [visible, setVisible] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight - insets.top - insets.bottom,
+  }))
   const [range, setRange] = useState({ from: 0, to: 0 })
 
   useChromeAutoHide(scroller, !wide)
 
-  const layout = useMemo<Layout>(() => {
-    const offsets: number[] = []
-    const heights: number[] = []
-    let top = pad.top
-    let widest = 0
-    for (let i = 0; i < pageCount; i++) {
-      const size = sizes[i] ?? baseSize ?? FALLBACK
-      const height = Math.max(1, Math.floor(size.height * scale))
-      offsets.push(top)
-      heights.push(height)
-      widest = Math.max(widest, Math.floor(size.width * scale))
-      top += height + GAP
-    }
-    return { offsets, heights, widest, total: Math.max(0, top - GAP) + pad.bottom }
-  }, [pageCount, sizes, baseSize, scale, pad])
+  const layout = useMemo(
+    () => buildLayout(mode, { pageCount, sizes, baseSize, scale, pad, visible }),
+    [mode, pageCount, sizes, baseSize, scale, pad, visible],
+  )
+
+  // El snap se apaga solo al ampliar por encima del ajuste: mientras la página
+  // cabe, encaja; a partir de ahí te mueves libre por la hoja.
+  const fillMain = vertical ? visible.height : visible.width
+  const snapping = shape.snap && fillMain > 0 && layout.slots.every((s) => s.size <= fillMain)
+
+  /** Coloca el scroll a mano. Con `scroll-snap: mandatory` una asignación
+   *  directa se re-encaja sola y el destino se pierde, así que se apaga el
+   *  snap, se asigna, y se devuelve en el frame siguiente. */
+  const setScroll = useCallback((el: HTMLElement, axis: 'y' | 'x', value: number) => {
+    el.style.scrollSnapType = 'none'
+    if (axis === 'y') el.scrollTop = Math.max(0, value)
+    else el.scrollLeft = Math.max(0, value)
+    window.requestAnimationFrame(() => {
+      el.style.scrollSnapType = snapStyle.current
+    })
+  }, [])
 
   const measure = useCallback(() => {
     const el = scroller.current
-    if (!el || layout.offsets.length === 0) return
-    const top = el.scrollTop
-    const { offsets, heights } = layout
+    if (!el || layout.slots.length === 0) return
+    const pos = vertical ? el.scrollTop : el.scrollLeft
+    const view = vertical ? el.clientHeight : el.clientWidth
+    const { slots } = layout
 
-    const first = pageAt(offsets, heights, top)
-    const last = pageAt(offsets, heights, top + el.clientHeight)
+    const first = slotAt(slots, pos)
+    const last = slotAt(slots, pos + view)
     setRange({
       from: Math.max(0, first - OVERSCAN),
-      to: Math.min(offsets.length - 1, last + OVERSCAN),
+      to: Math.min(slots.length - 1, last + OVERSCAN),
     })
 
-    // La página «actual» es la que ocupa el primer tercio de la ventana: es
-    // donde está mirando quien lee, no en el borde de arriba.
-    const index = pageAt(offsets, heights, top + el.clientHeight * 0.35)
+    const gap = vertical ? insetRef.current : 0
+    // En los modos que encajan la página actual es el hueco encajado, exacto.
+    // En los continuos sigue siendo la que ocupa el primer tercio de la
+    // ventana: es donde está mirando quien lee, no en el borde de arriba.
+    const index = snapping ? slotAt(slots, pos + gap) : slotAt(slots, pos + view * 0.35)
+    const slot = slots[index]
     // La fracción se mide desde debajo de la barra, no desde el borde del
     // scroller: así, al cambiar el zoom, lo que se queda quieto es lo que se
     // está viendo y no lo que la barra tapa.
-    const gap = insetRef.current
     anchor.current = {
       index,
-      fraction: ((top + gap - (offsets[index] ?? 0)) / (heights[index] ?? 1)) || 0,
+      fraction: ((pos + gap - (slot?.offset ?? 0)) / (slot?.size ?? 1)) || 0,
       gap,
     }
-    setVisiblePage(index + 1)
-  }, [layout, setVisiblePage])
+    // En un pliego manda la hoja izquierda.
+    setVisiblePage((slot?.pages[0] ?? 0) + 1)
+  }, [layout, vertical, snapping, setVisiblePage])
 
   const onScroll = useCallback(() => {
     if (frame.current) return
@@ -165,6 +169,13 @@ export function PageList() {
     scroller.current?.focus({ preventScroll: true })
   }, [])
 
+  // Entrar en un modo que encaja fija «Página»: es para lo que sirve el modo.
+  // Con «Ancho» la hoja desbordaría, el snap se apagaría solo, y el modo no
+  // haría nada.
+  useEffect(() => {
+    if (SHAPE[mode].snap) useReader.getState().setFit('page')
+  }, [mode])
+
   // Tamaño disponible para una página: de ahí salen «Ancho» y «Página».
   useEffect(() => {
     const el = scroller.current
@@ -173,9 +184,20 @@ export function PageList() {
     const apply = () => {
       const next = padding(el.clientWidth, insets)
       setPad((current) => (samePadding(current, next) ? current : next))
+      const box = {
+        width: el.clientWidth,
+        height: el.clientHeight - insets.top - insets.bottom,
+      }
+      setVisible((current) =>
+        current.width === box.width && current.height === box.height ? current : box,
+      )
       // El alto útil descuenta las barras: con «Página», que quepa significa
       // que quepa *entre* ellas, no debajo.
-      setSpace(el.clientWidth - next.x * 2, el.clientHeight - next.top - next.bottom)
+      setSpace(
+        el.clientWidth - next.x * 2,
+        el.clientHeight - next.top - next.bottom,
+        shape.perSlot,
+      )
     }
     apply()
     const observer = new ResizeObserver(() => {
@@ -189,7 +211,7 @@ export function PageList() {
       window.clearTimeout(timer)
       observer.disconnect()
     }
-  }, [setSpace, insets])
+  }, [setSpace, insets, shape.perSlot])
 
   // Cada vez que cambia la maquetación hay que recalcular qué se ve.
   useEffect(() => {
@@ -197,37 +219,40 @@ export function PageList() {
   }, [measure])
 
   // Al cambiar el zoom (o al llegar las medidas de páginas lejanas) se
-  // recoloca el scroll para que la página que se estaba leyendo no se mueva.
+  // recoloca el scroll para que lo que se estaba leyendo no se mueva.
   useLayoutEffect(() => {
     const el = scroller.current
     const held = anchor.current
     if (!el || !held) return
-    const top =
-      (layout.offsets[held.index] ?? 0) +
-      held.fraction * (layout.heights[held.index] ?? 0) -
-      held.gap
-    el.scrollTop = Math.max(0, top)
-  }, [layout])
+    const slot = layout.slots[held.index]
+    setScroll(
+      el,
+      layout.axis,
+      (slot?.offset ?? 0) + held.fraction * (slot?.size ?? 0) - held.gap,
+    )
+  }, [layout, setScroll])
 
-  // El layout se lee de una ref: si el salto dependiera de él, cada medida que
-  // llega volvería a tirar del scroll en vez de dejar seguir leyendo.
   useLayoutEffect(() => {
     layoutRef.current = layout
-    insetRef.current = insets.top
-  }, [layout, insets])
+    insetRef.current = layout.axis === 'y' ? insets.top : 0
+    snapRef.current = snapping
+    snapStyle.current = snapping ? `${layout.axis} mandatory` : 'none'
+  }, [layout, insets, snapping])
 
   useLayoutEffect(() => {
     const el = scroller.current
     const current = layoutRef.current
     if (!el || !scrollTo || !current) return
-    const index = scrollTo.page - 1
-    // El aire se deja bajo la barra, no bajo el borde del scroller: en móvil
-    // la barra flota encima del papel, así que dejar la página a 8 px del
-    // borde la deja medio tapada.
+    const index = current.slotOf[scrollTo.page - 1] ?? 0
+    const slot = current.slots[index]
     const gap = insetRef.current
-    el.scrollTop = Math.max(0, (current.offsets[index] ?? 0) - INSET - gap)
-    anchor.current = { index, fraction: -INSET / (current.heights[index] ?? 1), gap }
-  }, [scrollTo])
+    // El aire se deja bajo la barra, no bajo el borde del scroller: en móvil
+    // la barra flota encima del papel. Y en un modo que encaja no se deja
+    // aire ninguno, porque rompería el encaje.
+    const air = snapRef.current ? 0 : INSET
+    setScroll(el, current.axis, (slot?.offset ?? 0) - air - gap)
+    anchor.current = { index, fraction: -air / (slot?.size ?? 1), gap }
+  }, [scrollTo, setScroll])
 
   const rangesByPage = useMemo(() => {
     const map = new Map<number, TextRange[]>()
@@ -271,49 +296,74 @@ export function PageList() {
   }, [])
 
   const pendingArea = draft?.kind === 'area' ? draft : null
-  const contentWidth = layout.widest + pad.x * 2
   // Un poco más allá de lo que se pinta se dejan hojas en blanco: al bajar
   // deprisa se ve papel, no el fondo del lector.
-  const first = Math.max(0, range.from - 4)
-  const last = Math.min(pageCount - 1, range.to + 4)
-  const pages: number[] = []
-  for (let i = first; i <= last; i++) pages.push(i)
+  const firstSlot = Math.max(0, range.from - 4)
+  const lastSlot = Math.min(layout.slots.length - 1, range.to + 4)
+  const shown: number[] = []
+  for (let i = firstSlot; i <= lastSlot; i++) shown.push(i)
 
   return (
     <div
       ref={scroller}
       onScroll={onScroll}
       tabIndex={-1}
+      style={{
+        scrollSnapType: snapping ? `${layout.axis} mandatory` : 'none',
+        // El hueco encaja bajo la barra, no bajo el borde del scroller. En
+        // horizontal no aplica: ahí el snap es lateral y las barras son
+        // horizontales, así que no le estorban.
+        scrollPaddingTop: vertical ? insets.top : undefined,
+        scrollPaddingBottom: vertical ? insets.bottom : undefined,
+      }}
       className="relative min-w-0 flex-1 overflow-auto bg-reader outline-none [scrollbar-gutter:stable]"
     >
       <div
         className="relative"
-        style={{ height: layout.total, minWidth: '100%', width: contentWidth }}
+        style={
+          vertical
+            ? { height: layout.total, minWidth: '100%', width: layout.cross }
+            : { width: layout.total, minHeight: '100%', height: layout.cross }
+        }
       >
         {pdf
-          ? pages.map((i) => (
-              <div
-                key={i}
-                className="absolute inset-x-0 flex justify-center"
-                style={{ top: layout.offsets[i] }}
-              >
-                <PageView
-                  pdf={pdf}
-                  pageNumber={i + 1}
-                  scale={scale}
-                  size={sizes[i] ?? baseSize ?? FALLBACK}
-                  active={i >= range.from && i <= range.to}
-                  ranges={rangesByPage.get(i + 1) ?? NO_RANGES}
-                  notes={notesByPage.get(i + 1) ?? NO_NOTES}
-                  selected={selected}
-                  pending={pendingArea?.page === i + 1 ? pendingArea.rect : null}
-                  area={area}
-                  onSize={notePageSize}
-                  onPick={onPick}
-                  onArea={onArea}
-                />
-              </div>
-            ))
+          ? shown.map((index) => {
+              const slot = layout.slots[index]
+              if (!slot) return null
+              return (
+                <div
+                  key={index}
+                  className={`absolute flex items-center justify-center ${
+                    vertical ? 'inset-x-0' : 'inset-y-0'
+                  } ${snapping ? 'snap-start' : ''}`}
+                  style={{
+                    gap: GAP,
+                    ...(vertical
+                      ? { top: slot.offset, height: slot.size }
+                      : { left: slot.offset, width: slot.size }),
+                  }}
+                >
+                  {slot.pages.map((i) => (
+                    <PageView
+                      key={i}
+                      pdf={pdf}
+                      pageNumber={i + 1}
+                      scale={scale}
+                      size={sizes[i] ?? baseSize ?? FALLBACK}
+                      active={index >= range.from && index <= range.to}
+                      ranges={rangesByPage.get(i + 1) ?? NO_RANGES}
+                      notes={notesByPage.get(i + 1) ?? NO_NOTES}
+                      selected={selected}
+                      pending={pendingArea?.page === i + 1 ? pendingArea.rect : null}
+                      area={area}
+                      onSize={notePageSize}
+                      onPick={onPick}
+                      onArea={onArea}
+                    />
+                  ))}
+                </div>
+              )
+            })
           : null}
       </div>
     </div>

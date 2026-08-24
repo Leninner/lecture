@@ -62,9 +62,10 @@ pestaña. La contraseña de un PDF protegido no se guarda nunca: el archivo
 sigue cifrado en IndexedDB y el lector vuelve a pedirla en cada apertura.
 
 Atajos: `⌘K` paleta de comandos · `⌘\` panel lateral · `⌘J` anotaciones ·
-`⌘F` buscar · `⌘±`/`⌘0` zoom · `←`/`→` página · `1`–`5` color. Del scroll
+`⌘F` buscar · `⌘±`/`⌘0` zoom · `←`/`→` hueco · `1`–`5` color. Del scroll
 (flechas, espacio, av pág, inicio/fin) se encarga el navegador: el contenedor
-se lleva el foco al abrir.
+se lleva el foco al abrir. `←`/`→` avanzan un hueco, así que en doble página
+pasan un pliego entero en vez de media cara.
 
 `1`–`5` solo hacen algo cuando hay a qué aplicarlo —con el popover abierto o
 sobre la anotación elegida—; nunca cambian un ajuste invisible. Con la paleta
@@ -101,6 +102,56 @@ Por eso el ancla de scroll separa dos cosas: `fraction` es contenido y escala
 con el zoom, `gap` es cromo y va en píxeles. Una barra de 46 px mide 46 px a
 cualquier escala; guardar ese hueco como fracción del alto de página lo
 encogería al asentarse el zoom, y la página aterrizaría medio tapada.
+
+## Disposición de las páginas
+
+Cuatro modos, que no son cuatro implementaciones sino tres ejes de decisión:
+
+| Modo | Páginas por hueco | Eje | Snap | Disponible |
+|---|---|---|---|---|
+| Continuo | 1 | vertical | no | siempre |
+| Una página | 1 | vertical | sí | siempre |
+| Libro | 2 | vertical | no | desde 1024 px |
+| Swipe | 1 | horizontal | sí | siempre |
+
+Visto así, «libro» es el continuo emparejando hojas y «una página» es el
+continuo con huecos del alto de la ventana. Solo swipe cambia el eje. La
+portada va suelta —1, luego 2-3, 4-5— como en un libro físico.
+
+`buildLayout` (en `layout.ts`) coloca las páginas en **huecos** sobre un eje y
+es pura: todo lo que necesita entra por parámetro y nada mira al DOM. En modo
+continuo produce exactamente los mismos números que producía `PageList` antes
+de generalizarse, y hay un test dorado que lo comprueba contra el algoritmo
+viejo; es lo que deja que la suite E2E existente haga de red.
+
+Los insets no se transponen al girar el eje: las barras son de arriba y abajo
+siempre, así que en swipe pasan al eje transversal y ahí siguen contando.
+
+**La preferencia** vive en `localStorage`, como el tema, con un «Auto» que se
+resuelve contra la pantalla. El corte no es el tamaño sino `(pointer: coarse)`:
+no hay forma fiable de distinguir un tablet apaisado de una ventana pequeña,
+pero sí de saber si hay un dedo. Con dedo se pagina, con ratón se hace scroll,
+y si caben dos hojas se ponen dos. Swipe nunca sale de «Auto»: que la app se
+pusiera sola en horizontal sería una sorpresa desagradable. Un «libro» guardado
+en una pantalla estrecha cae a continuo, y se recorta al resolver y no al
+guardar, para que girar el tablet lo devuelva sin volver a elegirlo.
+
+**El zoom y el snap.** Mientras la página cabe, encaja; al ampliar por encima
+del ajuste el snap se apaga y te mueves libre por la hoja. El scroller tiene
+recorrido en los dos ejes, así que no hace falta ningún caso especial. Entrar
+en un modo que encaja fija «Página»: con «Ancho» la hoja desbordaría, el snap
+se apagaría solo y el modo no haría nada.
+
+Con `scroll-snap: mandatory`, asignar la posición a mano se re-encaja sola, así
+que cada ajuste programático apaga el snap, asigna, y lo devuelve en el frame
+siguiente. El valor pretendido se guarda en una ref y **no se lee del DOM**:
+dos llamadas en el mismo frame —el ancla y el salto pueden coincidir— harían
+que la segunda guardase el «none» de la primera y lo dejase apagado para
+siempre.
+
+Que el hueco encaje bajo la barra y no bajo el borde del scroller lo resuelve
+`scroll-padding`, alimentado con los insets. Solo aplica en vertical: en swipe
+el snap es lateral y las barras son horizontales.
 
 ## Anotaciones
 

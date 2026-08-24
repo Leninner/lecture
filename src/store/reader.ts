@@ -13,6 +13,7 @@ import {
 } from '../lib/pdf'
 import { fold, findMatches } from '../lib/search'
 import { nominalInsets } from '../features/reader/chrome'
+import { GAP } from '../features/reader/layout'
 
 export type ReaderStatus = 'loading' | 'password' | 'ready' | 'missing' | 'error'
 export type FitMode = 'width' | 'page' | 'custom'
@@ -85,12 +86,16 @@ interface ReaderStore {
   open: (docId: string) => Promise<void>
   unlock: (password: string) => Promise<void>
   close: () => void
-  setSpace: (width: number, height: number) => void
+  /** Páginas por hueco: en doble página una hoja dispone de media anchura. */
+  perSlot: 1 | 2
+  setSpace: (width: number, height: number, perSlot: 1 | 2) => void
   setFit: (fit: FitMode) => void
   zoomBy: (direction: 1 | -1) => void
   setVisiblePage: (page: number) => void
   notePageSize: (page: number, size: PageSize) => void
   goToPage: (page: number) => void
+  /** Avanza o retrocede un hueco: en doble página, un pliego entero. */
+  stepSlot: (direction: 1 | -1) => void
   goToOutline: (entry: OutlineEntry) => Promise<void>
   toggleSidebar: (open?: boolean) => void
   setChrome: (shown: boolean) => void
@@ -105,10 +110,18 @@ interface ReaderStore {
 /** Escala efectiva para un modo de ajuste. La referencia es siempre la primera
  *  página: tomar la actual haría que el zoom bailase al pasar por una página
  *  apaisada suelta, y el salto se nota más que el desajuste. */
-function fitScale(fit: FitMode, base: PageSize | null, space: ReaderStore['space']): number | null {
+function fitScale(
+  fit: FitMode,
+  base: PageSize | null,
+  space: ReaderStore['space'],
+  perSlot: 1 | 2,
+): number | null {
   if (fit === 'custom' || !base || !space || base.width <= 0 || base.height <= 0) return null
   if (space.width <= 0 || space.height <= 0) return null
-  const byWidth = space.width / base.width
+  // Con dos hojas por hueco cada una dispone de la mitad, menos el aire entre ellas.
+  const avail = perSlot === 2 ? (space.width - GAP) / 2 : space.width
+  if (avail <= 0) return null
+  const byWidth = avail / base.width
   if (fit === 'width') return clamp(byWidth)
   return clamp(Math.min(byWidth, space.height / base.height))
 }
@@ -229,6 +242,7 @@ export const useReader = create<ReaderStore>()((set, get) => ({
   fit: 'width',
   scale: 1,
   space: null,
+  perSlot: 1,
   // En móvil el panel es un cajón sobre la página: abrirlo de entrada taparía
   // el documento antes de que se vea.
   sidebar: window.innerWidth >= 768,
@@ -303,14 +317,14 @@ export const useReader = create<ReaderStore>()((set, get) => ({
     })
   },
 
-  setSpace: (width, height) => {
+  setSpace: (width, height, perSlot) => {
     const space = { width, height }
-    const next = fitScale(get().fit, get().baseSize, space)
-    set(next === null ? { space } : { space, scale: next })
+    const next = fitScale(get().fit, get().baseSize, space, perSlot)
+    set(next === null ? { space, perSlot } : { space, perSlot, scale: next })
   },
 
   setFit: (fit) => {
-    const next = fitScale(fit, get().baseSize, get().space)
+    const next = fitScale(fit, get().baseSize, get().space, get().perSlot)
     set(next === null ? { fit } : { fit, scale: next })
   },
 
@@ -350,6 +364,11 @@ export const useReader = create<ReaderStore>()((set, get) => ({
     }))
     const { docId } = get()
     if (docId) scheduleSave(docId, clamped, pageCount)
+  },
+
+  stepSlot: (direction) => {
+    // `perSlot` es lo que separa media cara de un pliego entero.
+    get().goToPage(get().page + direction * get().perSlot)
   },
 
   goToOutline: async (entry) => {
@@ -424,7 +443,7 @@ async function start(docId: string, token: number, password?: string): Promise<v
   const base = pageSize(first)
   const state = useReader.getState()
   const sizes = Array.from({ length: pdf.numPages }, (_, i) => (i === 0 ? base : null))
-  const scale = fitScale(state.fit, base, state.space)
+  const scale = fitScale(state.fit, base, state.space, state.perSlot)
 
   useReader.setState({
     status: 'ready',

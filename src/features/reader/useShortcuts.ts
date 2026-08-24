@@ -84,14 +84,14 @@ export function useShortcuts(): void {
       }
 
       // Arriba, abajo, av pág y espacio los lleva el propio contenedor de
-      // scroll, que va enfocado; aquí solo el salto de página completa.
+      // scroll, que va enfocado; aquí solo el salto de hueco completo.
       if (event.key === 'ArrowRight') {
         event.preventDefault()
-        reader.goToPage(reader.page + 1)
+        reader.stepSlot(1)
       }
       if (event.key === 'ArrowLeft') {
         event.preventDefault()
-        reader.goToPage(reader.page - 1)
+        reader.stepSlot(-1)
       }
     }
 

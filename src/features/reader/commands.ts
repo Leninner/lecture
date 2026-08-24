@@ -1,5 +1,6 @@
 import { exportDocument } from '../../lib/backup'
 import { useAnnotations } from '../../store/annotations'
+import { LAYOUT_OPTIONS, useLayoutPref } from '../../store/layout'
 import { type Command, usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
 
@@ -28,6 +29,18 @@ export function readerCommands(query: string): Command[] {
       group: 'Lector',
       hint: `de ${reader.pageCount}`,
       run: close(() => reader.goToPage(page)),
+    })
+  }
+
+  // La disposición no cabe en la toolbar, que ya va soltando controles según
+  // encoge la ventana. Aquí sí, y sin ocupar sitio permanente.
+  for (const option of LAYOUT_OPTIONS) {
+    list.push({
+      id: `layout-${option.value}`,
+      label: `Disposición: ${option.label.toLowerCase()}`,
+      group: 'Lector',
+      hint: useLayoutPref.getState().pref === option.value ? 'actual' : undefined,
+      run: close(() => useLayoutPref.getState().setPref(option.value)),
     })
   }
 
