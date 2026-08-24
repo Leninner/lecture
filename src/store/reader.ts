@@ -12,6 +12,7 @@ import {
   readOutline,
 } from '../lib/pdf'
 import { fold, findMatches } from '../lib/search'
+import { nominalInsets } from '../features/reader/chrome'
 
 export type ReaderStatus = 'loading' | 'password' | 'ready' | 'missing' | 'error'
 export type FitMode = 'width' | 'page' | 'custom'
@@ -68,6 +69,13 @@ interface ReaderStore {
   /** Hueco útil para una página, ya descontados los márgenes del lienzo. */
   space: { width: number; height: number } | null
   sidebar: boolean
+  /** Barras a la vista. En móvil se esconden al bajar y vuelven al subir; en
+   *  escritorio nadie las toca nunca. */
+  chrome: boolean
+  /** Alto de las barras superpuestas de móvil. Se mide en vez de escribirse a
+   *  mano: el dock lleva `env(safe-area-inset-bottom)` dentro y en un teléfono
+   *  con indicador de inicio son 34 px más de los que dice la clase. */
+  insets: { top: number; bottom: number }
   tab: SidebarTab
   /** Petición de desplazamiento pendiente; el `nonce` deja repetir destino. */
   scrollTo: { page: number; nonce: number } | null
@@ -85,6 +93,8 @@ interface ReaderStore {
   goToPage: (page: number) => void
   goToOutline: (entry: OutlineEntry) => Promise<void>
   toggleSidebar: (open?: boolean) => void
+  setChrome: (shown: boolean) => void
+  setInsets: (top: number, bottom: number) => void
   setTab: (tab: SidebarTab) => void
   openSearch: (open: boolean) => void
   setQuery: (query: string) => void
@@ -222,6 +232,8 @@ export const useReader = create<ReaderStore>()((set, get) => ({
   // En móvil el panel es un cajón sobre la página: abrirlo de entrada taparía
   // el documento antes de que se vea.
   sidebar: window.innerWidth >= 768,
+  chrome: true,
+  insets: nominalInsets(),
   tab: 'pages',
   scrollTo: null,
   saving: false,
@@ -285,6 +297,9 @@ export const useReader = create<ReaderStore>()((set, get) => ({
       page: 1,
       scrollTo: null,
       search: EMPTY_SEARCH,
+      // Los insets no: se miden de las barras, que siguen ahí. Ponerlos a cero
+      // al cambiar de documento haría saltar el papel hasta la siguiente medida.
+      chrome: true,
     })
   },
 
@@ -345,6 +360,9 @@ export const useReader = create<ReaderStore>()((set, get) => ({
   },
 
   toggleSidebar: (open) => set((s) => ({ sidebar: open ?? !s.sidebar })),
+  setChrome: (chrome) => set((s) => (s.chrome === chrome ? s : { chrome })),
+  setInsets: (top, bottom) =>
+    set((s) => (s.insets.top === top && s.insets.bottom === bottom ? s : { insets: { top, bottom } })),
   setTab: (tab) => set({ tab }),
 
   openSearch: (open) => {

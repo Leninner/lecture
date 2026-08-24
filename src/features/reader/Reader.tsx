@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertIcon, ArrowRightIcon, LockIcon } from '../../components/icons'
 import { Spinner } from '../../components/Spinner'
-import { useMediaQuery } from '../../components/useMediaQuery'
+import { useMediaQuery, WIDE } from '../../components/useMediaQuery'
 import { useAnnotations } from '../../store/annotations'
 import { usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
@@ -18,8 +18,35 @@ import { dropThumbnails } from './thumbCache'
 import { useNotes } from './useNotes'
 import { useSelectionDraft } from './useSelectionDraft'
 import { useShortcuts } from './useShortcuts'
+import { useWakeLock } from './useWakeLock'
 
-const WIDE = '(min-width: 768px)'
+/** Publica el alto de las dos barras superpuestas, para que la lista de páginas
+ *  sepa cuánto papel queda tapado. Se miden en vez de escribirse a mano: el
+ *  `translateY` que las esconde no cambia su alto, pero el
+ *  `env(safe-area-inset-bottom)` del dock sí, y por dispositivo. */
+function useBarInsets(
+  top: React.RefObject<HTMLElement | null>,
+  bottom: React.RefObject<HTMLElement | null>,
+  enabled: boolean,
+): void {
+  const setInsets = useReader((s) => s.setInsets)
+
+  useLayoutEffect(() => {
+    // Sin barras que medir no se publica nada: el valor nominal con el que
+    // nace el store ya es el bueno, y pisarlo con ceros movería el papel.
+    if (!enabled) return
+    const read = () =>
+      setInsets(
+        top.current?.getBoundingClientRect().height ?? 0,
+        bottom.current?.getBoundingClientRect().height ?? 0,
+      )
+    const observer = new ResizeObserver(read)
+    if (top.current) observer.observe(top.current)
+    if (bottom.current) observer.observe(bottom.current)
+    read()
+    return () => observer.disconnect()
+  }, [top, bottom, enabled, setInsets])
+}
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-1 items-center justify-center p-6">{children}</div>
@@ -109,7 +136,11 @@ export default function Reader({ docId }: { docId: string }) {
   const toggleSidebar = useReader((s) => s.toggleSidebar)
   const open = useReader((s) => s.open)
   const close = useReader((s) => s.close)
+  const chrome = useReader((s) => s.chrome)
   const wide = useMediaQuery(WIDE)
+
+  const barRef = useRef<HTMLDivElement>(null)
+  const dockRef = useRef<HTMLDivElement>(null)
 
   const panel = useAnnotations((s) => s.panel)
   const togglePanel = useAnnotations((s) => s.togglePanel)
@@ -121,6 +152,8 @@ export default function Reader({ docId }: { docId: string }) {
 
   useShortcuts()
   useSelectionDraft(ready)
+  useWakeLock(ready)
+  useBarInsets(barRef, dockRef, !wide && ready)
 
   // La paleta vive en el shell y no puede importar este store sin arrastrar
   // pdf.js: los comandos del lector se los entrega el lector mientras está.
@@ -154,12 +187,28 @@ export default function Reader({ docId }: { docId: string }) {
     }
   }, [title])
 
+  // Con el documento abierto en un teléfono, las barras dejan de ser hermanas
+  // del papel y pasan a flotar encima. No es decoración: si salieran del flujo
+  // al esconderse, el scroller cambiaría de alto, su `ResizeObserver` llamaría
+  // a `setSpace` y con «Página» se repintarían todas las páginas visibles a
+  // otra escala. Superpuestas, la caja del scroller no se mueve nunca.
+  const floating = !wide && ready
+  const slide = 'absolute inset-x-0 z-30 transition-transform duration-200 ease-out motion-reduce:transition-none'
+
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-reader text-ink">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-reader text-ink">
       {wide ? (
         <ReaderToolbar ready={ready} />
       ) : (
-        <ReaderMobileBar title={title || 'Documento'} ready={ready} />
+        <div
+          ref={barRef}
+          inert={floating && !chrome}
+          className={
+            floating ? `${slide} top-0 ${chrome ? '' : '-translate-y-full'}` : 'contents'
+          }
+        >
+          <ReaderMobileBar title={title || 'Documento'} ready={ready} />
+        </div>
       )}
 
       <div className="flex min-h-0 flex-1">
@@ -190,7 +239,15 @@ export default function Reader({ docId }: { docId: string }) {
 
       {ready ? <HighlightPopover /> : null}
 
-      {!wide && ready ? <ReaderDock /> : null}
+      {floating ? (
+        <div
+          ref={dockRef}
+          inert={!chrome}
+          className={`${slide} bottom-0 ${chrome ? '' : 'translate-y-full'}`}
+        >
+          <ReaderDock />
+        </div>
+      ) : null}
 
       {!wide && ready && panel ? (
         <AnnotationsSheet onClose={() => togglePanel(false)} />

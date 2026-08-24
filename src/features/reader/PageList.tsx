@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useMediaQuery, WIDE } from '../../components/useMediaQuery'
 import type { AnnotationRecord, NormRect } from '../../lib/db'
 import type { PageSize } from '../../lib/pdf'
 import { useAnnotations } from '../../store/annotations'
 import { useReader } from '../../store/reader'
 import type { TextRange } from './highlight'
 import { PageView } from './PageView'
+import { useChromeAutoHide } from './useChromeAutoHide'
 import { useNotes } from './useNotes'
 
 const GAP = 20
@@ -15,6 +17,7 @@ const OVERSCAN = 2
 const FALLBACK: PageSize = { width: 612, height: 792 }
 const NO_RANGES: TextRange[] = []
 const NO_NOTES: AnnotationRecord[] = []
+const NO_INSETS = { top: 0, bottom: 0 }
 
 interface Layout {
   offsets: number[]
@@ -23,8 +26,23 @@ interface Layout {
   total: number
 }
 
-/** Márgenes del lienzo de lectura: en móvil el papel respira menos. */
-const padding = (width: number) => (width < 768 ? { x: 12, y: 16 } : { x: 24, y: 32 })
+interface Padding {
+  x: number
+  top: number
+  bottom: number
+}
+
+/** Márgenes del lienzo de lectura: en móvil el papel respira menos. Arriba y
+ *  abajo se les suma el alto de las barras superpuestas, que en móvil flotan
+ *  encima del papel: sin eso la primera página nacería debajo de la barra y la
+ *  última moriría debajo del dock. */
+const padding = (width: number, insets: { top: number; bottom: number }): Padding => {
+  const base = width < 768 ? { x: 12, y: 16 } : { x: 24, y: 32 }
+  return { x: base.x, top: base.y + insets.top, bottom: base.y + insets.bottom }
+}
+
+const samePadding = (a: Padding, b: Padding) =>
+  a.x === b.x && a.top === b.top && a.bottom === b.bottom
 
 /** Índice de la página que ocupa una posición vertical del lienzo. */
 function pageAt(offsets: number[], heights: number[], top: number): number {
@@ -66,15 +84,30 @@ export function PageList() {
 
   const scroller = useRef<HTMLDivElement>(null)
   const layoutRef = useRef<Layout | null>(null)
-  const anchor = useRef<{ index: number; fraction: number } | null>(null)
+  // Como `layoutRef`: si el salto dependiera de los insets, cada medida de las
+  // barras volvería a tirar del scroll en vez de dejar seguir leyendo.
+  const insetRef = useRef(0)
+  /** Dónde se estaba leyendo, para no moverlo al cambiar la maquetación.
+   *  `fraction` es contenido y escala con el zoom; `gap` es cromo —el hueco
+   *  bajo la barra al saltar a una página— y se mide en píxeles, porque una
+   *  barra de 46 px mide 46 px a cualquier zoom. */
+  const anchor = useRef<{ index: number; fraction: number; gap: number } | null>(null)
   const frame = useRef(0)
-  const [pad, setPad] = useState(() => padding(window.innerWidth))
+  const measured = useReader((s) => s.insets)
+  const wide = useMediaQuery(WIDE)
+  // En escritorio las barras están en el flujo y no tapan nada. El gate va
+  // aquí y no en quien publica los insets porque `useMediaQuery` ya sabe la
+  // respuesta en el primer render, y los insets solo llegan tras el primero.
+  const insets = wide ? NO_INSETS : measured
+  const [pad, setPad] = useState(() => padding(window.innerWidth, insets))
   const [range, setRange] = useState({ from: 0, to: 0 })
+
+  useChromeAutoHide(scroller, !wide)
 
   const layout = useMemo<Layout>(() => {
     const offsets: number[] = []
     const heights: number[] = []
-    let top = pad.y
+    let top = pad.top
     let widest = 0
     for (let i = 0; i < pageCount; i++) {
       const size = sizes[i] ?? baseSize ?? FALLBACK
@@ -84,7 +117,7 @@ export function PageList() {
       widest = Math.max(widest, Math.floor(size.width * scale))
       top += height + GAP
     }
-    return { offsets, heights, widest, total: Math.max(0, top - GAP) + pad.y }
+    return { offsets, heights, widest, total: Math.max(0, top - GAP) + pad.bottom }
   }, [pageCount, sizes, baseSize, scale, pad])
 
   const measure = useCallback(() => {
@@ -103,9 +136,14 @@ export function PageList() {
     // La página «actual» es la que ocupa el primer tercio de la ventana: es
     // donde está mirando quien lee, no en el borde de arriba.
     const index = pageAt(offsets, heights, top + el.clientHeight * 0.35)
+    // La fracción se mide desde debajo de la barra, no desde el borde del
+    // scroller: así, al cambiar el zoom, lo que se queda quieto es lo que se
+    // está viendo y no lo que la barra tapa.
+    const gap = insetRef.current
     anchor.current = {
       index,
-      fraction: ((top - (offsets[index] ?? 0)) / (heights[index] ?? 1)) || 0,
+      fraction: ((top + gap - (offsets[index] ?? 0)) / (heights[index] ?? 1)) || 0,
+      gap,
     }
     setVisiblePage(index + 1)
   }, [layout, setVisiblePage])
@@ -133,9 +171,11 @@ export function PageList() {
     if (!el) return
     let timer = 0
     const apply = () => {
-      const next = padding(el.clientWidth)
-      setPad((current) => (current.x === next.x && current.y === next.y ? current : next))
-      setSpace(el.clientWidth - next.x * 2, el.clientHeight - next.y * 2)
+      const next = padding(el.clientWidth, insets)
+      setPad((current) => (samePadding(current, next) ? current : next))
+      // El alto útil descuenta las barras: con «Página», que quepa significa
+      // que quepa *entre* ellas, no debajo.
+      setSpace(el.clientWidth - next.x * 2, el.clientHeight - next.top - next.bottom)
     }
     apply()
     const observer = new ResizeObserver(() => {
@@ -149,7 +189,7 @@ export function PageList() {
       window.clearTimeout(timer)
       observer.disconnect()
     }
-  }, [setSpace])
+  }, [setSpace, insets])
 
   // Cada vez que cambia la maquetación hay que recalcular qué se ve.
   useEffect(() => {
@@ -162,7 +202,10 @@ export function PageList() {
     const el = scroller.current
     const held = anchor.current
     if (!el || !held) return
-    const top = (layout.offsets[held.index] ?? 0) + held.fraction * (layout.heights[held.index] ?? 0)
+    const top =
+      (layout.offsets[held.index] ?? 0) +
+      held.fraction * (layout.heights[held.index] ?? 0) -
+      held.gap
     el.scrollTop = Math.max(0, top)
   }, [layout])
 
@@ -170,16 +213,20 @@ export function PageList() {
   // llega volvería a tirar del scroll en vez de dejar seguir leyendo.
   useLayoutEffect(() => {
     layoutRef.current = layout
-  }, [layout])
+    insetRef.current = insets.top
+  }, [layout, insets])
 
   useLayoutEffect(() => {
     const el = scroller.current
     const current = layoutRef.current
     if (!el || !scrollTo || !current) return
     const index = scrollTo.page - 1
-    const height = current.heights[index] ?? 1
-    el.scrollTop = Math.max(0, (current.offsets[index] ?? 0) - INSET)
-    anchor.current = { index, fraction: -INSET / height }
+    // El aire se deja bajo la barra, no bajo el borde del scroller: en móvil
+    // la barra flota encima del papel, así que dejar la página a 8 px del
+    // borde la deja medio tapada.
+    const gap = insetRef.current
+    el.scrollTop = Math.max(0, (current.offsets[index] ?? 0) - INSET - gap)
+    anchor.current = { index, fraction: -INSET / (current.heights[index] ?? 1), gap }
   }, [scrollTo])
 
   const rangesByPage = useMemo(() => {

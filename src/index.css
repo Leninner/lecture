@@ -12,6 +12,12 @@
 :root {
   color-scheme: light;
 
+  /* El recorte de abajo, legible desde JS: la lista de páginas necesita saber
+     cuánto mide el dock *antes* del primer layout, y `env()` solo se puede
+     resolver desde CSS. En un teléfono con indicador de inicio son 34 px que
+     el dock añade a su alto y que el papel tiene que esquivar. */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
   --c-canvas: #fafafa;
   --c-reader: #f2f2f5;
   --c-surface: #ffffff;

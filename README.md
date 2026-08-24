@@ -70,6 +70,38 @@ se lleva el foco al abrir.
 sobre la anotación elegida—; nunca cambian un ajuste invisible. Con la paleta
 delante, los atajos del lector se callan.
 
+## Sesión de lectura
+
+Con un documento abierto la pantalla no se apaga. No hay ajuste ni botón: leer
+*es* el caso en el que nadie toca el cristal durante minutos. El lock se pide al
+abrir y se suelta al salir; el navegador lo suelta también al ocultar la
+pestaña y **no lo devuelve al volver**, así que se vuelve a pedir en cada
+`visibilitychange`. No se mira `sentinel.released`: la spec no promete que la
+bandera esté puesta ya cuando llega el aviso. Donde no existe la API —iOS por
+debajo de Safari 16.4, Firefox por debajo de 126— simplemente no ocurre.
+
+En el teléfono las barras se van al bajar y vuelven al subir, como en el
+navegador. Se esconden tras 12 px de recorrido y vuelven con 8 —recuperarlas
+tiene que costar menos que perderlas sin querer—, nunca en los primeros 80 px
+ni al final del documento, y el punto de medida se mueve en cada giro: si no,
+tras bajar media página haría falta subirla entera. En escritorio no se mueven.
+
+Escondidas van con `translateY`, no fuera del flujo. Quitarlas cambiaría el alto
+del scroller, su `ResizeObserver` llamaría a `setSpace` y con «Página» se
+repintarían todas las páginas visibles a otra escala. Superpuestas, la caja del
+scroller no se mueve nunca; el papel les reserva hueco con márgenes asimétricos,
+y el alto de las barras se **mide** en vez de escribirse a mano porque el dock
+lleva `env(safe-area-inset-bottom)` dentro. El valor con el que nace el store es
+el nominal —incluido ese recorte, leído de `--safe-bottom`, que en JS no se
+puede resolver—: al abrir, el salto a la página guardada se calcula contra el
+layout de ese momento, y unos márgenes que crecieran después dejarían la primera
+página debajo de la barra.
+
+Por eso el ancla de scroll separa dos cosas: `fraction` es contenido y escala
+con el zoom, `gap` es cromo y va en píxeles. Una barra de 46 px mide 46 px a
+cualquier escala; guardar ese hueco como fracción del alto de página lo
+encogería al asentarse el zoom, y la página aterrizaría medio tapada.
+
 ## Anotaciones
 
 Al soltar una selección aparece el popover: cinco colores, nota y copiar.
