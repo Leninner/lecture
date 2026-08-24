@@ -68,7 +68,7 @@ export function PwaPrompts({ raised = false }: { raised?: boolean }) {
       <Card
         raised={raised}
         icon={<RefreshIcon className="size-[15px]" />}
-        title="Hay una versión nueva de Marca"
+        title="Hay una versión nueva de Lecture XI"
         detail="Se aplica al recargar. Tus documentos y notas no se tocan."
         action="Actualizar"
         onAction={() => void updateServiceWorker(true)}
@@ -83,7 +83,7 @@ export function PwaPrompts({ raised = false }: { raised?: boolean }) {
     <Card
       raised={raised}
       icon={<DownloadIcon className="size-[15px]" />}
-      title="Instala Marca para acceso offline"
+      title="Instala Lecture XI para acceso offline"
       detail="Se añade al Dock. Sigue sin cuenta."
       action="Instalar"
       onAction={() => void install()}

@@ -14,6 +14,11 @@ const ICON = (src: string, sizes: string, purpose?: 'maskable') => ({
 })
 
 export default defineConfig({
+  // Rutas relativas en el HTML: `dist/` se puede servir tal cual desde la raíz
+  // o desde cualquier subdirectorio sin volver a compilar. Es la otra mitad de
+  // la promesa del hash — esa quita las reescrituras de servidor, esta quita el
+  // `/assets/…` absoluto que daba 404 en `/lecture-xi/`.
+  base: './',
   plugins: [
     react(),
     tailwindcss(),
@@ -23,8 +28,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Marca',
-        short_name: 'Marca',
+        name: 'Lecture XI',
+        short_name: 'Lecture XI',
         description: 'Lee y anota PDFs en el navegador. Sin cuenta, sin instalar.',
         lang: 'es',
         // Relativos: la app se sirve igual desde la raíz que desde un
@@ -61,7 +66,7 @@ export default defineConfig({
             urlPattern: ({ url }: { url: URL }) => /\/pdfjs\/(cmaps|wasm)\//.test(url.pathname),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'marca-pdfjs',
+              cacheName: 'lecture-xi-pdfjs',
               // 169 bcmaps + 13 de wasm, con sitio de sobra.
               expiration: { maxEntries: 220 },
               cacheableResponse: { statuses: [0, 200] },

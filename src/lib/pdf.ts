@@ -7,7 +7,11 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 // Worker empaquetado por Vite y servido desde el propio origen. Nada de CDN.
 GlobalWorkerOptions.workerSrc = workerUrl
 
-const base = `${import.meta.env.BASE_URL}pdfjs/`
+// Absoluta a propósito. Con `base: './'`, BASE_URL es `./` y estas rutas las
+// resuelve el *worker*, no la página: `fetch('./pdfjs/…')` allí dentro contaría
+// desde `assets/pdf.worker…mjs` y se iría a buscar `assets/pdfjs/`. Resolverla
+// aquí contra `document.baseURI` la deja igual de válida en los dos lados.
+const base = new URL(`${import.meta.env.BASE_URL}pdfjs/`, document.baseURI).href
 
 /** Recursos que pdf.js pide en caliente. Si faltan intenta ir a la red y la
  *  página se rompe en silencio, así que van copiados en public/pdfjs. */

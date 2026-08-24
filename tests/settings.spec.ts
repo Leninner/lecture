@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './harness'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const fixture = (name: string) => join(here, 'fixtures', name)
@@ -49,7 +49,7 @@ const openSettings = async (page: Page): Promise<void> => {
 
 const importBackup = (page: Page, text: string) =>
   page
-    .getByLabel('Importar una copia de Marca')
+    .getByLabel('Importar una copia de Lecture XI')
     .setInputFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(text) })
 
 test.use({ viewport: { width: 1280, height: 860 } })
@@ -118,10 +118,10 @@ test('exportar todo saca un JSON con las anotaciones y sin los PDFs', async ({ p
   await openSettings(page)
 
   const file = await grab(page, () => page.getByRole('button', { name: 'Exportar todo' }).click())
-  expect(file.name).toMatch(/^Marca .*\.json$/)
+  expect(file.name).toMatch(/^Lecture XI .*\.json$/)
 
   const backup = JSON.parse(file.text)
-  expect(backup.format).toBe('marca/1')
+  expect(backup.format).toBe('lecture-xi/1')
   expect(backup.documents).toHaveLength(1)
   expect(backup.annotations).toHaveLength(1)
   expect(backup.annotations[0].quote).toBe(quote)
@@ -191,11 +191,11 @@ test('importar dos veces la misma copia no duplica nada', async ({ page }) => {
   await expect(page.getByText('1 documento · 1 anotación')).toBeVisible()
 })
 
-test('un JSON que no es de Marca se rechaza con un mensaje claro', async ({ page }) => {
+test('un JSON que no es de Lecture XI se rechaza con un mensaje claro', async ({ page }) => {
   await openSettings(page)
 
   await importBackup(page, JSON.stringify({ hola: 'mundo' }))
-  await expect(page.getByRole('alert')).toContainText('no es una copia de Marca')
+  await expect(page.getByRole('alert')).toContainText('no es una copia de Lecture XI')
 
   await importBackup(page, 'esto no es json')
   await expect(page.getByRole('alert')).toContainText('no es JSON válido')

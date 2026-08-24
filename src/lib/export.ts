@@ -3,7 +3,7 @@ import { formatDate } from './format'
 
 /** Versión del formato. Va dentro del archivo para que el importador pueda
  *  rechazar de plano lo que no reconozca en vez de adivinar. */
-export const BACKUP_FORMAT = 'marca/1'
+export const BACKUP_FORMAT = 'lecture-xi/1'
 
 /** El registro del documento sin el blob: un export con los PDFs dentro sería
  *  1,37× la biblioteca entera en base64, construida en memoria. */

@@ -79,7 +79,7 @@ export function BackupPanel() {
         ref={picker}
         type="file"
         accept="application/json,.json"
-        aria-label="Importar una copia de Marca"
+        aria-label="Importar una copia de Lecture XI"
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0]

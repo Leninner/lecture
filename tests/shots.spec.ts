@@ -1,8 +1,12 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './harness'
 
-/** No es una prueba: deja capturas en .shots/ para revisar el diseño. */
+/** No es una prueba: deja capturas en .shots/ para revisar el diseño. No afirma
+ *  nada, así que en CI no pinta nada —solo tarda—. La config además la deja
+ *  fuera de firefox y webkit: tres navegadores se pisarían los mismos PNG. */
+test.skip(!!process.env.CI, 'las capturas son para mirarlas, no para bloquear un merge')
+
 const here = dirname(fileURLToPath(import.meta.url))
 const fixture = (name: string) => join(here, 'fixtures', name)
 const shot = (name: string) => join(here, '..', '.shots', `${name}.png`)
@@ -167,12 +171,12 @@ test('capturas de los ajustes', async ({ page }) => {
   await page.waitForTimeout(300)
 
   // Resumen de una importación con un documento que no está aquí.
-  await page.getByLabel('Importar una copia de Marca').setInputFiles({
+  await page.getByLabel('Importar una copia de Lecture XI').setInputFiles({
     name: 'copia.json',
     mimeType: 'application/json',
     buffer: Buffer.from(
       JSON.stringify({
-        format: 'marca/1',
+        format: 'lecture-xi/1',
         exportedAt: Date.now(),
         documents: [{ id: 'x', title: 'La estación de las contraventanas', fileName: 'x.pdf', byteSize: 1 }],
         annotations: [],
@@ -209,7 +213,7 @@ test('captura del banner de instalación', async ({ page }) => {
     event.userChoice = Promise.resolve({ outcome: 'dismissed' })
     window.dispatchEvent(event)
   })
-  await expect(page.getByText('Instala Marca para acceso offline')).toBeVisible()
+  await expect(page.getByText('Instala Lecture XI para acceso offline')).toBeVisible()
   await page.waitForTimeout(350)
   await page.screenshot({ path: shot('29-instalar') })
 })

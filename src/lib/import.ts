@@ -62,7 +62,7 @@ export function parseBackup(text: string): ParseResult {
     return { ok: false, message: 'El archivo no es JSON válido.' }
   }
   if (!isObject(raw) || raw.format !== BACKUP_FORMAT) {
-    return { ok: false, message: 'Ese JSON no es una copia de Marca.' }
+    return { ok: false, message: 'Ese JSON no es una copia de Lecture XI.' }
   }
   if (!Array.isArray(raw.documents) || !Array.isArray(raw.annotations)) {
     return { ok: false, message: 'La copia está incompleta: faltan documentos o anotaciones.' }

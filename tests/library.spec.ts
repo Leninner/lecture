@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './harness'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const fixture = (name: string) => join(here, 'fixtures', name)
@@ -46,8 +46,10 @@ test('el registro guardado lleva el modelo completo, listo para sync', async ({ 
   await importFile(page, 'sample.pdf')
   await expect(cards(page)).toHaveCount(1)
 
-  const record = await page.evaluate(async () => {
-    const open = indexedDB.open('marca')
+  // El tipo se declara aquí: al pasar por `evaluate`, TypeScript pierde la
+  // firma de índice del registro y `record.id` dejaría de existir.
+  const record = (await page.evaluate(async () => {
+    const open = indexedDB.open('lecture-xi')
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       open.onsuccess = () => resolve(open.result)
       open.onerror = () => reject(open.error)
@@ -58,8 +60,9 @@ test('el registro guardado lleva el modelo completo, listo para sync', async ({ 
       request.onerror = () => reject(request.error)
     })
     const doc = rows[0] as Record<string, unknown> & { blob: Blob }
-    return { ...doc, blob: undefined, blobSize: doc.blob.size, blobType: doc.blob.type }
-  })
+    const { blob, ...rest } = doc
+    return { ...rest, blobSize: blob.size, blobType: blob.type }
+  })) as Record<string, unknown> & { blobSize: number; blobType: string }
 
   expect(record.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-/)
   expect(record.deviceId).toMatch(/^[0-9a-f]{8}-/)
@@ -145,7 +148,7 @@ test('quitar un documento pide confirmación y deja el registro en baja lógica'
 
   // Nunca se borra físicamente: el registro queda con deleted:true y sin blob.
   const rows = await page.evaluate(async () => {
-    const open = indexedDB.open('marca')
+    const open = indexedDB.open('lecture-xi')
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       open.onsuccess = () => resolve(open.result)
       open.onerror = () => reject(open.error)
@@ -163,8 +166,8 @@ test('quitar un documento pide confirmación y deja el registro en baja lógica'
     })
   })
   expect(rows).toHaveLength(1)
-  expect(rows[0].deleted).toBe(true)
-  expect(rows[0].size).toBe(0)
+  expect(rows[0]!.deleted).toBe(true)
+  expect(rows[0]!.size).toBe(0)
 })
 
 test('el tema se puede forzar y sobrevive a la recarga', async ({ page }) => {

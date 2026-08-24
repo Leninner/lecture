@@ -47,7 +47,7 @@ export interface AnnotationRecord extends BaseRecord {
   orphaned: boolean
 }
 
-export const db = new Dexie('marca') as Dexie & {
+export const db = new Dexie('lecture-xi') as Dexie & {
   documents: EntityTable<DocumentRecord, 'id'>
   annotations: EntityTable<AnnotationRecord, 'id'>
 }
@@ -99,11 +99,6 @@ export async function softDeleteDocument(id: string): Promise<void> {
     const notes = await db.annotations.where('docId').equals(id).toArray()
     await db.annotations.bulkPut(notes.map((n) => touch(n, { deleted: true })))
   })
-}
-
-export async function countAnnotations(docId: string): Promise<number> {
-  const notes = await db.annotations.where('docId').equals(docId).toArray()
-  return notes.filter((n) => !n.deleted).length
 }
 
 /** Nº de anotaciones vivas por documento, en una sola pasada. */

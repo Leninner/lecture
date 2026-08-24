@@ -3,7 +3,7 @@ import { create } from 'zustand'
 export type ThemePref = 'system' | 'light' | 'dark'
 export type ThemeMode = 'light' | 'dark'
 
-const KEY = 'marca.theme'
+const KEY = 'lecture-xi.theme'
 
 const darkQuery = (): MediaQueryList => window.matchMedia('(prefers-color-scheme: dark)')
 

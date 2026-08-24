@@ -6,13 +6,13 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Lee y anota PDFs en el navegador. Sin cuenta, sin instalar." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Marca</title>
+    <title>Lecture XI</title>
     <script>
       // Resuelve el tema antes del primer paint para que no haya destello blanco.
       // El resto de la app solo lee data-theme, nunca prefers-color-scheme.
       ;(function () {
         try {
-          var pref = localStorage.getItem('marca.theme') || 'system'
+          var pref = localStorage.getItem('lecture-xi.theme') || 'system'
           var dark =
             pref === 'dark' ||
             (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)

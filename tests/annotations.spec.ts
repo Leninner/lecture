@@ -1,6 +1,6 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './harness'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const fixture = (name: string) => join(here, 'fixtures', name)
@@ -55,7 +55,7 @@ const openPanel = async (page: Page): Promise<void> => {
  *  ver qué hace el re-anclaje cuando se queda sin nada a lo que agarrarse. */
 async function breakAnchors(page: Page): Promise<void> {
   await page.evaluate(async () => {
-    const request = indexedDB.open('marca')
+    const request = indexedDB.open('lecture-xi')
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)

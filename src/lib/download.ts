@@ -8,7 +8,7 @@ export function safeFileName(title: string, extension: string): string {
     .trim()
     .replace(/\.+$/, '')
     .slice(0, 80)
-  return `${clean || 'marca'}.${extension}`
+  return `${clean || 'lecture-xi'}.${extension}`
 }
 
 /** Descarga un texto como archivo. Va por `blob:`, que no es una petición de

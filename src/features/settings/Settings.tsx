@@ -86,7 +86,7 @@ export function Settings() {
         </section>
 
         <p className="text-eyebrow tracking-normal normal-case text-ink-dim">
-          Marca {__APP_VERSION__.replace(/\.0$/, '')} · funciona sin conexión
+          Lecture XI {__APP_VERSION__.replace(/\.0$/, '')} · funciona sin conexión
         </p>
       </section>
     </div>

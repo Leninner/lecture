@@ -1,4 +1,4 @@
-const ASKED_KEY = 'marca.persistRequested'
+const ASKED_KEY = 'lecture-xi.persistRequested'
 
 export interface StorageStatus {
   usage: number

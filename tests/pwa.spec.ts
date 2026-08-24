@@ -1,6 +1,6 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from './harness'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const fixture = (name: string) => join(here, 'fixtures', name)
@@ -24,7 +24,7 @@ test('el manifiesto y los iconos se sirven desde el propio origen', async ({ req
     display: string
     icons: Array<{ src: string; sizes: string; purpose?: string }>
   }
-  expect(manifest.name).toBe('Marca')
+  expect(manifest.name).toBe('Lecture XI')
   expect(manifest.display).toBe('standalone')
   expect(manifest.icons.map((i) => i.sizes)).toContain('512x512')
   expect(manifest.icons.some((i) => i.purpose === 'maskable')).toBe(true)

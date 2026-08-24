@@ -148,7 +148,7 @@ export default function Reader({ docId }: { docId: string }) {
   useEffect(() => {
     if (!title) return
     const previous = document.title
-    document.title = `${title} · Marca`
+    document.title = `${title} · Lecture XI`
     return () => {
       document.title = previous
     }

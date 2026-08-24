@@ -25,7 +25,7 @@ export async function exportLibrary(): Promise<void> {
   const [documents, annotations] = await Promise.all([listDocuments(), listAllAnnotations()])
   const backup = buildBackup(documents, annotations)
   saveText(
-    safeFileName(`Marca ${formatDate(backup.exportedAt)}`, 'json'),
+    safeFileName(`Lecture XI ${formatDate(backup.exportedAt)}`, 'json'),
     toJson(backup),
     'application/json',
   )

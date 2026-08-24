@@ -8,7 +8,7 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
-const DISMISSED = 'marca.installDismissed'
+const DISMISSED = 'lecture-xi.installDismissed'
 
 const wasDismissed = (): boolean => {
   try {

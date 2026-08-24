@@ -75,11 +75,19 @@ export function resolveAnchor(page: PageText, note: AnchorLike): Resolved {
   if (!quote) return { ok: false }
 
   const { startOffset, endOffset } = note
-  if (
+  // Los offsets se comprueban antes de creérselos: `slice` cuenta los negativos
+  // desde el final, así que un −4 devolvería la cita de verdad y se daría por
+  // bueno un `start` que no señala a ninguna parte. Un JSON tocado a mano —o un
+  // sync futuro— puede traerlos, y ahí abajo nadie los vuelve a mirar.
+  const usable =
     startOffset !== null &&
     endOffset !== null &&
-    page.text.slice(startOffset, endOffset) === quote
-  ) {
+    Number.isFinite(startOffset) &&
+    Number.isFinite(endOffset) &&
+    startOffset >= 0 &&
+    endOffset >= startOffset
+
+  if (usable && page.text.slice(startOffset, endOffset) === quote) {
     return { ok: true, start: startOffset, end: endOffset, exact: true }
   }
 
@@ -92,7 +100,9 @@ export function resolveAnchor(page: PageText, note: AnchorLike): Resolved {
   if (suffix) tries.push({ needle: fold(quote + suffix), inner: 0 })
   tries.push({ needle: fold(quote), inner: 0 })
 
-  const target = startOffset ?? 0
+  // Desde dónde se mide la cercanía. Si los offsets no valían, desde el
+  // principio de la página: es lo mismo que hace un registro sin ellos.
+  const target = usable ? startOffset : 0
   for (const { needle, inner } of tries) {
     const at = nearest(findMatches(page.folded, needle), Math.max(0, target - inner))
     if (at === null) continue

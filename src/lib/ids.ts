@@ -1,4 +1,4 @@
-const DEVICE_KEY = 'marca.deviceId'
+const DEVICE_KEY = 'lecture-xi.deviceId'
 
 /** UUID v4. `crypto.randomUUID` solo existe en contexto seguro; el fallback
  *  cubre probar la PWA por IP local sobre http. */

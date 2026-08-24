@@ -127,7 +127,7 @@ export const useImports = create<ImportStore>()((set, get) => {
           if (/\.json$/i.test(file.name)) {
             patch(job.id, {
               kind: 'failed',
-              message: 'Eso parece una copia de Marca: se importa desde Ajustes.',
+              message: 'Eso parece una copia de Lecture XI: se importa desde Ajustes.',
             })
             continue
           }

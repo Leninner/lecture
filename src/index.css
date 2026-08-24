@@ -7,7 +7,7 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* ─────────────────────────── Paleta ───────────────────────────
-   Valores tomados del design «Marca». Cambian con el tema; todo lo
+   Valores tomados del design «Lecture XI». Cambian con el tema; todo lo
    que consume la UI son los tokens semánticos de @theme inline. */
 :root {
   color-scheme: light;
