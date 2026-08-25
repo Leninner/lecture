@@ -54,6 +54,12 @@ export function useShortcuts(): void {
       // Escape va por encima del guardián de escritura: cerrar la nota se pide
       // justo mientras se está escribiendo en ella.
       if (event.key === 'Escape') {
+        // Leyendo una traducción, Escape vuelve a las herramientas: cerrar el
+        // popover entero obligaría a volver a seleccionar la frase.
+        if (notes.translating) {
+          notes.setTranslating(false)
+          return
+        }
         if (notes.draft) {
           notes.closeDraft()
           return
@@ -72,7 +78,7 @@ export function useShortcuts(): void {
       // 1–5 solo hacen algo cuando hay a qué aplicarlo: con el popover abierto
       // o sobre la anotación elegida. Nunca cambian un ajuste invisible.
       const highlight = HIGHLIGHTS.find((h) => h.shortcut === event.key)
-      if (highlight) {
+      if (highlight && !notes.translating) {
         if (notes.draft) {
           event.preventDefault()
           void notes.apply(highlight.id)

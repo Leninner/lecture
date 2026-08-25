@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CloseIcon } from '../../components/icons'
+import { ArrowRightIcon, CloseIcon } from '../../components/icons'
 import { Segmented } from '../../components/Segmented'
 import { annotationCounts, listAllAnnotations, listDocuments, softDeleteDocument } from '../../lib/db'
 import { readStorageStatus, type StorageStatus } from '../../lib/storage'
+import { type LangCode, LANGUAGES } from '../../lib/translate'
 import { LAYOUT_OPTIONS, useLayoutPref } from '../../store/layout'
 import { useRoute } from '../../store/route'
 import { THEME_OPTIONS, useTheme } from '../../store/theme'
+import { useTranslationPrefs } from '../../store/translation'
 import { BackupPanel } from './BackupPanel'
 import { DocumentList } from './DocumentList'
 import { StorageCard } from './StorageCard'
@@ -18,6 +20,31 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
   </section>
 )
 
+/** Dieciséis idiomas no caben en una píldora segmentada: aquí el `<select>`
+ *  del sistema es mejor control, y en móvil sale la rueda nativa. */
+const LanguageSelect = ({
+  value,
+  onChange,
+  label,
+}: {
+  value: LangCode
+  onChange: (value: LangCode) => void
+  label: string
+}) => (
+  <select
+    value={value}
+    aria-label={label}
+    onChange={(event) => onChange(event.target.value as LangCode)}
+    className="min-w-0 flex-1 rounded-ctl bg-fill px-2.5 py-[7px] text-label font-medium text-ink transition-colors duration-150 ease-out hover:bg-fill-hover"
+  >
+    {LANGUAGES.map((language) => (
+      <option key={language.code} value={language.code}>
+        {language.label}
+      </option>
+    ))}
+  </select>
+)
+
 /** Pantalla 06. Es una ruta y no un modal: en móvil ocupa la pantalla entera y
  *  el atrás del navegador tiene que cerrarla de verdad. */
 export function Settings() {
@@ -26,6 +53,10 @@ export function Settings() {
   const setPref = useTheme((s) => s.setPref)
   const layout = useLayoutPref((s) => s.pref)
   const setLayout = useLayoutPref((s) => s.setPref)
+  const from = useTranslationPrefs((s) => s.from)
+  const to = useTranslationPrefs((s) => s.to)
+  const setFrom = useTranslationPrefs((s) => s.setFrom)
+  const setTo = useTranslationPrefs((s) => s.setTo)
 
   const documents = useLiveQuery(() => listDocuments(), [])
   const annotations = useLiveQuery(() => listAllAnnotations(), [])
@@ -75,6 +106,20 @@ export function Settings() {
           <p className="text-meta leading-[1.55] text-ink-3">
             Con «Auto» se pagina en pantallas táctiles y se hace scroll continuo con ratón. «Libro»
             necesita una pantalla de al menos 1024&nbsp;px; por debajo se lee continuo.
+          </p>
+        </Section>
+
+        <Section title="Traducción">
+          <div className="flex items-center gap-2">
+            <LanguageSelect value={from} onChange={setFrom} label="Idioma del texto" />
+            <ArrowRightIcon className="size-4 shrink-0 text-ink-3" />
+            <LanguageSelect value={to} onChange={setTo} label="Traducir a" />
+          </div>
+          <p className="text-meta leading-[1.55] text-ink-3">
+            Al soltar una selección, el popover ofrece traducirla. En Chrome y Edge de escritorio
+            se resuelve en el propio dispositivo; en el resto se consulta MyMemory, que es lo único
+            que sale de aquí y solo al pulsar. Lo traducido queda en caché: repetirlo no gasta
+            cuota ni necesita red.
           </p>
         </Section>
 

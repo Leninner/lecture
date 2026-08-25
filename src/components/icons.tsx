@@ -148,6 +148,16 @@ export const CopyIcon = (p: SVGProps<SVGSVGElement>) => (
   </Glyph>
 )
 
+export const TranslateIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M3.5 6h8" />
+    <path d="M7.5 4.2v1.8c0 3.6-1.7 6.6-4 8" />
+    <path d="M5 10.6c1.2 2.2 3.1 3.7 5.4 4.3" />
+    <path d="m12.8 20 4.1-9 4.1 9" />
+    <path d="M14.3 16.8h5.2" />
+  </Glyph>
+)
+
 export const CheckIcon = (p: SVGProps<SVGSVGElement>) => (
   <Glyph {...p}>
     <path d="m5 12.5 4.5 4.5L19 7" />

@@ -34,11 +34,16 @@ interface AnnotationsStore {
   savingNote: boolean
   /** Se ha copiado una cita hace un momento: el botón ⧉ lo confirma. */
   copied: boolean
+  /** El popover está enseñando la traducción en vez de sus herramientas. Vive
+   *  aquí y no en el componente porque los atajos `1`–`5` tienen que callarse
+   *  mientras se lee una traducción, igual que se callan con la paleta. */
+  translating: boolean
 
   togglePanel: (open?: boolean) => void
   prime: (hasAny: boolean) => void
   openDraft: (draft: Draft) => void
   closeDraft: () => void
+  setTranslating: (translating: boolean) => void
   apply: (color: HighlightId) => Promise<void>
   addNote: () => Promise<void>
   copyQuote: () => Promise<void>
@@ -140,6 +145,7 @@ export const useAnnotations = create<AnnotationsStore>()((set, get) => ({
   colors: [],
   savingNote: false,
   copied: false,
+  translating: false,
 
   togglePanel: (open) => set((s) => ({ panel: open ?? !s.panel, primed: true })),
 
@@ -148,8 +154,9 @@ export const useAnnotations = create<AnnotationsStore>()((set, get) => ({
     set({ primed: true, panel: hasAny })
   },
 
-  openDraft: (draft) => set({ draft }),
-  closeDraft: () => set({ draft: null }),
+  openDraft: (draft) => set({ draft, translating: false }),
+  closeDraft: () => set({ draft: null, translating: false }),
+  setTranslating: (translating) => set({ translating }),
 
   // El popover se cierra y la selección se suelta *antes* de escribir: si se
   // hiciera al terminar, subrayar dos frases seguidas deprisa haría que la
@@ -247,6 +254,7 @@ export const useAnnotations = create<AnnotationsStore>()((set, get) => ({
       colors: [],
       savingNote: false,
       copied: false,
+      translating: false,
     })
   },
 }))

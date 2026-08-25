@@ -47,9 +47,22 @@ export interface AnnotationRecord extends BaseRecord {
   orphaned: boolean
 }
 
+/** Traducción cacheada. **No** es un `BaseRecord** a propósito: es dato
+ *  derivado, no dato del usuario. No entra en el export, no tiene nada que
+ *  sincronizar y se puede borrar entera sin perder nada escrito. */
+export interface TranslationRow {
+  /** `${from}|${to}|${hash(text)}` */
+  key: string
+  /** El original. Se compara entero: así una colisión de hash es inofensiva. */
+  text: string
+  result: string
+  at: number
+}
+
 export const db = new Dexie('lecture-xi') as Dexie & {
   documents: EntityTable<DocumentRecord, 'id'>
   annotations: EntityTable<AnnotationRecord, 'id'>
+  translations: EntityTable<TranslationRow, 'key'>
 }
 
 // `deleted` no se indexa a propósito: IndexedDB no admite booleanos como clave.
@@ -58,6 +71,11 @@ export const db = new Dexie('lecture-xi') as Dexie & {
 db.version(1).stores({
   documents: 'id, updatedAt, openedAt, title',
   annotations: 'id, docId, updatedAt, [docId+page]',
+})
+
+// `at` se indexa porque la poda ordena por él para quedarse con las recientes.
+db.version(2).stores({
+  translations: 'key, at',
 })
 
 export type NewDocument = Omit<DocumentRecord, keyof BaseRecord>
@@ -161,11 +179,14 @@ export async function markOrphaned(id: string, orphaned: boolean): Promise<void>
 }
 
 /** Borra todo de verdad, no con baja lógica: quien pulsa «Borrar datos» quiere
- *  recuperar el espacio, y un registro dado de baja lo sigue ocupando. */
+ *  recuperar el espacio, y un registro dado de baja lo sigue ocupando. La caché
+ *  de traducciones también se va: ocupa sitio igual y no hay nada escrito por
+ *  el usuario que perder. */
 export async function wipeEverything(): Promise<void> {
-  await db.transaction('rw', db.documents, db.annotations, async () => {
+  await db.transaction('rw', db.documents, db.annotations, db.translations, async () => {
     await db.documents.clear()
     await db.annotations.clear()
+    await db.translations.clear()
   })
 }
 

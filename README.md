@@ -4,8 +4,9 @@ Lee y anota PDFs en el navegador. Sin cuenta, sin servidor. Se puede instalar
 como aplicación y funciona entera sin conexión.
 
 Todo —documentos y anotaciones— vive en IndexedDB en el propio dispositivo.
-En runtime la app no hace **ninguna** petición fuera de su origen; hay un test
-que lo comprueba.
+Lo único que sale de aquí es el texto que se manda a traducir, y solo al
+pulsarlo: leer, anotar, buscar y exportar no generan ni una petición fuera del
+propio origen, y hay un test que lo comprueba.
 
 ## Desarrollo
 
@@ -193,6 +194,60 @@ guarda solo `rects` y el panel la llama «resaltado por área».
 imagen en gris, sin una sola operación de texto—; lo genera
 `pnpm fixture:scan`, que escribe el PDF a mano para no añadir una dependencia
 que solo sirve para esto.
+
+## Traducción
+
+Al soltar una selección, el popover ofrece traducirla. Es la misma caja con dos
+estados —las herramientas de siempre y la tarjeta con el texto— y no un
+componente aparte: el colocado, la animación y el descarte ya estaban resueltos
+ahí. Una selección a caballo entre dos páginas se traduce entera; son dos
+trozos, pero una sola frase.
+
+Ninguna de las dos vías gratuitas cubre el caso sola, así que van las dos detrás
+de la misma interfaz y se elige en tiempo de ejecución:
+
+| Proveedor | Dónde | Cuota | Red | Trocea |
+|---|---|---|---|---|
+| `Translator` del navegador | Chrome 138+ y Edge 148+, solo escritorio | ninguna | ninguna | no |
+| MyMemory | en todas partes | 5000 car./día por IP | sí | sí |
+
+La nativa primero: donde existe es gratis, ilimitada, instantánea y no manda el
+texto a ninguna parte. El paquete de idioma lo descarga el navegador, no la
+página. Solo se cae a MyMemory donde no la hay —el móvil, Firefox, Safari—, y
+conviene saber que su memoria de traducción es **pública**: lo que se envía de
+forma anónima puede acabar en su corpus compartido.
+
+**El troceo va en bytes.** El tope del parámetro `q` es de 500 bytes, no de
+caracteres, y una página con acentos llega antes de lo que parece. Se corta por
+la frontera más grande que sirva —frase, cláusula, palabra— y nunca por dentro
+de una palabra: media palabra se traduce como basura. Lo natural sería partir
+con `(?<=[.!?…])\s+`, pero el *lookbehind* es un error de sintaxis en Safari por
+debajo de 16.4 y, siendo un literal, no rompería la traducción sino el bundle
+entero al parsearlo; se recorre a mano. Los trozos se piden en serie: una ráfaga
+simultánea se come un 429.
+
+**La cuota agotada llega con HTTP 200.** MyMemory mete el aviso en el cuerpo, así
+que mirar solo el status daría por buena una traducción que es un mensaje de
+error. El tope de selección son 1500 caracteres, y no es una cifra técnica sino
+de cortesía: con 5000 al día, tres selecciones largas agotan la jornada. Por
+encima, el botón sale deshabilitado en vez de dejar pulsar y fallar después.
+
+**La caché** es una tabla propia (`db.version(2)`) con clave por par de idiomas
+y texto. No lleva `BaseRecord` a propósito: es dato derivado, no dato del
+usuario. No entra en el export ni en el import, no necesita `deviceId` ni
+`deleted`, no tiene nada que sincronizar el día que haya CRDT y se puede borrar
+entera sin perder nada escrito. Se poda al escribir, que es el único momento en
+que la tabla crece. Con ella, releer un párrafo ya traducido no gasta cuota, no
+espera y funciona sin conexión.
+
+El service worker no entra aquí: su `runtimeCaching` solo casa con los assets de
+pdf.js. Una caché de respuestas HTTP no sabría que cambiar el idioma destino
+invalida todo.
+
+Los dos idiomas se eligen en Ajustes y viven en `localStorage`, como el tema.
+Dieciséis en una píldora segmentada no caben, así que ahí va el `<select>` del
+sistema, que en móvil sale como rueda nativa. No hay autodetección: se piden dos
+idiomas y se ponen dos.
 
 ## Sin conexión
 
