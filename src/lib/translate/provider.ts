@@ -51,3 +51,11 @@ export async function pickProvider(from: LangCode, to: LangCode): Promise<Transl
   chosen.set(pair, provider)
   return provider
 }
+
+/** Degrada el par a la vía de red y deja de preguntar por la nativa en toda la
+ *  sesión. Se llama cuando la nativa, habiendo dicho que sí, se cae al usarla:
+ *  volver a intentarlo con ella es repetir la misma espera y el mismo fallo. */
+export function demoteToFallback(from: LangCode, to: LangCode): TranslationProvider {
+  chosen.set(`${from}|${to}`, myMemoryProvider)
+  return myMemoryProvider
+}

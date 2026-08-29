@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { db, wipeEverything } from '../../src/lib/db'
 import { cacheKey, pruneCache, readCache, writeCache } from '../../src/lib/translate/cache'
 import { chunk, parseResponse } from '../../src/lib/translate/mymemory'
@@ -233,5 +233,61 @@ describe('translate', () => {
   test('un texto en blanco no gasta nada', async () => {
     expect(await translate('   ', 'ja', 'ko', new AbortController().signal)).toBe('')
     expect(calls).toBe(0)
+  })
+})
+
+/** El caso que se comió la traducción en Chrome: `Translator` existe y dice que
+ *  el par está disponible, pero `create()` se cae —el modelo on-device no baja—.
+ *  Sin salida, el par queda condenado: el proveedor se memoriza y «Reintentar»
+ *  vuelve a estrellarse contra lo mismo. */
+describe('translate · cuando la nativa se cae', () => {
+  const original = globalThis.fetch
+  let creates = 0
+  let fetches = 0
+
+  beforeEach(async () => {
+    await db.translations.clear()
+    creates = 0
+    fetches = 0
+    ;(globalThis as Record<string, unknown>).Translator = {
+      availability: () => Promise.resolve('available'),
+      create: () => {
+        creates++
+        return Promise.reject(new Error('el modelo on-device no se pudo bajar'))
+      },
+    }
+    globalThis.fetch = ((input: RequestInfo | URL) => {
+      fetches++
+      const q = new URL(String(input)).searchParams.get('q') ?? ''
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ responseData: { translatedText: `MM(${q})` }, responseStatus: 200 }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+      )
+    }) as typeof fetch
+  })
+
+  afterEach(() => {
+    globalThis.fetch = original
+  })
+
+  test('la traducción sale igual, por MyMemory', async () => {
+    const signal = new AbortController().signal
+
+    expect(await translate('silencio', 'ca', 'ar', signal)).toBe('MM(silencio)')
+    expect(fetches).toBe(1)
+  })
+
+  test('el par no vuelve a intentar la nativa en toda la sesión', async () => {
+    const signal = new AbortController().signal
+
+    await translate('primero', 'zh', 'sv', signal)
+    await translate('segundo', 'zh', 'sv', signal)
+
+    // Un solo intento fallido: el segundo texto ya sale derecho por MyMemory
+    // en vez de esperar otra vez a un modelo que no va a llegar.
+    expect(creates).toBe(1)
+    expect(fetches).toBe(2)
   })
 })
