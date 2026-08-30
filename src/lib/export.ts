@@ -1,4 +1,9 @@
-import type { AnnotationRecord, DocumentRecord } from './db'
+import type {
+  AnnotationRecord,
+  CollectionItemRecord,
+  CollectionRecord,
+  DocumentRecord,
+} from './db'
 import { formatDate } from './format'
 
 /** Versión del formato. Va dentro del archivo para que el importador pueda
@@ -14,12 +19,18 @@ export interface Backup {
   exportedAt: number
   documents: BackupDocument[]
   annotations: AnnotationRecord[]
+  /** Opcionales: una copia hecha antes de que existieran las colecciones no
+   *  las trae, y tiene que seguir importándose sin quejarse. */
+  collections?: CollectionRecord[]
+  collectionItems?: CollectionItemRecord[]
 }
 
 export function buildBackup(
   documents: readonly DocumentRecord[],
   annotations: readonly AnnotationRecord[],
   now = Date.now(),
+  collections: readonly CollectionRecord[] = [],
+  collectionItems: readonly CollectionItemRecord[] = [],
 ): Backup {
   return {
     format: BACKUP_FORMAT,
@@ -27,6 +38,8 @@ export function buildBackup(
     // `blob` fuera; el resto del registro entero, incluidos los campos de sync.
     documents: documents.map(({ blob: _blob, ...rest }) => rest),
     annotations: [...annotations],
+    collections: [...collections],
+    collectionItems: [...collectionItems],
   }
 }
 

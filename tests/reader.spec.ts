@@ -164,7 +164,7 @@ test('la posición se guarda y el documento se reabre donde se dejó', async ({ 
   await expect(sheet(page, 4).locator('canvas')).toBeVisible()
 
   await page.getByRole('button', { name: 'Volver a la biblioteca' }).click()
-  await expect(page.getByRole('heading', { name: 'Recientes' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Todos los libros' })).toBeVisible()
   await expect(page.getByText(/67\s?%/)).toBeVisible()
 
   await page.getByRole('link', { name: 'Abrir libro' }).click()

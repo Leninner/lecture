@@ -1,0 +1,388 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Figtree:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #F0EDE7; -webkit-font-smoothing: antialiased; }
+    a { color: #1E9E5A; text-decoration: none; }
+    a:hover { color: #177C46; }
+    .nav-row:hover { background: rgba(31,29,26,0.05); }
+    .list-row:hover { background: rgba(31,29,26,0.025); }
+  </style>
+</helmet>
+
+<div style="width: 1440px; height: 1000px; background: #F0EDE7; font-family: Figtree, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; color: #1F1D1A; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="height: 52px; flex: 0 0 52px; display: flex; align-items: center; gap: 14px; padding: 0 20px">
+    <div style="display: flex; gap: 8px">
+      <div style="width: 11px; height: 11px; border-radius: 99px; background: #DEDAD1"></div>
+      <div style="width: 11px; height: 11px; border-radius: 99px; background: #DEDAD1"></div>
+      <div style="width: 11px; height: 11px; border-radius: 99px; background: #DEDAD1"></div>
+    </div>
+  </div>
+
+  <div style="flex: 1; display: flex; min-height: 0">
+
+    <div style="width: 244px; flex: 0 0 244px; display: flex; flex-direction: column; padding: 0 12px 16px 18px">
+      <div class="nav-row" style="display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 8px; border-radius: 7px; color: #8A857B; cursor: pointer; margin-bottom: 10px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11 7l-5 5 5 5"></path></svg>
+        <div style="font-size: 13px; font-weight: 500">Biblioteca</div>
+      </div>
+
+      <div style="padding: 0 8px 16px; font-size: 20px; font-weight: 700; letter-spacing: -0.025em">Ajustes</div>
+
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{nav}}" as="row" hint-placeholder-count="5">
+          <div class="nav-row" onClick="{{row.pick}}" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; cursor: pointer; background: {{row.bg}}; color: {{row.ink}}">
+            <div style="width: 22px; height: 22px; border-radius: 6px; background: {{row.chip}}; display: flex; align-items: center; justify-content: center; color: {{row.chipInk}}">
+              <sc-if value="{{row.isApariencia}}" hint-placeholder-val="{{true}}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 3.4v2M12 18.6v2M4.6 6.4l1.5 1.4M17.9 16.2l1.5 1.4M3.4 12h2M18.6 12h2M4.6 17.6l1.5-1.4M17.9 7.8l1.5-1.4"></path></svg>
+              </sc-if>
+              <sc-if value="{{row.isTraduccion}}" hint-placeholder-val="{{false}}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 6.2h8.6M7.9 4.2v2M11 6.2s-.7 5.2-7 8.6"></path><path d="M6 11.4c2.4 3.4 4.7 4.6 4.7 4.6"></path><path d="M12.2 20l4.1-9.2 4.1 9.2M13.9 16.6h4.9"></path></svg>
+              </sc-if>
+              <sc-if value="{{row.isBiblioteca}}" hint-placeholder-val="{{false}}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.8A1.8 1.8 0 0 1 6.3 4H9.2v16H6.3a1.8 1.8 0 0 1-1.8-1.8Z"></path><path d="M9.2 4h4.5a1.8 1.8 0 0 1 1.8 1.8v12.4a1.8 1.8 0 0 1-1.8 1.8H9.2"></path><path d="M18.1 6.4l1.6.42a1.3 1.3 0 0 1 .93 1.58L18.6 19.2"></path></svg>
+              </sc-if>
+              <sc-if value="{{row.isAlmacenamiento}}" hint-placeholder-val="{{false}}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5" width="16.8" height="6.2" rx="2"></rect><rect x="3.6" y="13.4" width="16.8" height="6.2" rx="2"></rect><path d="M7 8.1h.01M7 16.5h.01"></path></svg>
+              </sc-if>
+              <sc-if value="{{row.isAcerca}}" hint-placeholder-val="{{false}}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"></circle><path d="M12 11v5.2M12 7.9h.01"></path></svg>
+              </sc-if>
+            </div>
+            <div style="flex: 1; font-size: 13px; font-weight: {{row.weight}}; letter-spacing: -0.005em">{{row.label}}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="flex: 1"></div>
+      <div style="padding: 0 10px; font-size: 11px; color: #C8C3B8">Lecture XI 1.0 · sin conexión</div>
+    </div>
+
+    <div style="flex: 1; min-width: 0; margin: 0 16px 16px 0; background: #FAF8F4; border-radius: 14px; border: 1px solid rgba(31,29,26,0.06); box-shadow: 0 1px 3px rgba(31,29,26,0.04); overflow: hidden">
+      <div style="padding: 40px 48px; max-width: 680px; display: flex; flex-direction: column; gap: 30px">
+
+        <div style="display: flex; flex-direction: column; gap: 5px">
+          <div style="font-size: 22px; font-weight: 700; letter-spacing: -0.025em">{{title}}</div>
+          <div style="font-size: 13px; color: #8A857B; line-height: 1.5">{{blurb}}</div>
+        </div>
+
+        <sc-if value="{{isApariencia}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; flex-direction: column; gap: 30px">
+
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Tema</div>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+                <sc-for list="{{themes}}" as="t" hint-placeholder-count="3">
+                  <div onClick="{{t.pick}}" style="display: flex; flex-direction: column; gap: 9px; cursor: pointer">
+                    <div style="height: 120px; border-radius: 10px; overflow: hidden; box-shadow: {{t.ring}}; display: flex; background: {{t.shell}}">
+                      <div style="width: 34%; padding: 10px 8px; display: flex; flex-direction: column; gap: 6px">
+                        <div style="height: 6px; width: 70%; border-radius: 9px; background: {{t.strong}}"></div>
+                        <div style="height: 5px; border-radius: 9px; background: {{t.faint}}"></div>
+                        <div style="height: 5px; width: 80%; border-radius: 9px; background: {{t.faint}}"></div>
+                      </div>
+                      <div style="flex: 1; margin: 8px 8px 8px 0; border-radius: 7px; background: {{t.page}}; padding: 12px 11px; display: flex; flex-direction: column; gap: 6px">
+                        <div style="height: 7px; width: 60%; border-radius: 9px; background: {{t.strong}}"></div>
+                        <div style="height: 5px; border-radius: 9px; background: {{t.faint}}"></div>
+                        <div style="height: 5px; border-radius: 9px; background: {{t.mark}}; width: 72%"></div>
+                        <div style="height: 5px; border-radius: 9px; background: {{t.faint}}"></div>
+                        <div style="height: 5px; width: 84%; border-radius: 9px; background: {{t.faint}}"></div>
+                      </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 7px">
+                      <div style="width: 15px; height: 15px; border-radius: 99px; box-shadow: inset 0 0 0 {{t.dotRing}}; background: {{t.dotBg}}; display: flex; align-items: center; justify-content: center">
+                        <div style="width: 5px; height: 5px; border-radius: 99px; background: #FFFFFF; display: {{t.dotInner}}"></div>
+                      </div>
+                      <div style="font-size: 13px; font-weight: {{t.weight}}">{{t.label}}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Disposición de las páginas</div>
+              <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+                <sc-for list="{{layouts}}" as="l" hint-placeholder-count="4">
+                  <div onClick="{{l.pick}}" style="display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px 10px 12px; border-radius: 10px; background: #FFFFFF; box-shadow: {{l.ring}}; cursor: pointer">
+                    <div style="height: 52px; display: flex; align-items: center; justify-content: center; gap: 4px">
+                      <sc-if value="{{l.two}}" hint-placeholder-val="{{false}}">
+                        <div style="width: 26px; height: 40px; border-radius: 2px; background: #F0EDE7; box-shadow: inset 0 0 0 1px #DEDAD1"></div>
+                      </sc-if>
+                      <div style="width: 26px; height: 40px; border-radius: 2px; background: #F0EDE7; box-shadow: inset 0 0 0 1px #DEDAD1"></div>
+                      <sc-if value="{{l.stacked}}" hint-placeholder-val="{{false}}">
+                        <div style="width: 26px; height: 14px; border-radius: 2px 2px 0 0; background: #F0EDE7; box-shadow: inset 0 0 0 1px #DEDAD1; align-self: flex-end; margin-left: -30px; margin-bottom: -18px"></div>
+                      </sc-if>
+                      <sc-if value="{{l.swipe}}" hint-placeholder-val="{{false}}">
+                        <div style="width: 9px; height: 40px; border-radius: 2px; background: #F0EDE7; box-shadow: inset 0 0 0 1px #DEDAD1; opacity: 0.5"></div>
+                      </sc-if>
+                    </div>
+                    <div style="font-size: 12px; font-weight: {{l.weight}}; color: {{l.ink}}">{{l.label}}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="font-size: 12px; line-height: 1.55; color: #8A857B">Con «Auto» se pagina en pantallas táctiles y se hace scroll continuo con ratón. «Libro» necesita una pantalla de al menos 1024&nbsp;px; por debajo se lee continuo.</div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isTraduccion}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 24px">
+            <div style="background: #FFFFFF; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+              <div style="display: flex; align-items: center; gap: 20px; padding: 16px 18px; border-bottom: 1px solid rgba(31,29,26,0.07)">
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                  <div style="font-size: 13px; font-weight: 600">Idiomas</div>
+                  <div style="font-size: 12px; color: #8A857B">Del texto del documento al tuyo.</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <div style="height: 32px; padding: 0 11px; border-radius: 8px; background: rgba(31,29,26,0.05); display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500">Inglés
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: #8A857B"><path d="M7 10l5 5 5-5"></path></svg>
+                  </div>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color: #A5A096"><path d="M5 12h13M13 7l5 5-5 5"></path></svg>
+                  <div style="height: 32px; padding: 0 11px; border-radius: 8px; background: rgba(31,29,26,0.05); display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500">Español
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: #8A857B"><path d="M7 10l5 5 5-5"></path></svg>
+                  </div>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 20px; padding: 16px 18px">
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                  <div style="font-size: 13px; font-weight: 600">Caché de traducciones</div>
+                  <div style="font-size: 12px; color: #8A857B">184 fragmentos guardados · 42 KB. Repetirlos no gasta cuota ni red.</div>
+                </div>
+                <div style="height: 32px; padding: 0 13px; border-radius: 8px; background: rgba(31,29,26,0.05); display: flex; align-items: center; font-size: 13px; font-weight: 600; cursor: pointer">Vaciar</div>
+              </div>
+            </div>
+            <div style="font-size: 12px; line-height: 1.6; color: #8A857B">Al soltar una selección, el popover ofrece traducirla. En Chrome y Edge de escritorio se resuelve en el propio dispositivo; en el resto se consulta MyMemory, que es lo único que sale de aquí y solo al pulsar.</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isBiblioteca}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 28px">
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; align-items: center">
+                <div style="flex: 1; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Colecciones</div>
+                <div style="height: 26px; padding: 0 10px; border-radius: 7px; background: rgba(31,29,26,0.05); display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; cursor: pointer">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"></path></svg>
+                  Nueva
+                </div>
+              </div>
+              <div style="background: #FFFFFF; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+                <sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+                  <div class="list-row" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(31,29,26,0.06)">
+                    <div style="color: #C8C3B8; display: flex; cursor: grab">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"></circle><circle cx="15" cy="6" r="1.4"></circle><circle cx="9" cy="12" r="1.4"></circle><circle cx="15" cy="12" r="1.4"></circle><circle cx="9" cy="18" r="1.4"></circle><circle cx="15" cy="18" r="1.4"></circle></svg>
+                    </div>
+                    <div style="width: 13px; height: 13px; border-radius: 99px; background: {{c.dot}}; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.12); cursor: pointer"></div>
+                    <div style="flex: 1; font-size: 13px; font-weight: 600">{{c.label}}</div>
+                    <div style="font-size: 12px; color: #A5A096; font-variant-numeric: tabular-nums">{{c.count}} libros</div>
+                    <div style="color: #C8C3B8; display: flex; cursor: pointer">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="font-size: 12px; line-height: 1.55; color: #8A857B">Borrar una colección no borra los libros: solo deshace la agrupación.</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Documentos</div>
+              <div style="background: #FFFFFF; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+                <sc-for list="{{docs}}" as="d" hint-placeholder-count="4">
+                  <div class="list-row" style="display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid rgba(31,29,26,0.06)">
+                    <div style="width: 26px; height: 34px; border-radius: 4px; background: #FAF8F4; box-shadow: 0 1px 3px rgba(31,29,26,0.12); display: flex; align-items: center; justify-content: center; font-family: 'EB Garamond', Georgia, serif; font-size: 8px; color: #A5A096">XI</div>
+                    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                      <div style="font-size: 13px; font-weight: 600; letter-spacing: -0.01em">{{d.title}}</div>
+                      <div style="font-size: 11px; color: #A5A096">{{d.meta}}</div>
+                    </div>
+                    <div style="color: #C8C3B8; display: flex; cursor: pointer">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isAlmacenamiento}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 28px">
+            <div style="background: #FFFFFF; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); padding: 22px; display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; align-items: baseline; gap: 9px">
+                <div style="font-size: 30px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums">184 MB</div>
+                <div style="font-size: 13px; color: #8A857B">de 2,1 GB disponibles</div>
+              </div>
+              <div style="height: 8px; border-radius: 99px; background: #E4E0D7; overflow: hidden; display: flex">
+                <div style="width: 7.4%; background: #1E9E5A"></div>
+                <div style="width: 1.1%; background: #A8D8FF"></div>
+              </div>
+              <div style="display: flex; gap: 20px">
+                <div style="display: flex; align-items: center; gap: 7px; font-size: 12px; color: #8A857B"><div style="width: 8px; height: 8px; border-radius: 2px; background: #1E9E5A"></div>PDFs · 161 MB</div>
+                <div style="display: flex; align-items: center; gap: 7px; font-size: 12px; color: #8A857B"><div style="width: 8px; height: 8px; border-radius: 2px; background: #A8D8FF"></div>Anotaciones y caché · 23 MB</div>
+              </div>
+              <div style="font-size: 12px; color: #A5A096">8 documentos · 141 anotaciones · todo en este dispositivo</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Copia de seguridad</div>
+              <div style="display: flex; gap: 12px">
+                <div style="flex: 1; height: 40px; border-radius: 9px; background: rgba(31,29,26,0.05); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.4v11M7.6 11l4.4 4.4 4.4-4.4M4.8 19.4h14.4"></path></svg>
+                  Exportar todo
+                </div>
+                <div style="flex: 1; height: 40px; border-radius: 9px; background: rgba(31,29,26,0.05); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.6V4.6M7.6 9l4.4-4.4L16.4 9M4.8 19.4h14.4"></path></svg>
+                  Importar…
+                </div>
+              </div>
+              <div style="font-size: 12px; line-height: 1.55; color: #8A857B">El JSON lleva tus anotaciones y los datos de cada documento, no los PDFs: pesan demasiado. Al importar se emparejan con los PDFs que ya tengas aquí.</div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 20px; padding: 16px 18px; border-radius: 12px; background: rgba(192,52,43,0.06)">
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                <div style="font-size: 13px; font-weight: 600; color: #C0342B">Borrar todos los datos</div>
+                <div style="font-size: 12px; color: #8A857B">Libros, anotaciones y caché. No se puede deshacer.</div>
+              </div>
+              <div style="height: 32px; padding: 0 14px; border-radius: 8px; background: rgba(192,52,43,0.10); color: #C0342B; display: flex; align-items: center; font-size: 13px; font-weight: 600; cursor: pointer">Borrar datos</div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isAcerca}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="background: #FFFFFF; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+              <div style="display: flex; align-items: center; gap: 20px; padding: 16px 18px; border-bottom: 1px solid rgba(31,29,26,0.07)">
+                <div style="flex: 1; font-size: 13px; font-weight: 600">Versión</div>
+                <div style="font-size: 13px; color: #8A857B; font-variant-numeric: tabular-nums">1.0 · funciona sin conexión</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 20px; padding: 16px 18px; border-bottom: 1px solid rgba(31,29,26,0.07)">
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                  <div style="font-size: 13px; font-weight: 600">Todo local</div>
+                  <div style="font-size: 12px; color: #8A857B">Los documentos y las notas no salen de este navegador.</div>
+                </div>
+                <div style="width: 8px; height: 8px; border-radius: 99px; background: #1E9E5A"></div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 20px; padding: 16px 18px">
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                  <div style="display: flex; align-items: center; gap: 8px">
+                    <div style="font-size: 13px; font-weight: 600">Sincronización entre dispositivos</div>
+                    <div style="height: 18px; padding: 0 7px; border-radius: 5px; background: rgba(31,29,26,0.05); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8A857B; display: flex; align-items: center">Pronto</div>
+                  </div>
+                  <div style="font-size: 12px; color: #8A857B">Tus anotaciones seguirán siendo tuyas: cifradas en el dispositivo antes de salir.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pane: 'apariencia', theme: 'system', layout: 'auto' };
+  }
+
+  renderVals() {
+    const pane = this.state.pane;
+
+    const meta = {
+      apariencia: { label: 'Apariencia', title: 'Apariencia', blurb: 'Cómo se ve la app y cómo se colocan las páginas al leer.' },
+      traduccion: { label: 'Traducción', title: 'Traducción', blurb: 'Qué idioma esperas encontrar y a cuál quieres llegar.' },
+      biblioteca: { label: 'Biblioteca', title: 'Biblioteca', blurb: 'Tus colecciones y los documentos que hay guardados.' },
+      almacenamiento: { label: 'Almacenamiento', title: 'Almacenamiento', blurb: 'Cuánto ocupa todo y cómo llevártelo a otro sitio.' },
+      acerca: { label: 'Acerca de', title: 'Acerca de', blurb: 'Versión, privacidad y lo que todavía no existe.' }
+    };
+
+    const nav = ['apariencia', 'traduccion', 'biblioteca', 'almacenamiento', 'acerca'].map((id) => {
+      const on = pane === id;
+      return {
+        label: meta[id].label,
+        bg: on ? '#FFFFFF' : 'transparent',
+        ink: on ? '#1F1D1A' : '#3D3A34',
+        chip: on ? '#1E9E5A' : 'rgba(31,29,26,0.05)',
+        chipInk: on ? '#FFFFFF' : '#8A857B',
+        weight: on ? 600 : 500,
+        isApariencia: id === 'apariencia',
+        isTraduccion: id === 'traduccion',
+        isBiblioteca: id === 'biblioteca',
+        isAlmacenamiento: id === 'almacenamiento',
+        isAcerca: id === 'acerca',
+        pick: () => this.setState({ pane: id })
+      };
+    });
+
+    const themeDefs = [
+      { id: 'light', label: 'Claro', shell: '#F0EDE7', page: '#FFFFFF', strong: '#C8C3B8', faint: '#E4E0D7', mark: 'rgba(255,224,102,0.9)' },
+      { id: 'dark', label: 'Oscuro', shell: '#1B1A18', page: '#2C2A27', strong: '#8A857B', faint: '#3A3733', mark: 'rgba(255,224,102,0.35)' },
+      { id: 'system', label: 'Sistema', shell: '#57534B', page: '#8A857B', strong: '#E4E0D7', faint: '#C8C3B8', mark: 'rgba(255,224,102,0.6)' }
+    ];
+    const themes = themeDefs.map((t) => {
+      const on = this.state.theme === t.id;
+      return Object.assign({}, t, {
+        ring: on ? '0 0 0 2.5px #1E9E5A, 0 4px 12px rgba(31,29,26,0.10)' : 'inset 0 0 0 1px rgba(31,29,26,0.10), 0 1px 3px rgba(31,29,26,0.06)',
+        dotRing: on ? '0px' : '1.5px #C8C3B8',
+        dotBg: on ? '#1E9E5A' : 'transparent',
+        dotInner: on ? 'block' : 'none',
+        weight: on ? 600 : 500,
+        pick: () => this.setState({ theme: t.id })
+      });
+    });
+
+    const layoutDefs = [
+      { id: 'auto', label: 'Auto', two: false, stacked: false, swipe: false },
+      { id: 'flow', label: 'Continuo', two: false, stacked: true, swipe: false },
+      { id: 'page', label: 'Página', two: false, stacked: false, swipe: false },
+      { id: 'book', label: 'Libro', two: true, stacked: false, swipe: false },
+      { id: 'swipe', label: 'Swipe', two: false, stacked: false, swipe: true }
+    ];
+    const layouts = layoutDefs.map((l) => {
+      const on = this.state.layout === l.id;
+      return Object.assign({}, l, {
+        ring: on ? '0 0 0 2px #1E9E5A' : 'inset 0 0 0 1px rgba(31,29,26,0.07)',
+        ink: on ? '#1F1D1A' : '#8A857B',
+        weight: on ? 600 : 500,
+        pick: () => this.setState({ layout: l.id })
+      });
+    });
+
+    return {
+      nav,
+      themes,
+      layouts,
+      title: meta[pane].title,
+      blurb: meta[pane].blurb,
+      isApariencia: pane === 'apariencia',
+      isTraduccion: pane === 'traduccion',
+      isBiblioteca: pane === 'biblioteca',
+      isAlmacenamiento: pane === 'almacenamiento',
+      isAcerca: pane === 'acerca',
+      cols: [
+        { label: 'Universidad', dot: '#A8D8FF', count: 4 },
+        { label: 'Tesis', dot: '#D8B8FF', count: 2 },
+        { label: 'Ensayos', dot: '#A8E6A3', count: 2 },
+        { label: 'Por leer', dot: '#FFE066', count: 3 }
+      ],
+      docs: [
+        { title: 'La estructura de las revoluciones científicas', meta: '18,4 MB · 14 anotaciones' },
+        { title: 'Tesis · Borrador v4', meta: '6,1 MB · 47 anotaciones' },
+        { title: 'Domain-Driven Design', meta: '42,7 MB · 31 anotaciones' },
+        { title: 'Redes de computadores', meta: '61,2 MB · sin anotaciones' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

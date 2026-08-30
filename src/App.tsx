@@ -3,6 +3,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { PwaPrompts } from './components/PwaPrompts'
 import { Spinner } from './components/Spinner'
 import { Toolbar } from './components/Toolbar'
+import { useMediaQuery } from './components/useMediaQuery'
 import { Library } from './features/library/Library'
 import { Settings } from './features/settings/Settings'
 import { useRoute } from './store/route'
@@ -11,8 +12,14 @@ import { useRoute } from './store/route'
 // biblioteca abre al instante y el visor solo llega al abrir un documento.
 const Reader = lazy(() => import('./features/reader/Reader'))
 
+/** El mismo corte que usa la biblioteca para decidir barra lateral o píldoras.
+ *  Con barra lateral no hace falta la barra superior: la marca, la búsqueda y
+ *  los ajustes ya viven en la columna. */
+const SHELF = '(min-width: 1024px)'
+
 export default function App() {
   const route = useRoute((s) => s.route)
+  const shelf = useMediaQuery(SHELF)
 
   if (route.name === 'reader') {
     return (
@@ -44,8 +51,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
-      <Toolbar />
+    <div className={shelf ? 'bg-canvas text-ink' : 'min-h-dvh bg-canvas text-ink'}>
+      {shelf ? null : <Toolbar />}
       <Library />
       <PwaPrompts />
       <CommandPalette />

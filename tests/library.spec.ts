@@ -21,15 +21,15 @@ test('el estado vacío invita a soltar un PDF y promete que nada sale del dispos
 }) => {
   await expect(page.getByText('Arrastra tu PDF aquí')).toBeVisible()
   await expect(page.getByText(/no se sube a ningún sitio/i)).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Recientes' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Todos los libros' })).toHaveCount(0)
 })
 
 test('importa un PDF, extrae metadata y pinta la portada', async ({ page }) => {
   await importFile(page, 'sample.pdf')
 
-  await expect(page.getByRole('heading', { name: 'Recientes' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Todos los libros' })).toBeVisible()
   await expect(cards(page)).toHaveCount(1)
-  await expect(page.getByText('Sin abrir')).toBeVisible()
+  await expect(cards(page).getByText(/Sin abrir/)).toBeVisible()
   // La portada es un dataURL generado en local, no una URL remota.
   await expect(cards(page).locator('img')).toHaveAttribute('src', /^data:image\/(webp|jpeg)/)
 })

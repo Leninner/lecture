@@ -1,5 +1,44 @@
 @import 'tailwindcss';
 
+/* ───────────────────── Fuentes propias ─────────────────────
+   Servidas desde `public/fonts`, no desde Google: la app promete que no sale
+   ni una petición del origen y tiene que seguir componiendo sin conexión.
+   Las dos son variables, así que un archivo cubre todos los pesos. */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/Figtree-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/Figtree-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Solo el subconjunto latino: la Garamond únicamente compone texto nuestro,
+   que es español, y su latin-ext pesa 111 kB para nada. */
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/EBGaramond-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
 /* El tema siempre queda resuelto a light|dark en <html data-theme> (lo hace el
    script inline de index.html y luego el store). Así el CSS nunca tiene que
    duplicar la paleta oscura entre `prefers-color-scheme` y la preferencia
@@ -18,23 +57,23 @@
      el dock añade a su alto y que el papel tiene que esquivar. */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  --c-canvas: #fafafa;
-  --c-reader: #f2f2f5;
+  --c-canvas: #f0ede7;
+  --c-reader: #edeae4;
   --c-surface: #ffffff;
   --c-panel: #ffffff;
-  --c-sunken: #fafafa;
-  --c-inset: #f2f2f5;
+  --c-sunken: #faf8f4;
+  --c-inset: #eeebe4;
   --c-paper: #ffffff;
   --c-toolbar: rgb(255 255 255 / 0.72);
-  --c-tooltip: #2c2c2e;
+  --c-tooltip: #2c2a27;
   --c-tooltip-fg: #ffffff;
-  --c-tooltip-key: #98989d;
+  --c-tooltip-key: #a5a096;
 
-  --c-text: #1c1c1e;
-  --c-text-2: #3a3a3c;
-  --c-text-3: #8e8e93;
-  --c-text-4: #a1a1a6;
-  --c-text-dim: #c7c7cc;
+  --c-text: #1f1d1a;
+  --c-text-2: #3d3a34;
+  --c-text-3: #8a857b;
+  --c-text-4: #a5a096;
+  --c-text-dim: #c8c3b8;
 
   --c-accent: #1e9e5a;
   --c-accent-hover: #177c46;
@@ -49,14 +88,14 @@
   --c-find: rgb(255 224 102 / 0.62);
   --c-find-current: rgb(30 158 90 / 0.38);
 
-  --c-hairline: rgb(0 0 0 / 0.05);
-  --c-fill: rgb(0 0 0 / 0.045);
-  --c-fill-hover: rgb(0 0 0 / 0.075);
-  --c-track: #e5e5ea;
-  --c-skeleton: #ededf0;
-  --c-line: #dcdce0;
+  --c-hairline: rgb(31 29 26 / 0.07);
+  --c-fill: rgb(31 29 26 / 0.05);
+  --c-fill-hover: rgb(31 29 26 / 0.085);
+  --c-track: #e4e0d7;
+  --c-skeleton: #efece5;
+  --c-line: #dedad1;
   --c-raised: #ffffff;
-  --c-outline: #d4d4d8;
+  --c-outline: #d6d1c7;
 
   --sh-hair: 0 1px 3px rgb(0 0 0 / 0.05);
   --sh-card: 0 4px 14px rgb(0 0 0 / 0.07);
@@ -73,7 +112,7 @@
   --hl-3: #a8d8ff;
   --hl-4: #ffb3c7;
   --hl-5: #d8b8ff;
-  --hl-ink: #1c1c1e;
+  --hl-ink: #1f1d1a;
 
   /* Anotación que perdió el anclaje: se pinta donde estaba, en gris, para que
      no mienta sobre el texto que ahora hay debajo. Nunca desaparece. */
@@ -97,23 +136,23 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --c-canvas: #1c1c1e;
-  --c-reader: #1c1c1e;
-  --c-surface: #2c2c2e;
-  --c-panel: #242426;
-  --c-sunken: #2c2c2e;
-  --c-inset: #38383a;
-  --c-paper: #2c2c2e;
-  --c-toolbar: rgb(44 44 46 / 0.72);
-  --c-tooltip: #48484a;
+  --c-canvas: #1b1a18;
+  --c-reader: #1b1a18;
+  --c-surface: #2c2a27;
+  --c-panel: #232220;
+  --c-sunken: #2c2a27;
+  --c-inset: #38352f;
+  --c-paper: #2c2a27;
+  --c-toolbar: rgb(44 42 39 / 0.72);
+  --c-tooltip: #48453f;
   --c-tooltip-fg: #ffffff;
-  --c-tooltip-key: #a1a1a6;
+  --c-tooltip-key: #a5a096;
 
-  --c-text: #f2f2f5;
-  --c-text-2: #d1d1d6;
-  --c-text-3: #8e8e93;
-  --c-text-4: #8e8e93;
-  --c-text-dim: #6e6e73;
+  --c-text: #f3f1ec;
+  --c-text-2: #d3cfc6;
+  --c-text-3: #8a857b;
+  --c-text-4: #8a857b;
+  --c-text-dim: #6e6a62;
 
   --c-accent: #34c77b;
   --c-accent-hover: #5bd696;
@@ -129,11 +168,11 @@
   --c-hairline: rgb(255 255 255 / 0.07);
   --c-fill: rgb(255 255 255 / 0.07);
   --c-fill-hover: rgb(255 255 255 / 0.12);
-  --c-track: #3a3a3c;
-  --c-skeleton: #3a3a3c;
-  --c-line: #5a5a5e;
-  --c-raised: #48484a;
-  --c-outline: #48484a;
+  --c-track: #3a3733;
+  --c-skeleton: #3a3733;
+  --c-line: #57534b;
+  --c-raised: #48453f;
+  --c-outline: #48453f;
 
   --sh-hair: 0 1px 3px rgb(0 0 0 / 0.3);
   --sh-card: 0 4px 14px rgb(0 0 0 / 0.35);
@@ -155,6 +194,64 @@
 
   --c-hl-orphan: rgb(255 255 255 / 0.10);
   --c-hl-orphan-line: rgb(255 255 255 / 0.26);
+
+  --c-note: #38383a;
+}
+
+/* ─────────────────── Paleta «Nieve» ───────────────────
+   Los grises de sistema de Apple, que es con lo que nació la app: blanco,
+   azulados y el mismo verde. Se pinta con `data-palette` en <html>, que es
+   independiente de `data-theme`: las cuatro combinaciones son válidas. El
+   verde, los cinco subrayados y toda la tipografía no cambian —lo único que
+   cambia aquí es la temperatura de los grises—. */
+:root[data-palette='nieve'] {
+  --c-canvas: #fafafa;
+  --c-reader: #f2f2f5;
+  --c-sunken: #fafafa;
+  --c-inset: #f2f2f5;
+  --c-tooltip: #2c2c2e;
+  --c-tooltip-key: #98989d;
+
+  --c-text: #1c1c1e;
+  --c-text-2: #3a3a3c;
+  --c-text-3: #8e8e93;
+  --c-text-4: #a1a1a6;
+  --c-text-dim: #c7c7cc;
+
+  --c-hairline: rgb(0 0 0 / 0.05);
+  --c-fill: rgb(0 0 0 / 0.045);
+  --c-fill-hover: rgb(0 0 0 / 0.075);
+  --c-track: #e5e5ea;
+  --c-skeleton: #ededf0;
+  --c-line: #dcdce0;
+  --c-outline: #d4d4d8;
+
+  --hl-ink: #1c1c1e;
+}
+
+:root[data-palette='nieve'][data-theme='dark'] {
+  --c-canvas: #1c1c1e;
+  --c-reader: #1c1c1e;
+  --c-surface: #2c2c2e;
+  --c-panel: #242426;
+  --c-sunken: #2c2c2e;
+  --c-inset: #38383a;
+  --c-paper: #2c2c2e;
+  --c-toolbar: rgb(44 44 46 / 0.72);
+  --c-tooltip: #48484a;
+  --c-tooltip-key: #a1a1a6;
+
+  --c-text: #f2f2f5;
+  --c-text-2: #d1d1d6;
+  --c-text-3: #8e8e93;
+  --c-text-4: #8e8e93;
+  --c-text-dim: #6e6e73;
+
+  --c-track: #3a3a3c;
+  --c-skeleton: #3a3a3c;
+  --c-line: #5a5a5e;
+  --c-raised: #48484a;
+  --c-outline: #48484a;
 
   --c-note: #38383a;
 }
@@ -214,8 +311,11 @@
 
 @theme {
   --font-ui:
-    -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-read: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    'Figtree', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', system-ui,
+    sans-serif;
+  /* Titulares y cifras grandes. Es la de Wispr Flow: peso 400, nunca negrita. */
+  --font-display: 'EB Garamond', Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  --font-read: 'EB Garamond', Georgia, 'Iowan Old Style', 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
 
   /* Escala tomada del design, no la de Tailwind. */

@@ -216,3 +216,72 @@ export const CommandIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M9 9V7a2 2 0 1 0-2 2h2ZM15 9V7a2 2 0 1 1 2 2h-2ZM9 15v2a2 2 0 1 1-2-2h2ZM15 15v2a2 2 0 1 0 2-2h-2Z" />
   </Glyph>
 )
+
+export const StarIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M12 4.6l2.3 4.85 5.2.72-3.8 3.73.92 5.25L12 16.68 7.38 19.15l.92-5.25L4.5 10.17l5.2-.72Z" />
+  </Glyph>
+)
+
+export const BooksIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M4.5 5.8A1.8 1.8 0 0 1 6.3 4H9.2v16H6.3a1.8 1.8 0 0 1-1.8-1.8Z" />
+    <path d="M9.2 4h4.5a1.8 1.8 0 0 1 1.8 1.8v12.4a1.8 1.8 0 0 1-1.8 1.8H9.2" />
+    <path d="M18.1 6.4l1.6.42a1.3 1.3 0 0 1 .93 1.58L18.6 19.2" />
+  </Glyph>
+)
+
+export const ReadingIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M12 7.2S10 5.4 6.6 5.4H4.2v12.4h2.4c3.4 0 5.4 1.8 5.4 1.8" />
+    <path d="M12 7.2s2-1.8 5.4-1.8h2.4v12.4h-2.4c-3.4 0-5.4 1.8-5.4 1.8" />
+    <path d="M12 7.2v12.4" />
+  </Glyph>
+)
+
+export const GridIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <rect x="4" y="4" width="7" height="7" rx="2" />
+    <rect x="13" y="4" width="7" height="7" rx="2" />
+    <rect x="4" y="13" width="7" height="7" rx="2" />
+    <rect x="13" y="13" width="7" height="7" rx="2" />
+  </Glyph>
+)
+
+export const ListIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />
+  </Glyph>
+)
+
+export const ChevronRightIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M9.5 6l6 6-6 6" />
+  </Glyph>
+)
+
+export const DragIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" {...p}>
+    <circle cx="9" cy="6" r="1.4" />
+    <circle cx="15" cy="6" r="1.4" />
+    <circle cx="9" cy="12" r="1.4" />
+    <circle cx="15" cy="12" r="1.4" />
+    <circle cx="9" cy="18" r="1.4" />
+    <circle cx="15" cy="18" r="1.4" />
+  </svg>
+)
+
+export const MoreIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" {...p}>
+    <circle cx="6.4" cy="12" r="1.3" />
+    <circle cx="12" cy="12" r="1.3" />
+    <circle cx="17.6" cy="12" r="1.3" />
+  </svg>
+)
+
+export const InfoIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <circle cx="12" cy="12" r="8.4" />
+    <path d="M12 11v5.2M12 7.9h.01" />
+  </Glyph>
+)

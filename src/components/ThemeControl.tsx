@@ -5,8 +5,17 @@ import { Segmented } from './Segmented'
 import { Tooltip } from './Tooltip'
 
 /** `large` sube el botón a 44 px: es el mínimo que se puede tocar cómodamente
- *  y en móvil vive en una barra pensada para el pulgar. */
-export function ThemeControl({ large = false }: { large?: boolean }) {
+ *  y en móvil vive en una barra pensada para el pulgar.
+ *
+ *  `placement` dice hacia dónde abrir: al pie de la barra lateral no queda
+ *  sitio debajo y el panel se saldría de la pantalla. */
+export function ThemeControl({
+  large = false,
+  placement = 'bottom',
+}: {
+  large?: boolean
+  placement?: 'bottom' | 'top'
+}) {
   const pref = useTheme((s) => s.pref)
   const setPref = useTheme((s) => s.setPref)
   const [open, setOpen] = useState(false)
@@ -53,7 +62,11 @@ export function ThemeControl({ large = false }: { large?: boolean }) {
         <div
           role="dialog"
           aria-label="Apariencia"
-          className="absolute top-[calc(100%+8px)] right-0 z-40 w-[236px] origin-top-right animate-pop rounded-panel bg-panel p-3 shadow-popover"
+          className={`absolute right-0 z-40 w-[236px] animate-pop rounded-panel bg-panel p-3 shadow-popover ${
+            placement === 'top'
+              ? 'bottom-[calc(100%+8px)] origin-bottom-right'
+              : 'top-[calc(100%+8px)] origin-top-right'
+          }`}
         >
           <p className="mb-2.5 eyebrow">Tema</p>
           <Segmented value={pref} onChange={setPref} options={THEME_OPTIONS} fill label="Tema" />

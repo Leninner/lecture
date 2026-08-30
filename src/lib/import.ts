@@ -1,4 +1,10 @@
-import { type AnnotationRecord, db, listDocuments } from './db'
+import {
+  type AnnotationRecord,
+  type CollectionItemRecord,
+  type CollectionRecord,
+  db,
+  listDocuments,
+} from './db'
 import { type Backup, BACKUP_FORMAT, type BackupDocument } from './export'
 import { HIGHLIGHTS } from './highlights'
 
@@ -47,6 +53,21 @@ function isAnnotation(v: unknown): v is AnnotationRecord {
   )
 }
 
+const isCollection = (v: unknown): v is CollectionRecord =>
+  isObject(v) &&
+  typeof v.id === 'string' &&
+  typeof v.name === 'string' &&
+  typeof v.color === 'string' &&
+  COLORS.has(v.color) &&
+  typeof v.updatedAt === 'number'
+
+const isCollectionItem = (v: unknown): v is CollectionItemRecord =>
+  isObject(v) &&
+  typeof v.id === 'string' &&
+  typeof v.collectionId === 'string' &&
+  typeof v.docId === 'string' &&
+  typeof v.updatedAt === 'number'
+
 const isDocument = (v: unknown): v is BackupDocument =>
   isObject(v) &&
   typeof v.id === 'string' &&
@@ -74,6 +95,10 @@ export function parseBackup(text: string): ParseResult {
       exportedAt: typeof raw.exportedAt === 'number' ? raw.exportedAt : Date.now(),
       documents: raw.documents.filter(isDocument),
       annotations: raw.annotations.filter(isAnnotation),
+      collections: Array.isArray(raw.collections) ? raw.collections.filter(isCollection) : [],
+      collectionItems: Array.isArray(raw.collectionItems)
+        ? raw.collectionItems.filter(isCollectionItem)
+        : [],
     },
   }
 }
@@ -141,6 +166,29 @@ export async function applyBackup(backup: Backup): Promise<ImportSummary> {
         summary.updated++
       } else {
         summary.unchanged++
+      }
+    }
+  })
+
+  // Las colecciones se funden aparte y no entran en el recuento: lo que la
+  // frase cuenta son anotaciones, que es lo que uno teme perder. Las
+  // pertenencias cuyo documento no está aquí se descartan sin ruido; si ese
+  // PDF aparece luego, se vuelve a importar la copia y entran.
+  await db.transaction('rw', db.collections, db.collectionItems, async () => {
+    for (const collection of backup.collections ?? []) {
+      const current = await db.collections.get(collection.id)
+      if (!current || collection.updatedAt > current.updatedAt) {
+        await db.collections.put(collection)
+      }
+    }
+    const known = new Set((await db.collections.toArray()).map((c) => c.id))
+    for (const item of backup.collectionItems ?? []) {
+      if (!known.has(item.collectionId)) continue
+      const docId = target.get(item.docId)
+      if (!docId) continue
+      const current = await db.collectionItems.get(item.id)
+      if (!current || item.updatedAt > current.updatedAt) {
+        await db.collectionItems.put({ ...item, docId })
       }
     }
   })

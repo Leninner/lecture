@@ -47,6 +47,18 @@ const openSettings = async (page: Page): Promise<void> => {
   await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
 }
 
+/** Los ajustes ya no son una columna única: cada grupo vive en su sección y
+ *  se entra por el raíl. Abre siempre en «Apariencia». */
+const openPane = async (page: Page, name: string): Promise<void> => {
+  await page.getByRole('tab', { name }).click()
+  await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible()
+}
+
+const openStorage = async (page: Page): Promise<void> => {
+  await openSettings(page)
+  await openPane(page, 'Almacenamiento')
+}
+
 const importBackup = (page: Page, text: string) =>
   page
     .getByLabel('Importar una copia de Lecture XI')
@@ -64,6 +76,7 @@ test('⚙ abre los ajustes y ✕ vuelve por donde se vino', async ({ page }) => 
 
   await openSettings(page)
   expect(new URL(page.url()).hash).toBe('#/ajustes')
+  await openPane(page, 'Almacenamiento')
   await expect(page.getByText('todo en este dispositivo')).toBeVisible()
 
   await page.getByRole('button', { name: 'Cerrar los ajustes' }).click()
@@ -78,12 +91,14 @@ test('los ajustes cuentan documentos, anotaciones y espacio', async ({ page }) =
   await expect(shapes(page)).toHaveCount(2)
 
   await page.getByRole('button', { name: 'Volver a la biblioteca' }).click()
-  await openSettings(page)
+  await openStorage(page)
 
   await expect(
     page.getByText('1 documento · 2 anotaciones · todo en este dispositivo'),
   ).toBeVisible()
+
   // Y la fila del documento lleva su propio recuento junto al tamaño.
+  await openPane(page, 'Biblioteca')
   await expect(page.getByText(/^[\d.,]+ kB · 2 anotaciones$/)).toBeVisible()
 })
 
@@ -91,6 +106,7 @@ test('quitar un documento desde los ajustes lo saca de la biblioteca', async ({ 
   await importFile(page, 'sample.pdf')
   await expect(page.getByRole('article')).toHaveCount(1)
   await openSettings(page)
+  await openPane(page, 'Biblioteca')
 
   await page.getByRole('button', { name: 'Quitar sample' }).click()
   await page.getByRole('button', { name: 'Confirmar quitar sample' }).click()
@@ -115,7 +131,7 @@ test('exportar todo saca un JSON con las anotaciones y sin los PDFs', async ({ p
   await expect(shapes(page)).toHaveCount(1)
 
   await page.getByRole('button', { name: 'Volver a la biblioteca' }).click()
-  await openSettings(page)
+  await openStorage(page)
 
   const file = await grab(page, () => page.getByRole('button', { name: 'Exportar todo' }).click())
   expect(file.name).toMatch(/^Lecture XI .*\.json$/)
@@ -136,19 +152,20 @@ test('tras borrar los datos, importar la copia reasocia por nombre y tamaño', a
   await expect(shapes(page)).toHaveCount(1)
 
   await page.getByRole('button', { name: 'Volver a la biblioteca' }).click()
-  await openSettings(page)
+  await openStorage(page)
   const file = await grab(page, () => page.getByRole('button', { name: 'Exportar todo' }).click())
 
   // Borrón y cuenta nueva: el PDF vuelve a entrar con otro id.
   await page.getByRole('button', { name: 'Borrar todos los datos' }).click()
   await page.getByRole('button', { name: 'Confirmar borrar todos los datos' }).click()
+  await openPane(page, 'Biblioteca')
   await expect(page.getByText('Todavía no has añadido ningún PDF')).toBeVisible()
 
   await page.getByRole('button', { name: 'Cerrar los ajustes' }).click()
   await importFile(page, 'libro.pdf')
   await expect(page.getByRole('article')).toHaveCount(1)
 
-  await openSettings(page)
+  await openStorage(page)
   await importBackup(page, file.text)
   await expect(page.getByText('1 nuevas')).toBeVisible()
 
@@ -166,13 +183,15 @@ test('una copia cuyo documento no está aquí lo dice por su nombre', async ({ p
   await expect(shapes(page)).toHaveCount(1)
 
   await page.getByRole('button', { name: 'Volver a la biblioteca' }).click()
-  await openSettings(page)
+  await openStorage(page)
   const file = await grab(page, () => page.getByRole('button', { name: 'Exportar todo' }).click())
 
   await page.getByRole('button', { name: 'Borrar todos los datos' }).click()
   await page.getByRole('button', { name: 'Confirmar borrar todos los datos' }).click()
+  await openPane(page, 'Biblioteca')
   await expect(page.getByText('Todavía no has añadido ningún PDF')).toBeVisible()
 
+  await openPane(page, 'Almacenamiento')
   await importBackup(page, file.text)
   await expect(page.getByText(/1 sin documento en esta biblioteca \(libro\)/)).toBeVisible()
 })
@@ -183,7 +202,7 @@ test('importar dos veces la misma copia no duplica nada', async ({ page }) => {
   await expect(shapes(page)).toHaveCount(1)
 
   await page.getByRole('button', { name: 'Volver a la biblioteca' }).click()
-  await openSettings(page)
+  await openStorage(page)
   const file = await grab(page, () => page.getByRole('button', { name: 'Exportar todo' }).click())
 
   await importBackup(page, file.text)
@@ -192,7 +211,7 @@ test('importar dos veces la misma copia no duplica nada', async ({ page }) => {
 })
 
 test('un JSON que no es de Lecture XI se rechaza con un mensaje claro', async ({ page }) => {
-  await openSettings(page)
+  await openStorage(page)
 
   await importBackup(page, JSON.stringify({ hola: 'mundo' }))
   await expect(page.getByRole('alert')).toContainText('no es una copia de Lecture XI')
@@ -205,7 +224,7 @@ test('las anotaciones mal formadas de una copia se cuentan y no entran', async (
   await openLibro(page)
   await highlight(page, 1)
   await page.getByRole('button', { name: 'Volver a la biblioteca' }).click()
-  await openSettings(page)
+  await openStorage(page)
 
   const file = await grab(page, () => page.getByRole('button', { name: 'Exportar todo' }).click())
   const backup = JSON.parse(file.text)

@@ -1,0 +1,358 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Figtree:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #F0EDE7; -webkit-font-smoothing: antialiased; }
+    a { color: #1E9E5A; text-decoration: none; }
+    a:hover { color: #177C46; }
+    .nav-row:hover { background: rgba(31,29,26,0.05); }
+    .book:hover .cover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(31,29,26,0.13); }
+    .book:hover .quick { opacity: 1; }
+    .quick { opacity: 0; transition: opacity 140ms cubic-bezier(0.32,0.72,0,1); }
+    .cover { transition: transform 200ms cubic-bezier(0.32,0.72,0,1), box-shadow 200ms cubic-bezier(0.32,0.72,0,1); }
+    .row-item:hover { background: #FFFFFF; box-shadow: 0 1px 3px rgba(31,29,26,0.06); }
+  </style>
+</helmet>
+
+<div style="width: 1440px; height: 1040px; background: #F0EDE7; font-family: Figtree, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; color: #1F1D1A; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="height: 52px; flex: 0 0 52px; display: flex; align-items: center; gap: 14px; padding: 0 20px">
+    <div style="display: flex; gap: 8px">
+      <div style="width: 11px; height: 11px; border-radius: 99px; background: #DEDAD1"></div>
+      <div style="width: 11px; height: 11px; border-radius: 99px; background: #DEDAD1"></div>
+      <div style="width: 11px; height: 11px; border-radius: 99px; background: #DEDAD1"></div>
+    </div>
+    <div style="width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #8A857B">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9.5 4v16"></path></svg>
+    </div>
+  </div>
+
+  <div style="flex: 1; display: flex; min-height: 0">
+
+    <div style="width: 244px; flex: 0 0 244px; display: flex; flex-direction: column; padding: 0 12px 16px 18px; min-height: 0">
+
+      <div style="display: flex; align-items: center; gap: 9px; padding: 0 8px 16px">
+        <div style="width: 22px; height: 22px; border-radius: 6px; background: #1F1D1A; display: flex; align-items: center; justify-content: center; font-family: 'EB Garamond', Georgia, serif; font-size: 12px; color: #F0EDE7; letter-spacing: 0.02em">XI</div>
+        <div style="font-size: 15px; font-weight: 600; letter-spacing: -0.015em">Lecture XI</div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 8px; background: rgba(31,29,26,0.05); color: #A5A096; margin-bottom: 16px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+        <div style="flex: 1; font-size: 13px; color: #8A857B">Buscar</div>
+        <div style="display: flex; gap: 3px; font-size: 11px; color: #A5A096; font-weight: 500">⌘K</div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div class="nav-row" onClick="{{s.todos.pick}}" style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer; background: {{s.todos.bg}}; color: {{s.todos.ink}}">
+          <div style="display: flex; color: {{s.todos.iconInk}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.8A1.8 1.8 0 0 1 6.3 4H9.2v16H6.3a1.8 1.8 0 0 1-1.8-1.8Z"></path><path d="M9.2 4h4.5a1.8 1.8 0 0 1 1.8 1.8v12.4a1.8 1.8 0 0 1-1.8 1.8H9.2"></path><path d="M18.1 6.4l1.6.42a1.3 1.3 0 0 1 .93 1.58L18.6 19.2"></path></svg></div>
+          <div style="flex: 1; font-size: 13px; font-weight: {{s.todos.weight}}; letter-spacing: -0.005em">Todos los libros</div>
+          <div style="font-size: 12px; color: #A5A096; font-variant-numeric: tabular-nums">{{s.todos.count}}</div>
+        </div>
+        <div class="nav-row" onClick="{{s.leyendo.pick}}" style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer; background: {{s.leyendo.bg}}; color: {{s.leyendo.ink}}">
+          <div style="display: flex; color: {{s.leyendo.iconInk}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.2S10 5.4 6.6 5.4H4.2v12.4h2.4c3.4 0 5.4 1.8 5.4 1.8"></path><path d="M12 7.2s2-1.8 5.4-1.8h2.4v12.4h-2.4c-3.4 0-5.4 1.8-5.4 1.8"></path><path d="M12 7.2v12.4"></path></svg></div>
+          <div style="flex: 1; font-size: 13px; font-weight: {{s.leyendo.weight}}; letter-spacing: -0.005em">Leyendo ahora</div>
+          <div style="font-size: 12px; color: #A5A096; font-variant-numeric: tabular-nums">{{s.leyendo.count}}</div>
+        </div>
+        <div class="nav-row" onClick="{{s.favoritos.pick}}" style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer; background: {{s.favoritos.bg}}; color: {{s.favoritos.ink}}">
+          <div style="display: flex; color: {{s.favoritos.iconInk}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.6l2.3 4.85 5.2.72-3.8 3.73.92 5.25L12 16.68 7.38 19.15l.92-5.25L4.5 10.17l5.2-.72Z"></path></svg></div>
+          <div style="flex: 1; font-size: 13px; font-weight: {{s.favoritos.weight}}; letter-spacing: -0.005em">Favoritos</div>
+          <div style="font-size: 12px; color: #A5A096; font-variant-numeric: tabular-nums">{{s.favoritos.count}}</div>
+        </div>
+        <div class="nav-row" onClick="{{s.sinabrir.pick}}" style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer; background: {{s.sinabrir.bg}}; color: {{s.sinabrir.ink}}">
+          <div style="display: flex; color: {{s.sinabrir.iconInk}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.6 3.6H7.2A1.6 1.6 0 0 0 5.6 5.2v13.6A1.6 1.6 0 0 0 7.2 20.4h9.6a1.6 1.6 0 0 0 1.6-1.6V8.6Z"></path><path d="M13.6 3.6v4.4a.6.6 0 0 0 .6.6h4.2"></path></svg></div>
+          <div style="flex: 1; font-size: 13px; font-weight: {{s.sinabrir.weight}}; letter-spacing: -0.005em">Sin abrir</div>
+          <div style="font-size: 12px; color: #A5A096; font-variant-numeric: tabular-nums">{{s.sinabrir.count}}</div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; padding: 24px 10px 8px">
+        <div style="flex: 1; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Colecciones</div>
+        <div style="width: 18px; height: 18px; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: #A5A096; cursor: pointer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"></path></svg>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{collections}}" as="row" hint-placeholder-count="4">
+          <div class="nav-row" onClick="{{row.pick}}" style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer; background: {{row.bg}}; color: {{row.ink}}">
+            <div style="width: 15px; display: flex; justify-content: center">
+              <div style="width: 9px; height: 9px; border-radius: 99px; background: {{row.dot}}; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.12)"></div>
+            </div>
+            <div style="flex: 1; font-size: 13px; font-weight: {{row.weight}}; letter-spacing: -0.005em">{{row.label}}</div>
+            <div style="font-size: 12px; color: #A5A096; font-variant-numeric: tabular-nums">{{row.count}}</div>
+          </div>
+        </sc-for>
+
+        <div class="nav-row" style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer; color: #8A857B">
+          <div style="width: 15px; display: flex; justify-content: center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"></path></svg>
+          </div>
+          <div style="flex: 1; font-size: 13px; font-weight: 500">Nueva colección</div>
+        </div>
+      </div>
+
+      <div style="flex: 1"></div>
+
+      <div style="height: 1px; background: rgba(31,29,26,0.07); margin: 0 10px 8px"></div>
+
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div class="nav-row" style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer; color: #3D3A34">
+          <div style="width: 15px; display: flex; justify-content: center; color: #8A857B">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 3.6v2.2M12 18.2v2.2M5.1 7.8l1.9 1.1M17 15.1l1.9 1.1M5.1 16.2l1.9-1.1M17 8.9l1.9-1.1"></path></svg>
+          </div>
+          <div style="flex: 1; font-size: 13px; font-weight: 500">Ajustes</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px">
+          <div style="width: 15px; display: flex; justify-content: center">
+            <div style="width: 6px; height: 6px; border-radius: 99px; background: {{accent}}"></div>
+          </div>
+          <div style="flex: 1; font-size: 12px; color: #8A857B">Todo local</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex: 1; min-width: 0; margin: 0 16px 16px 0; background: #FAF8F4; border-radius: 14px; border: 1px solid rgba(31,29,26,0.06); box-shadow: 0 1px 3px rgba(31,29,26,0.04); display: flex; flex-direction: column; overflow: hidden">
+
+      <div style="padding: 32px 36px 0; display: flex; flex-direction: column">
+
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 22px">
+          <div style="font-family: 'EB Garamond', Georgia, 'Iowan Old Style', serif; font-size: 29px; line-height: 1.15; color: #1F1D1A">Busca cualquier libro con</div>
+          <div style="display: flex; gap: 5px">
+            <div style="height: 30px; min-width: 30px; padding: 0 9px; border-radius: 8px; background: #FFFFFF; border: 1.5px solid #D6D1C7; box-shadow: 0 2px 0 rgba(31,29,26,0.07); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #3D3A34">⌘</div>
+            <div style="height: 30px; min-width: 30px; padding: 0 9px; border-radius: 8px; background: #FFFFFF; border: 1.5px solid #D6D1C7; box-shadow: 0 2px 0 rgba(31,29,26,0.07); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #3D3A34">K</div>
+          </div>
+        </div>
+
+        <div style="height: 148px; border-radius: 12px; background: #1F1D1A; display: flex; align-items: stretch; overflow: hidden; margin-bottom: 30px">
+          <div style="flex: 1; padding: 26px 28px; display: flex; flex-direction: column; justify-content: center; gap: 9px">
+            <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A857B">Continuar leyendo</div>
+            <div style="font-family: 'EB Garamond', Georgia, serif; font-size: 25px; line-height: 1.15; color: #FAF8F4">Tesis · Borrador v4</div>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <div style="width: 168px; height: 3px; border-radius: 99px; background: rgba(250,248,244,0.18); overflow: hidden">
+                <div style="width: 71%; height: 100%; border-radius: 99px; background: {{accent}}"></div>
+              </div>
+              <div style="font-size: 12px; color: #A5A096; font-variant-numeric: tabular-nums">página 148 de 208 · 47 notas</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; padding-right: 28px">
+            <div style="height: 36px; padding: 0 16px; border-radius: 8px; background: #FAF8F4; color: #1F1D1A; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; cursor: pointer">
+              Seguir leyendo
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 7l5 5-5 5"></path></svg>
+            </div>
+          </div>
+          <div style="width: 176px; flex: 0 0 176px; background: #2C2A27; display: flex; align-items: flex-end; justify-content: center; overflow: hidden">
+            <div style="width: 108px; height: 124px; border-radius: 6px 6px 0 0; background: #FFFFFF; box-shadow: 0 -6px 22px rgba(31,29,26,0.45); padding: 18px 14px 0; display: flex; flex-direction: column; gap: 5px">
+              <div style="font-family: 'EB Garamond', Georgia, serif; font-size: 10px; line-height: 1.3; color: #1F1D1A">Capítulo 4 · Método</div>
+              <div style="height: 1px; background: #EEEBE4; margin: 2px 0"></div>
+              <div style="height: 2px; border-radius: 9px; background: #EEEBE4"></div>
+              <div style="height: 2px; border-radius: 9px; background: #EEEBE4; width: 92%"></div>
+              <div style="height: 2px; border-radius: 9px; background: rgba(255,224,102,0.85); width: 74%"></div>
+              <div style="height: 2px; border-radius: 9px; background: #EEEBE4"></div>
+              <div style="height: 2px; border-radius: 9px; background: #EEEBE4; width: 86%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px">
+          <div style="font-size: 19px; font-weight: 600; letter-spacing: -0.02em">{{title}}</div>
+          <div style="font-size: 13px; color: #A5A096; font-variant-numeric: tabular-nums">{{subtitle}}</div>
+          <div style="flex: 1"></div>
+          <div style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; color: #3D3A34; font-size: 13px; font-weight: 500; cursor: pointer">
+            Recientes
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"></path></svg>
+          </div>
+          <div style="display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: rgba(31,29,26,0.05)">
+            <div onClick="{{showGrid}}" style="width: 30px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: {{gridBg}}; color: {{gridInk}}; box-shadow: {{gridShadow}}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg>
+            </div>
+            <div onClick="{{showList}}" style="width: 30px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: {{listBg}}; color: {{listInk}}; box-shadow: {{listShadow}}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"></path></svg>
+            </div>
+          </div>
+        </div>
+
+        <sc-if value="{{isGrid}}" hint-placeholder-val="{{true}}">
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 22px">
+            <sc-for list="{{books}}" as="book" hint-placeholder-count="8">
+              <div class="book" style="display: flex; flex-direction: column; gap: 10px; cursor: pointer; position: relative">
+                <div class="cover" style="height: 196px; border-radius: 12px; background: {{book.tint}}; box-shadow: 0 4px 14px rgba(31,29,26,0.09); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; padding: 26px 22px; text-align: center; overflow: hidden">
+                  <div style="font-size: 9px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #A5A096">{{book.author}}</div>
+                  <div style="font-family: 'EB Garamond', Georgia, serif; font-size: 17px; line-height: 1.22; color: #1F1D1A; text-wrap: pretty">{{book.title}}</div>
+                  <div style="width: 22px; height: 1px; background: #D6D1C7"></div>
+                  <div style="font-size: 9px; color: #C8C3B8; font-variant-numeric: tabular-nums">{{book.pages}} páginas</div>
+                </div>
+                <div class="quick" style="position: absolute; top: 9px; right: 9px; display: flex; gap: 5px">
+                  <div style="width: 26px; height: 26px; border-radius: 99px; background: rgba(255,255,255,0.86); backdrop-filter: blur(12px); box-shadow: 0 1px 3px rgba(31,29,26,0.14); display: flex; align-items: center; justify-content: center; color: {{book.starInk}}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="{{book.starFill}}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.6l2.3 4.85 5.2.72-3.8 3.73.92 5.25L12 16.68 7.38 19.15l.92-5.25L4.5 10.17l5.2-.72Z"></path></svg>
+                  </div>
+                  <div style="width: 26px; height: 26px; border-radius: 99px; background: rgba(255,255,255,0.86); backdrop-filter: blur(12px); box-shadow: 0 1px 3px rgba(31,29,26,0.14); display: flex; align-items: center; justify-content: center; color: #3D3A34">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="6.4" cy="12" r="1.25"></circle><circle cx="12" cy="12" r="1.25"></circle><circle cx="17.6" cy="12" r="1.25"></circle></svg>
+                  </div>
+                </div>
+                <div style="font-size: 13px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; color: #1F1D1A">{{book.title}}</div>
+                <div style="font-size: 12px; color: #A5A096; font-variant-numeric: tabular-nums; margin-top: -4px">{{book.meta}}</div>
+                <div style="height: 3px; border-radius: 99px; background: #E4E0D7; overflow: hidden">
+                  <div style="height: 100%; border-radius: 99px; width: {{book.pct}}%; background: {{accent}}"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isList}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <div style="display: flex; align-items: center; gap: 14px; padding: 0 12px 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">
+              <div style="width: 26px"></div>
+              <div style="flex: 1">Título</div>
+              <div style="width: 200px">Colecciones</div>
+              <div style="width: 84px; text-align: right">Notas</div>
+              <div style="width: 96px; text-align: right">Progreso</div>
+              <div style="width: 104px; text-align: right">Abierto</div>
+            </div>
+            <sc-for list="{{books}}" as="book" hint-placeholder-count="8">
+              <div class="row-item" style="display: flex; align-items: center; gap: 14px; height: 54px; padding: 0 12px; border-radius: 10px; cursor: pointer">
+                <div style="width: 26px; height: 34px; border-radius: 4px; background: {{book.tint}}; box-shadow: 0 1px 3px rgba(31,29,26,0.12); display: flex; align-items: center; justify-content: center; font-family: 'EB Garamond', Georgia, serif; font-size: 8px; color: #A5A096">XI</div>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <div style="font-size: 13px; font-weight: 600; letter-spacing: -0.01em">{{book.title}}</div>
+                  <div style="font-size: 11px; color: #A5A096">{{book.author}}</div>
+                </div>
+                <div style="width: 200px; display: flex; gap: 5px">
+                  <sc-for list="{{book.chips}}" as="chip" hint-placeholder-count="2">
+                    <div style="display: flex; align-items: center; gap: 5px; height: 21px; padding: 0 8px; border-radius: 99px; background: rgba(31,29,26,0.05); font-size: 11px; font-weight: 500; color: #3D3A34">
+                      <div style="width: 6px; height: 6px; border-radius: 99px; background: {{chip.dot}}; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.12)"></div>
+                      {{chip.label}}
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="width: 84px; text-align: right; font-size: 12px; color: #8A857B; font-variant-numeric: tabular-nums">{{book.notes}}</div>
+                <div style="width: 96px; display: flex; align-items: center; gap: 8px; justify-content: flex-end">
+                  <div style="width: 42px; height: 3px; border-radius: 99px; background: #E4E0D7; overflow: hidden">
+                    <div style="height: 100%; border-radius: 99px; width: {{book.pct}}%; background: {{accent}}"></div>
+                  </div>
+                  <div style="font-size: 12px; color: #8A857B; font-variant-numeric: tabular-nums; width: 32px; text-align: right">{{book.pctLabel}}</div>
+                </div>
+                <div style="width: 104px; text-align: right; font-size: 12px; color: #A5A096">{{book.when}}</div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"accent":{"editor":"color","default":"#1E9E5A","options":["#1E9E5A","#0E5C38","#2E9E8F","#B4703A"]},"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { nav: 'todos', view: 'grid' };
+  }
+
+  data() {
+    return [
+      { id: 'b1', title: 'La estructura de las revoluciones científicas', author: 'Thomas S. Kuhn', pages: 320, pct: 62, notes: '14 notas', when: 'hace 2 días', tint: '#FFFFFF', cols: ['universidad', 'ensayos'], reading: true, fav: false },
+      { id: 'b2', title: 'Tesis · Borrador v4', author: 'Lenin Meza', pages: 208, pct: 71, notes: '47 notas', when: 'hoy', tint: '#FAF8F4', cols: ['tesis'], reading: true, fav: false },
+      { id: 'b3', title: 'Vigilar y castigar', author: 'Michel Foucault', pages: 384, pct: 35, notes: '19 notas', when: 'hace 4 días', tint: '#FFFFFF', cols: ['ensayos', 'tesis'], reading: true, fav: true },
+      { id: 'b4', title: 'Domain-Driven Design', author: 'Eric Evans', pages: 560, pct: 28, notes: '31 notas', when: 'ayer', tint: '#FAF8F4', cols: ['universidad'], reading: true, fav: false },
+      { id: 'b5', title: 'Cálculo diferencial · Apuntes', author: 'Facultad de Ciencias', pages: 96, pct: 91, notes: '8 notas', when: 'hace 5 h', tint: '#FFFFFF', cols: ['universidad'], reading: false, fav: true },
+      { id: 'b6', title: 'Hábitos atómicos', author: 'James Clear', pages: 272, pct: 100, notes: '22 notas', when: 'hace 1 mes', tint: '#FAF8F4', cols: ['porleer'], reading: false, fav: true },
+      { id: 'b7', title: 'Redes de computadores', author: 'Kurose y Ross', pages: 704, pct: 0, notes: 'sin notas', when: 'sin abrir', tint: '#FFFFFF', cols: ['universidad', 'porleer'], reading: false, fav: false },
+      { id: 'b8', title: 'El olvido que seremos', author: 'Héctor Abad', pages: 274, pct: 0, notes: 'sin notas', when: 'sin abrir', tint: '#FAF8F4', cols: ['porleer'], reading: false, fav: false }
+    ];
+  }
+
+  colorOf(id) {
+    return { universidad: '#A8D8FF', tesis: '#D8B8FF', ensayos: '#A8E6A3', porleer: '#FFE066' }[id];
+  }
+
+  labelOf(id) {
+    return { universidad: 'Universidad', tesis: 'Tesis', ensayos: 'Ensayos', porleer: 'Por leer' }[id];
+  }
+
+  matches(book, nav) {
+    if (nav === 'todos') return true;
+    if (nav === 'leyendo') return book.reading;
+    if (nav === 'favoritos') return book.fav;
+    if (nav === 'sinabrir') return book.pct === 0;
+    return book.cols.indexOf(nav) !== -1;
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#1E9E5A';
+    const nav = this.state.nav;
+    const view = this.state.view;
+    const all = this.data();
+
+    const s = {};
+    ['todos', 'leyendo', 'favoritos', 'sinabrir'].forEach((id) => {
+      const on = nav === id;
+      s[id] = {
+        count: all.filter((b) => this.matches(b, id)).length,
+        bg: on ? '#FFFFFF' : 'transparent',
+        ink: on ? '#1F1D1A' : '#3D3A34',
+        iconInk: on ? accent : '#8A857B',
+        weight: on ? 600 : 500,
+        pick: () => this.setState({ nav: id })
+      };
+    });
+
+    const collections = ['universidad', 'tesis', 'ensayos', 'porleer'].map((id) => {
+      const on = nav === id;
+      return {
+        label: this.labelOf(id),
+        dot: this.colorOf(id),
+        count: all.filter((b) => b.cols.indexOf(id) !== -1).length,
+        bg: on ? '#FFFFFF' : 'transparent',
+        ink: on ? '#1F1D1A' : '#3D3A34',
+        weight: on ? 600 : 500,
+        pick: () => this.setState({ nav: id })
+      };
+    });
+
+    const shown = all.filter((b) => this.matches(b, nav));
+    const books = shown.map((b) => Object.assign({}, b, {
+      meta: b.pct === 0 ? 'Sin abrir' : b.pct + '% · ' + b.when + ' · ' + b.notes,
+      pctLabel: b.pct === 0 ? '—' : b.pct + '%',
+      starFill: b.fav ? accent : 'none',
+      starInk: b.fav ? accent : '#8A857B',
+      chips: b.cols.map((c) => ({ label: this.labelOf(c), dot: this.colorOf(c) }))
+    }));
+
+    const titles = {
+      todos: 'Todos los libros', leyendo: 'Leyendo ahora', favoritos: 'Favoritos', sinabrir: 'Sin abrir',
+      universidad: 'Universidad', tesis: 'Tesis', ensayos: 'Ensayos', porleer: 'Por leer'
+    };
+
+    const pill = '0 1px 2px rgba(31,29,26,0.10)';
+    return {
+      accent,
+      s,
+      collections,
+      books,
+      title: titles[nav],
+      subtitle: shown.length === 1 ? '1 libro' : shown.length + ' libros',
+      isGrid: view === 'grid',
+      isList: view === 'list',
+      gridBg: view === 'grid' ? '#FFFFFF' : 'transparent',
+      gridInk: view === 'grid' ? '#1F1D1A' : '#8A857B',
+      gridShadow: view === 'grid' ? pill : 'none',
+      listBg: view === 'list' ? '#FFFFFF' : 'transparent',
+      listInk: view === 'list' ? '#1F1D1A' : '#8A857B',
+      listShadow: view === 'list' ? pill : 'none',
+      showGrid: () => this.setState({ view: 'grid' }),
+      showList: () => this.setState({ view: 'list' })
+    };
+  }
+}
+</script>
+</body>
+</html>

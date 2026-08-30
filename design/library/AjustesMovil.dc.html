@@ -1,0 +1,278 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Figtree:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #F0EDE7; -webkit-font-smoothing: antialiased; }
+    a { color: #1E9E5A; text-decoration: none; }
+    a:hover { color: #177C46; }
+  </style>
+</helmet>
+
+<div style="width: 390px; height: 844px; background: #F0EDE7; font-family: Figtree, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; color: #1F1D1A; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="height: 50px; flex: 0 0 50px"></div>
+
+  <sc-if value="{{atIndex}}" hint-placeholder-val="{{true}}">
+    <div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+      <div style="padding: 0 16px 20px; display: flex; align-items: center; gap: 12px">
+        <div style="flex: 1; font-size: 28px; font-weight: 700; letter-spacing: -0.03em">Ajustes</div>
+        <div style="width: 44px; height: 44px; border-radius: 99px; background: rgba(31,29,26,0.05); display: flex; align-items: center; justify-content: center; color: #3D3A34">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg>
+        </div>
+      </div>
+
+      <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 22px">
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+            <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
+              <div onClick="{{r.open}}" style="display: flex; align-items: center; gap: 13px; height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(31,29,26,0.06); cursor: pointer">
+                <div style="width: 28px; height: 28px; border-radius: 8px; background: rgba(31,29,26,0.05); display: flex; align-items: center; justify-content: center; color: #3D3A34">
+                  <div style="width: 9px; height: 9px; border-radius: 99px; background: {{r.tint}}"></div>
+                </div>
+                <div style="flex: 1; font-size: 16px; font-weight: 500">{{r.label}}</div>
+                <div style="font-size: 14px; color: #A5A096">{{r.value}}</div>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: #C8C3B8"><path d="M9.5 6l6 6-6 6"></path></svg>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+
+        <div style="display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 14px; background: rgba(30,158,90,0.08)">
+          <div style="color: #177C46; display: flex; padding-top: 1px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.4" width="14" height="9.6" rx="2.6"></rect><path d="M8.4 10.4V7.7a3.6 3.6 0 0 1 7.2 0v2.7"></path></svg>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+            <div style="font-size: 14px; font-weight: 600; color: #177C46">Todo local</div>
+            <div style="font-size: 13px; line-height: 1.5; color: #3D3A34">Tus libros y tus notas se guardan en este dispositivo. No hay cuenta ni servidor.</div>
+          </div>
+        </div>
+
+        <div style="text-align: center; font-size: 12px; color: #C8C3B8">Lecture XI 1.0 · funciona sin conexión</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{atDetail}}" hint-placeholder-val="{{false}}">
+    <div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+      <div onClick="{{back}}" style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 4px; color: #1E9E5A; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"></path></svg>
+        <div style="font-size: 16px; font-weight: 500">Ajustes</div>
+      </div>
+      <div style="padding: 0 16px 18px; font-size: 28px; font-weight: 700; letter-spacing: -0.03em">{{title}}</div>
+
+      <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 22px">
+
+        <sc-if value="{{isApariencia}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; flex-direction: column; gap: 22px">
+            <div style="display: flex; flex-direction: column; gap: 9px">
+              <div style="padding: 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Tema</div>
+              <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+                <sc-for list="{{themes}}" as="t" hint-placeholder-count="3">
+                  <div onClick="{{t.pick}}" style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; border-bottom: 1px solid rgba(31,29,26,0.06); cursor: pointer">
+                    <div style="flex: 1; font-size: 16px; font-weight: {{t.weight}}">{{t.label}}</div>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: #1E9E5A; display: {{t.tick}}"><path d="M5 12.5l4.6 4.6L19 7.4"></path></svg>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 9px">
+              <div style="padding: 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Disposición de las páginas</div>
+              <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+                <sc-for list="{{layouts}}" as="l" hint-placeholder-count="4">
+                  <div onClick="{{l.pick}}" style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; border-bottom: 1px solid rgba(31,29,26,0.06); cursor: pointer">
+                    <div style="flex: 1; font-size: 16px; font-weight: {{l.weight}}">{{l.label}}</div>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: #1E9E5A; display: {{l.tick}}"><path d="M5 12.5l4.6 4.6L19 7.4"></path></svg>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="padding: 0 4px; font-size: 13px; line-height: 1.55; color: #8A857B">«Libro» no aparece aquí: necesita una pantalla de al menos 1024&nbsp;px de ancho.</div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isTraduccion}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+              <div style="display: flex; align-items: center; height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(31,29,26,0.06)">
+                <div style="flex: 1; font-size: 16px; font-weight: 500">Del idioma</div>
+                <div style="font-size: 15px; color: #8A857B; margin-right: 6px">Inglés</div>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: #C8C3B8"><path d="M9.5 6l6 6-6 6"></path></svg>
+              </div>
+              <div style="display: flex; align-items: center; height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(31,29,26,0.06)">
+                <div style="flex: 1; font-size: 16px; font-weight: 500">Al idioma</div>
+                <div style="font-size: 15px; color: #8A857B; margin-right: 6px">Español</div>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: #C8C3B8"><path d="M9.5 6l6 6-6 6"></path></svg>
+              </div>
+              <div style="display: flex; align-items: center; height: 56px; padding: 0 16px">
+                <div style="flex: 1; font-size: 16px; font-weight: 500">Vaciar caché</div>
+                <div style="font-size: 15px; color: #A5A096">42 KB</div>
+              </div>
+            </div>
+            <div style="padding: 0 4px; font-size: 13px; line-height: 1.6; color: #8A857B">Al soltar una selección, el popover ofrece traducirla. Lo traducido queda guardado: repetirlo no gasta cuota ni necesita red.</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isBiblioteca}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 22px">
+            <div style="display: flex; flex-direction: column; gap: 9px">
+              <div style="padding: 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Colecciones</div>
+              <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+                <sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+                  <div style="display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 16px; border-bottom: 1px solid rgba(31,29,26,0.06)">
+                    <div style="width: 13px; height: 13px; border-radius: 99px; background: {{c.dot}}; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.12)"></div>
+                    <div style="flex: 1; font-size: 16px; font-weight: 500">{{c.label}}</div>
+                    <div style="font-size: 15px; color: #A5A096; font-variant-numeric: tabular-nums; margin-right: 6px">{{c.count}}</div>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: #C8C3B8"><path d="M9.5 6l6 6-6 6"></path></svg>
+                  </div>
+                </sc-for>
+                <div style="display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 16px; color: #1E9E5A">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"></path></svg>
+                  <div style="flex: 1; font-size: 16px; font-weight: 600">Nueva colección</div>
+                </div>
+              </div>
+            </div>
+            <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+              <div style="display: flex; align-items: center; height: 56px; padding: 0 16px">
+                <div style="flex: 1; font-size: 16px; font-weight: 500">Documentos</div>
+                <div style="font-size: 15px; color: #A5A096; margin-right: 6px">8</div>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: #C8C3B8"><path d="M9.5 6l6 6-6 6"></path></svg>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isAlmacenamiento}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 22px">
+            <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); padding: 20px; display: flex; flex-direction: column; gap: 13px">
+              <div style="display: flex; align-items: baseline; gap: 8px">
+                <div style="font-size: 30px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">184 MB</div>
+                <div style="font-size: 14px; color: #8A857B">de 2,1 GB</div>
+              </div>
+              <div style="height: 9px; border-radius: 99px; background: #E4E0D7; overflow: hidden; display: flex">
+                <div style="width: 7.4%; background: #1E9E5A"></div>
+                <div style="width: 1.1%; background: #A8D8FF"></div>
+              </div>
+              <div style="font-size: 13px; color: #8A857B">8 documentos · 141 anotaciones</div>
+            </div>
+
+            <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+              <div style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(31,29,26,0.06)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color: #8A857B"><path d="M12 4.4v11M7.6 11l4.4 4.4 4.4-4.4M4.8 19.4h14.4"></path></svg>
+                <div style="flex: 1; font-size: 16px; font-weight: 500">Exportar todo</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color: #8A857B"><path d="M12 15.6V4.6M7.6 9l4.4-4.4L16.4 9M4.8 19.4h14.4"></path></svg>
+                <div style="flex: 1; font-size: 16px; font-weight: 500">Importar…</div>
+              </div>
+            </div>
+            <div style="padding: 0 4px; font-size: 13px; line-height: 1.55; color: #8A857B">La copia lleva tus anotaciones, no los PDFs: pesan demasiado.</div>
+
+            <div style="height: 52px; border-radius: 14px; background: rgba(192,52,43,0.08); color: #C0342B; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">Borrar datos</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isAcerca}}" hint-placeholder-val="{{false}}">
+          <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); overflow: hidden">
+            <div style="display: flex; align-items: center; height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(31,29,26,0.06)">
+              <div style="flex: 1; font-size: 16px; font-weight: 500">Versión</div>
+              <div style="font-size: 15px; color: #A5A096">1.0</div>
+            </div>
+            <div style="display: flex; align-items: center; height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(31,29,26,0.06)">
+              <div style="flex: 1; font-size: 16px; font-weight: 500">Funciona sin conexión</div>
+              <div style="width: 9px; height: 9px; border-radius: 99px; background: #1E9E5A"></div>
+            </div>
+            <div style="padding: 15px 16px; display: flex; flex-direction: column; gap: 5px">
+              <div style="display: flex; align-items: center; gap: 9px">
+                <div style="flex: 1; font-size: 16px; font-weight: 500; color: #A5A096">Sincronización</div>
+                <div style="height: 20px; padding: 0 8px; border-radius: 6px; background: rgba(31,29,26,0.05); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8A857B; display: flex; align-items: center">Pronto</div>
+              </div>
+              <div style="font-size: 13px; line-height: 1.55; color: #8A857B">Cifradas en el dispositivo antes de salir.</div>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pane: null, theme: 'system', layout: 'auto' };
+  }
+
+  renderVals() {
+    const pane = this.state.pane;
+    const labels = {
+      apariencia: 'Apariencia', traduccion: 'Traducción', biblioteca: 'Biblioteca',
+      almacenamiento: 'Almacenamiento', acerca: 'Acerca de'
+    };
+
+    const row = (id, tint, value) => ({
+      label: labels[id],
+      tint,
+      value: value ?? '',
+      open: () => this.setState({ pane: id })
+    });
+
+    const groups = [
+      { rows: [row('apariencia', '#1E9E5A', 'Sistema'), row('traduccion', '#A8D8FF', 'EN → ES')] },
+      { rows: [row('biblioteca', '#D8B8FF', '8 libros'), row('almacenamiento', '#FFE066', '184 MB')] },
+      { rows: [row('acerca', '#C8C3B8', '1.0')] }
+    ];
+
+    const themes = [
+      { id: 'light', label: 'Claro' }, { id: 'dark', label: 'Oscuro' }, { id: 'system', label: 'Sistema' }
+    ].map((t) => ({
+      label: t.label,
+      tick: this.state.theme === t.id ? 'block' : 'none',
+      weight: this.state.theme === t.id ? 600 : 500,
+      pick: () => this.setState({ theme: t.id })
+    }));
+
+    const layouts = [
+      { id: 'auto', label: 'Auto' }, { id: 'flow', label: 'Continuo' },
+      { id: 'page', label: 'Página' }, { id: 'swipe', label: 'Swipe' }
+    ].map((l) => ({
+      label: l.label,
+      tick: this.state.layout === l.id ? 'block' : 'none',
+      weight: this.state.layout === l.id ? 600 : 500,
+      pick: () => this.setState({ layout: l.id })
+    }));
+
+    return {
+      groups,
+      themes,
+      layouts,
+      atIndex: pane === null,
+      atDetail: pane !== null,
+      title: pane ? labels[pane] : '',
+      isApariencia: pane === 'apariencia',
+      isTraduccion: pane === 'traduccion',
+      isBiblioteca: pane === 'biblioteca',
+      isAlmacenamiento: pane === 'almacenamiento',
+      isAcerca: pane === 'acerca',
+      cols: [
+        { label: 'Universidad', dot: '#A8D8FF', count: 4 },
+        { label: 'Tesis', dot: '#D8B8FF', count: 2 },
+        { label: 'Ensayos', dot: '#A8E6A3', count: 2 },
+        { label: 'Por leer', dot: '#FFE066', count: 3 }
+      ],
+      back: () => this.setState({ pane: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

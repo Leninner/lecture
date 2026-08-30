@@ -1,0 +1,133 @@
+{
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Biblioteca"
+    },
+    {
+      "id": "page-2",
+      "name": "Ajustes"
+    },
+    {
+      "id": "page-3",
+      "name": "Sistema"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1040,
+      "page": "page-1",
+      "title": "Biblioteca · escritorio",
+      "is_interactive": true
+    },
+    {
+      "file": "Colecciones.dc.html",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 1040,
+      "page": "page-1",
+      "title": "Selección múltiple · añadir a colección",
+      "is_interactive": true
+    },
+    {
+      "file": "BibliotecaMovil.dc.html",
+      "x": 3120,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "page-1",
+      "title": "Biblioteca · móvil",
+      "is_interactive": true
+    },
+    {
+      "file": "AjustesEscritorio.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "page": "page-2",
+      "title": "Ajustes · escritorio",
+      "is_interactive": true
+    },
+    {
+      "file": "AjustesTablet.dc.html",
+      "x": 1560,
+      "y": 0,
+      "w": 834,
+      "h": 1112,
+      "page": "page-2",
+      "title": "Ajustes · tablet",
+      "is_interactive": true
+    },
+    {
+      "file": "AjustesMovil.dc.html",
+      "x": 2514,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "page-2",
+      "title": "Ajustes · móvil",
+      "is_interactive": true
+    },
+    {
+      "file": "Sistema.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1680,
+      "page": "page-3",
+      "title": "Tipografía y color"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "modelo",
+      "page": "page-1",
+      "x": -400,
+      "y": 0,
+      "w": 340,
+      "text": "Colecciones planas, no carpetas.\n\nUn libro puede estar en varias a la vez: «Redes» vive en Universidad Y en Por leer. Con carpetas tendrías que elegir una, y elegir mal es lo que hace que nadie vuelva a ordenar nada.\n\nArriba, cuatro filtros que se calculan solos y nunca hay que mantener: Todos, Leyendo ahora, Favoritos, Sin abrir.\n\nDatos: una tabla `collections` y una tabla de pertenencias, las dos como BaseRecord. Añadir y quitar son altas y bajas lógicas, así que el día del sync se fusionan sin conflicto."
+    },
+    {
+      "id": "asignar",
+      "page": "page-1",
+      "x": 1560,
+      "y": 1130,
+      "w": 460,
+      "text": "Tres maneras de meter un libro en una colección, ninguna obligatoria:\n\n1. Clic para seleccionar (⌘ para varios) → «Añadir a…» en la barra flotante. El popover marca casillas, no botones de radio: el libro puede quedar en dos sitios.\n2. Arrastrar la tarjeta sobre la fila de la barra lateral.\n3. Desde el menú «…» de una sola tarjeta.\n\nLa barra flotante aparece solo cuando hay algo seleccionado y se va con Esc."
+    },
+    {
+      "id": "movil-lib",
+      "page": "page-1",
+      "x": 3120,
+      "y": 920,
+      "w": 390,
+      "text": "En el teléfono la barra lateral se convierte en una fila de píldoras que se desliza. Mismo modelo, cero navegación: no hay que entrar en ninguna carpeta para volver a salir."
+    },
+    {
+      "id": "ajustes",
+      "page": "page-2",
+      "x": -400,
+      "y": 0,
+      "w": 340,
+      "text": "El problema de ahora: la columna de 380 px es un móvil estirado en una pantalla de 27\".\n\nEscritorio → dos paneles al estilo Ajustes del Sistema: raíl de secciones a la izquierda, una sección a la vez a la derecha, en una columna de 680 px. El tema y la disposición se eligen viendo miniaturas, no leyendo etiquetas.\n\nTablet → las mismas secciones como pestañas arriba y una sola columna debajo. Sin raíl: no cabe sin apretar el contenido.\n\nMóvil → índice de filas y se entra en una. Cada sección es una lista con palomita, nada más. Filas de 56 px."
+    },
+    {
+      "id": "fuentes",
+      "page": "page-3",
+      "x": 1380,
+      "y": 0,
+      "w": 360,
+      "text": "Wispr Flow usa exactamente dos: EB Garamond en peso 400 para los titulares grandes y Figtree (400–700) para toda la interfaz. Las dos están en Google Fonts, libres.\n\nEl acento verde no se toca. Lo que cambia son los neutros: los grises de sistema de Apple tiran a azul y, junto a una hoja de PDF blanca, la app se ve fría. Los de la derecha son los mismos valores girados hacia el papel.\n\nEs un cambio de tokens en index.css: ningún componente se entera."
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "page-1"
+  }
+}

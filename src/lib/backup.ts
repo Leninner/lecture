@@ -1,4 +1,10 @@
-import { db, listAllAnnotations, listAnnotations, listDocuments } from './db'
+import {
+  db,
+  listAllAnnotations,
+  listAnnotations,
+  listCollections,
+  listDocuments,
+} from './db'
 import { safeFileName, saveText } from './download'
 import { buildBackup, toJson, toMarkdown } from './export'
 import { formatDate } from './format'
@@ -22,8 +28,13 @@ export async function exportDocument(docId: string, format: ExportFormat): Promi
 
 /** Toda la biblioteca en un solo JSON. */
 export async function exportLibrary(): Promise<void> {
-  const [documents, annotations] = await Promise.all([listDocuments(), listAllAnnotations()])
-  const backup = buildBackup(documents, annotations)
+  const [documents, annotations, collections, items] = await Promise.all([
+    listDocuments(),
+    listAllAnnotations(),
+    listCollections(),
+    db.collectionItems.filter((i) => !i.deleted).toArray(),
+  ])
+  const backup = buildBackup(documents, annotations, Date.now(), collections, items)
   saveText(
     safeFileName(`Lecture XI ${formatDate(backup.exportedAt)}`, 'json'),
     toJson(backup),

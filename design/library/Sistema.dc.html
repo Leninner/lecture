@@ -1,0 +1,178 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Figtree:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #F0EDE7; -webkit-font-smoothing: antialiased; }
+    a { color: #1E9E5A; text-decoration: none; }
+    a:hover { color: #177C46; }
+  </style>
+</helmet>
+
+<div style="width: 1280px; height: 1680px; background: #F0EDE7; font-family: Figtree, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; color: #1F1D1A; padding: 56px 60px; display: flex; flex-direction: column; gap: 44px; box-sizing: border-box">
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-family: 'EB Garamond', Georgia, serif; font-size: 40px; line-height: 1.1">Sistema visual</div>
+    <div style="font-size: 15px; color: #8A857B; max-width: 640px; line-height: 1.55">Las dos fuentes que usa Wispr Flow, y los neutros de la app pasados de gris frío de Apple a gris cálido de papel. El verde no se toca.</div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Tipografía</div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+      <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); padding: 26px 28px; display: flex; gap: 26px; align-items: center">
+        <div style="font-family: 'EB Garamond', Georgia, serif; font-size: 92px; line-height: 0.85; color: #1F1D1A">Aa</div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 7px">
+          <div style="font-size: 17px; font-weight: 700; letter-spacing: -0.02em">EB Garamond</div>
+          <div style="font-size: 13px; color: #8A857B; line-height: 1.5">Display, peso 400. Google Fonts, libre. Titulares, saludos, portadas de libro y los números grandes.</div>
+          <div style="font-family: 'EB Garamond', Georgia, serif; font-size: 19px; color: #3D3A34; margin-top: 4px">Sigue donde lo dejaste — 1234567890</div>
+          <div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #A5A096; margin-top: 4px">--font-display</div>
+        </div>
+      </div>
+
+      <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); padding: 26px 28px; display: flex; gap: 26px; align-items: center">
+        <div style="font-size: 92px; line-height: 0.85; font-weight: 600; letter-spacing: -0.04em; color: #1F1D1A">Aa</div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 7px">
+          <div style="font-size: 17px; font-weight: 700; letter-spacing: -0.02em">Figtree</div>
+          <div style="font-size: 13px; color: #8A857B; line-height: 1.5">Interfaz, pesos 400/500/600/700. Google Fonts, libre. Todo lo demás: menús, etiquetas, botones, metadatos.</div>
+          <div style="font-size: 19px; color: #3D3A34; margin-top: 4px; font-weight: 500">Sigue donde lo dejaste — 1234567890</div>
+          <div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #A5A096; margin-top: 4px">--font-ui</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+      <div style="font-size: 12px; font-weight: 600; color: #8A857B">La escala no cambia: son los mismos tamaños que ya define <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #3D3A34">index.css</span>, solo con otra fuente encima.</div>
+      <div style="display: flex; flex-direction: column; gap: 11px">
+        <div style="display: flex; align-items: baseline; gap: 20px"><div style="width: 92px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #A5A096">hero · 34</div><div style="font-family: 'EB Garamond', Georgia, serif; font-size: 34px; line-height: 1.1; letter-spacing: -0.025em">Biblioteca</div></div>
+        <div style="display: flex; align-items: baseline; gap: 20px"><div style="width: 92px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #A5A096">display · 22</div><div style="font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 650">Todos los libros</div></div>
+        <div style="display: flex; align-items: baseline; gap: 20px"><div style="width: 92px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #A5A096">title · 19</div><div style="font-size: 19px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600">Universidad</div></div>
+        <div style="display: flex; align-items: baseline; gap: 20px"><div style="width: 92px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #A5A096">label · 13</div><div style="font-size: 13px; font-weight: 600; letter-spacing: -0.01em">Domain-Driven Design</div></div>
+        <div style="display: flex; align-items: baseline; gap: 20px"><div style="width: 92px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #A5A096">meta · 12</div><div style="font-size: 12px; color: #A5A096">28% · ayer · 31 notas</div></div>
+        <div style="display: flex; align-items: baseline; gap: 20px"><div style="width: 92px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #A5A096">eyebrow · 11</div><div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Colecciones</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Neutros</div>
+
+    <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); padding: 24px 28px; display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 13px; font-weight: 600; color: #8A857B">Ahora · grises de sistema de Apple, azulados</div>
+        <div style="display: flex; gap: 10px">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #FAFAFA; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.07)"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #A5A096">#FAFAFA</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #F2F2F5; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.07)"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #A5A096">#F2F2F5</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #E5E5EA"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #A5A096">#E5E5EA</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #C7C7CC"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #A5A096">#C7C7CC</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #8E8E93"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #A5A096">#8E8E93</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #3A3A3C"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #A5A096">#3A3A3C</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #1C1C1E"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #A5A096">#1C1C1E</div></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 13px; font-weight: 600; color: #1F1D1A">Propuesta · grises de papel, cálidos</div>
+        <div style="display: flex; gap: 10px">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #F0EDE7; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.09)"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#F0EDE7</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #FAF8F4; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.09)"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#FAF8F4</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #E4E0D7"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#E4E0D7</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #C8C3B8"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#C8C3B8</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #8A857B"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#8A857B</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #3D3A34"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#3D3A34</div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 52px; border-radius: 8px; background: #1F1D1A"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#1F1D1A</div></div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 26px; align-items: flex-start; padding-top: 4px">
+        <div style="display: flex; flex-direction: column; gap: 10px; flex: 1">
+          <div style="font-size: 13px; font-weight: 600; color: #1F1D1A">El verde se queda igual</div>
+          <div style="display: flex; gap: 10px">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 44px; border-radius: 8px; background: #1E9E5A"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#1E9E5A · accent</div></div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 44px; border-radius: 8px; background: #177C46"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#177C46 · hover</div></div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 44px; border-radius: 8px; background: #34C77B"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">#34C77B · oscuro</div></div>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div style="height: 44px; border-radius: 8px; background: rgba(30,158,90,0.10); box-shadow: inset 0 0 0 1px rgba(31,29,26,0.09)"></div><div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #8A857B">soft · 10%</div></div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; width: 380px">
+          <div style="font-size: 13px; font-weight: 600; color: #1F1D1A">Puntos de colección · los 5 del subrayado</div>
+          <div style="display: flex; gap: 10px; align-items: center; height: 44px">
+            <div style="width: 26px; height: 26px; border-radius: 99px; background: #FFE066; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.12)"></div>
+            <div style="width: 26px; height: 26px; border-radius: 99px; background: #A8E6A3; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.12)"></div>
+            <div style="width: 26px; height: 26px; border-radius: 99px; background: #A8D8FF; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.12)"></div>
+            <div style="width: 26px; height: 26px; border-radius: 99px; background: #FFB3C7; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.12)"></div>
+            <div style="width: 26px; height: 26px; border-radius: 99px; background: #D8B8FF; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.12)"></div>
+            <div style="flex: 1; font-size: 12px; color: #8A857B; line-height: 1.45">Sin colores nuevos: una colección se pinta con uno de los cinco que ya existen.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #A5A096">Qué cambiar en index.css</div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+
+      <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 13px; font-weight: 600">:root · claro</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.5">
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-canvas</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#FAFAFA</div><div style="color: #177C46">#F0EDE7</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-sunken</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#FAFAFA</div><div style="color: #177C46">#FAF8F4</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-reader</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#F2F2F5</div><div style="color: #177C46">#EDEAE4</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-inset</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#F2F2F5</div><div style="color: #177C46">#EEEBE4</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-skeleton</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#EDEDF0</div><div style="color: #177C46">#EFECE5</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-track</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#E5E5EA</div><div style="color: #177C46">#E4E0D7</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-line</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#DCDCE0</div><div style="color: #177C46">#DEDAD1</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-outline</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#D4D4D8</div><div style="color: #177C46">#D6D1C7</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-text-dim</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#C7C7CC</div><div style="color: #177C46">#C8C3B8</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-text-4</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#A1A1A6</div><div style="color: #177C46">#A5A096</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-text-3</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#8E8E93</div><div style="color: #177C46">#8A857B</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-text-2</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#3A3A3C</div><div style="color: #177C46">#3D3A34</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-text</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#1C1C1E</div><div style="color: #177C46">#1F1D1A</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-hairline</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">0 0 0 /.05</div><div style="color: #177C46">31 29 26 /.07</div></div>
+          <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-fill</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">0 0 0 /.045</div><div style="color: #177C46">31 29 26 /.05</div></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 13px; font-weight: 600">[data-theme='dark'] · el mismo giro</div>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.5">
+            <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-canvas</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#1C1C1E</div><div style="color: #177C46">#1B1A18</div></div>
+            <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-surface</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#2C2C2E</div><div style="color: #177C46">#2C2A27</div></div>
+            <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-panel</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#242426</div><div style="color: #177C46">#232220</div></div>
+            <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-inset</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#38383A</div><div style="color: #177C46">#38352F</div></div>
+            <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-track</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#3A3A3C</div><div style="color: #177C46">#3A3733</div></div>
+            <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-line</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#5A5A5E</div><div style="color: #177C46">#57534B</div></div>
+            <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-text</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#F2F2F5</div><div style="color: #177C46">#F3F1EC</div></div>
+            <div style="display: flex; gap: 10px"><div style="width: 108px; color: #8A857B">--c-text-2</div><div style="width: 78px; color: #C8C3B8; text-decoration: line-through">#D1D1D6</div><div style="color: #177C46">#D3CFC6</div></div>
+          </div>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(31,29,26,0.06); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 13px; font-weight: 600">@theme · fuentes</div>
+          <div style="display: flex; flex-direction: column; gap: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.55; color: #3D3A34">
+            <div><span style="color: #8A857B">--font-ui:</span> 'Figtree', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;</div>
+            <div><span style="color: #177C46">--font-display:</span> 'EB Garamond', Georgia, 'Iowan Old Style', serif;</div>
+            <div><span style="color: #8A857B">--font-read:</span> 'EB Garamond', Georgia, 'Iowan Old Style', serif;</div>
+          </div>
+          <div style="font-family: Figtree, sans-serif; font-size: 12px; line-height: 1.55; color: #8A857B">Las dos se sirven desde Google Fonts con <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px">display=swap</span>; si no cargan, cae en el stack de sistema de siempre y nada se rompe.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"$preview":{"width":1280,"height":1680}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

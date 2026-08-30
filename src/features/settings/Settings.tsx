@@ -1,19 +1,82 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRightIcon, CloseIcon } from '../../components/icons'
-import { Segmented } from '../../components/Segmented'
-import { annotationCounts, listAllAnnotations, listDocuments, softDeleteDocument } from '../../lib/db'
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  BooksIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  ContrastIcon,
+  InfoIcon,
+  LockIcon,
+  PageIcon,
+  TranslateIcon,
+} from '../../components/icons'
+import { useMediaQuery } from '../../components/useMediaQuery'
+import {
+  annotationCounts,
+  listAllAnnotations,
+  listCollections,
+  listDocuments,
+  membershipsByDoc,
+  softDeleteDocument,
+} from '../../lib/db'
 import { readStorageStatus, type StorageStatus } from '../../lib/storage'
 import { type LangCode, LANGUAGES } from '../../lib/translate'
 import { LAYOUT_OPTIONS, useLayoutPref } from '../../store/layout'
 import { useRoute } from '../../store/route'
-import { THEME_OPTIONS, useTheme } from '../../store/theme'
+import { PALETTE_OPTIONS, THEME_OPTIONS, useTheme } from '../../store/theme'
 import { useTranslationPrefs } from '../../store/translation'
 import { BackupPanel } from './BackupPanel'
+import { CollectionsPanel } from './CollectionsPanel'
 import { DocumentList } from './DocumentList'
+import { LayoutTiles, OptionList, PaletteTiles, ThemeTiles } from './OptionTiles'
 import { StorageCard } from './StorageCard'
 
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+const SHELF = '(min-width: 1024px)'
+const TABLET = '(min-width: 640px)'
+
+type PaneId = 'apariencia' | 'traduccion' | 'biblioteca' | 'almacenamiento' | 'acerca'
+
+const PANES: ReadonlyArray<{
+  id: PaneId
+  label: string
+  blurb: string
+  Icon: typeof BooksIcon
+}> = [
+  {
+    id: 'apariencia',
+    label: 'Apariencia',
+    blurb: 'Cómo se ve la app y cómo se colocan las páginas al leer.',
+    Icon: ContrastIcon,
+  },
+  {
+    id: 'traduccion',
+    label: 'Traducción',
+    blurb: 'Qué idioma esperas encontrar y a cuál quieres llegar.',
+    Icon: TranslateIcon,
+  },
+  {
+    id: 'biblioteca',
+    label: 'Biblioteca',
+    blurb: 'Tus colecciones y los documentos que hay guardados.',
+    Icon: BooksIcon,
+  },
+  {
+    id: 'almacenamiento',
+    label: 'Almacenamiento',
+    blurb: 'Cuánto ocupa todo y cómo llevártelo a otro sitio.',
+    Icon: PageIcon,
+  },
+  {
+    id: 'acerca',
+    label: 'Acerca de',
+    blurb: 'Versión, privacidad y lo que todavía no existe.',
+    Icon: InfoIcon,
+  },
+]
+
+const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="flex flex-col gap-2.5">
     <h2 className="eyebrow">{title}</h2>
     {children}
@@ -35,7 +98,7 @@ const LanguageSelect = ({
     value={value}
     aria-label={label}
     onChange={(event) => onChange(event.target.value as LangCode)}
-    className="min-w-0 flex-1 rounded-ctl bg-fill px-2.5 py-[7px] text-label font-medium text-ink transition-colors duration-150 ease-out hover:bg-fill-hover"
+    className="min-w-0 flex-1 rounded-ctl bg-fill px-2.5 py-[9px] text-label font-medium text-ink transition-colors duration-150 ease-out hover:bg-fill-hover"
   >
     {LANGUAGES.map((language) => (
       <option key={language.code} value={language.code}>
@@ -46,11 +109,21 @@ const LanguageSelect = ({
 )
 
 /** Pantalla 06. Es una ruta y no un modal: en móvil ocupa la pantalla entera y
- *  el atrás del navegador tiene que cerrarla de verdad. */
+ *  el atrás del navegador tiene que cerrarla de verdad.
+ *
+ *  Tres formas para tres tamaños, no una columna de móvil estirada: raíl de
+ *  secciones en escritorio, pestañas en tablet, e índice con detalle en el
+ *  teléfono. */
 export function Settings() {
   const back = useRoute((s) => s.back)
+  const shelf = useMediaQuery(SHELF)
+  const tablet = useMediaQuery(TABLET)
+
   const pref = useTheme((s) => s.pref)
   const setPref = useTheme((s) => s.setPref)
+  const mode = useTheme((s) => s.mode)
+  const palette = useTheme((s) => s.palette)
+  const setPalette = useTheme((s) => s.setPalette)
   const layout = useLayoutPref((s) => s.pref)
   const setLayout = useLayoutPref((s) => s.setPref)
   const from = useTranslationPrefs((s) => s.from)
@@ -61,7 +134,14 @@ export function Settings() {
   const documents = useLiveQuery(() => listDocuments(), [])
   const annotations = useLiveQuery(() => listAllAnnotations(), [])
   const counts = useLiveQuery(() => annotationCounts(), [])
+  const collections = useLiveQuery(() => listCollections(), [])
+  const members = useLiveQuery(() => membershipsByDoc(), [])
   const [storage, setStorage] = useState<StorageStatus | null>(null)
+
+  // En teléfono se entra en una sección; en tablet y escritorio siempre hay
+  // una abierta, así que `null` solo existe por debajo de 640 px.
+  const [pane, setPane] = useState<PaneId | null>(null)
+  const current = pane ?? 'apariencia'
 
   const docCount = documents?.length ?? 0
   const noteCount = annotations?.length ?? 0
@@ -71,74 +151,139 @@ export function Settings() {
     void readStorageStatus().then(setStorage)
   }, [docCount, noteCount])
 
-  return (
-    <div className="min-h-dvh bg-canvas sm:py-10">
-      <section className="mx-auto flex w-full max-w-[380px] flex-col gap-[22px] bg-panel p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-card sm:pb-5 sm:shadow-window">
-        <header className="flex items-center">
-          <h1 className="text-title font-bold">Ajustes</h1>
-          <span className="flex-1" />
-          <button
-            type="button"
-            onClick={back}
-            aria-label="Cerrar los ajustes"
-            className="grid size-[26px] place-items-center rounded-ctl bg-fill text-ink-2 transition-colors duration-150 ease-out hover:bg-fill-hover hover:text-ink"
-          >
-            <CloseIcon className="size-3.5" />
-          </button>
-        </header>
+  const perCollection = useMemo(() => {
+    const map = new Map<string, number>()
+    const byDoc = members ?? new Map<string, string[]>()
+    for (const doc of documents ?? []) {
+      for (const id of byDoc.get(doc.id) ?? []) map.set(id, (map.get(id) ?? 0) + 1)
+    }
+    return map
+  }, [documents, members])
 
-        <Section title="Almacenamiento">
-          <StorageCard status={storage} documents={docCount} annotations={noteCount} />
-        </Section>
+  const meta = PANES.find((p) => p.id === current)!
 
-        <Section title="Tema">
-          <Segmented value={pref} onChange={setPref} options={THEME_OPTIONS} fill label="Tema" />
-        </Section>
+  const panes: Record<PaneId, React.ReactNode> = {
+    apariencia: (
+      <>
+        <Group title="Tema">
+          {tablet ? (
+            <ThemeTiles
+              value={pref}
+              onChange={setPref}
+              options={THEME_OPTIONS}
+              label="Tema"
+              palette={palette}
+            />
+          ) : (
+            <OptionList value={pref} onChange={setPref} options={THEME_OPTIONS} label="Tema" />
+          )}
+        </Group>
 
-        <Section title="Disposición de las páginas">
-          <Segmented
-            value={layout}
-            onChange={setLayout}
-            options={LAYOUT_OPTIONS}
-            fill
-            label="Disposición de las páginas"
+        {/* Son dos y se eligen mirando, así que van en mosaico también en el
+            teléfono: leer «Nieve» no dice de qué color es. */}
+        <Group title="Paleta">
+          <PaletteTiles
+            value={palette}
+            onChange={setPalette}
+            options={PALETTE_OPTIONS}
+            label="Paleta"
+            mode={mode}
           />
+        </Group>
+
+        <Group title="Disposición de las páginas">
+          {tablet ? (
+            <LayoutTiles
+              value={layout}
+              onChange={setLayout}
+              options={LAYOUT_OPTIONS}
+              label="Disposición de las páginas"
+            />
+          ) : (
+            <OptionList
+              value={layout}
+              onChange={setLayout}
+              options={LAYOUT_OPTIONS}
+              label="Disposición de las páginas"
+            />
+          )}
           <p className="text-meta leading-[1.55] text-ink-3">
             Con «Auto» se pagina en pantallas táctiles y se hace scroll continuo con ratón. «Libro»
             necesita una pantalla de al menos 1024&nbsp;px; por debajo se lee continuo.
           </p>
-        </Section>
+        </Group>
+      </>
+    ),
 
-        <Section title="Traducción">
-          <div className="flex items-center gap-2">
-            <LanguageSelect value={from} onChange={setFrom} label="Idioma del texto" />
-            <ArrowRightIcon className="size-4 shrink-0 text-ink-3" />
-            <LanguageSelect value={to} onChange={setTo} label="Traducir a" />
-          </div>
-          <p className="text-meta leading-[1.55] text-ink-3">
-            Al soltar una selección, el popover ofrece traducirla. En Chrome y Edge de escritorio
-            se resuelve en el propio dispositivo; en el resto se consulta MyMemory, que es lo único
-            que sale de aquí y solo al pulsar. Lo traducido queda en caché: repetirlo no gasta
-            cuota ni necesita red.
-          </p>
-        </Section>
+    traduccion: (
+      <Group title="Idiomas">
+        <div className="flex items-center gap-2">
+          <LanguageSelect value={from} onChange={setFrom} label="Idioma del texto" />
+          <ArrowRightIcon className="size-4 shrink-0 text-ink-3" />
+          <LanguageSelect value={to} onChange={setTo} label="Traducir a" />
+        </div>
+        <p className="text-meta leading-[1.55] text-ink-3">
+          Al soltar una selección, el popover ofrece traducirla. En Chrome y Edge de escritorio se
+          resuelve en el propio dispositivo; en el resto se consulta MyMemory, que es lo único que
+          sale de aquí y solo al pulsar. Lo traducido queda en caché: repetirlo no gasta cuota ni
+          necesita red.
+        </p>
+      </Group>
+    ),
 
-        <Section title="Documentos">
+    biblioteca: (
+      <>
+        <Group title="Colecciones">
+          <CollectionsPanel collections={collections ?? []} counts={perCollection} />
+        </Group>
+
+        <Group title="Documentos">
           <DocumentList
             documents={documents ?? []}
             counts={counts ?? new Map()}
             onRemove={(id) => void softDeleteDocument(id)}
           />
-        </Section>
+        </Group>
+      </>
+    ),
 
+    almacenamiento: (
+      <>
+        <Group title="Espacio">
+          <StorageCard status={storage} documents={docCount} annotations={noteCount} />
+        </Group>
         <BackupPanel />
+      </>
+    ),
+
+    acerca: (
+      <>
+        <Group title="Esta copia">
+          <div className="flex flex-col overflow-hidden rounded-panel bg-sunken">
+            <p className="flex items-center gap-3 border-b border-hairline px-3.5 py-3 text-label">
+              <span className="flex-1 font-semibold">Versión</span>
+              <span className="tnum text-meta text-ink-3">
+                {__APP_VERSION__.replace(/\.0$/, '')} · funciona sin conexión
+              </span>
+            </p>
+            <p className="flex items-center gap-3 px-3.5 py-3">
+              <span className="flex flex-1 flex-col gap-0.5">
+                <span className="text-label font-semibold">Todo local</span>
+                <span className="text-meta text-ink-3">
+                  Los documentos y las notas no salen de este navegador.
+                </span>
+              </span>
+              <span className="size-2 shrink-0 rounded-full bg-accent" />
+            </p>
+          </div>
+        </Group>
 
         {/* No es un botón muerto: es un aviso de qué no hay todavía, y por qué
             el modelo de datos lleva `deviceId` y `updatedAt` desde el día uno. */}
         <section className="flex flex-col gap-2 opacity-55">
           <div className="flex items-center gap-2">
             <h2 className="eyebrow">Sincronización entre dispositivos</h2>
-            <span className="rounded-tip bg-fill px-[7px] py-[3px] text-[10px] font-semibold tracking-[0.04em] uppercase text-ink-3">
+            <span className="rounded-tip bg-fill px-[7px] py-[3px] text-[10px] font-semibold tracking-[0.04em] text-ink-3 uppercase">
               Pronto
             </span>
           </div>
@@ -146,11 +291,192 @@ export function Settings() {
             Tus anotaciones seguirán siendo tuyas: cifradas en el dispositivo antes de salir.
           </p>
         </section>
+      </>
+    ),
+  }
 
-        <p className="text-eyebrow tracking-normal normal-case text-ink-dim">
-          Lecture XI {__APP_VERSION__.replace(/\.0$/, '')} · funciona sin conexión
-        </p>
-      </section>
+  const closeButton = (
+    <button
+      type="button"
+      onClick={back}
+      aria-label="Cerrar los ajustes"
+      className="grid size-9 shrink-0 place-items-center rounded-btn bg-fill text-ink-2 transition-colors duration-150 ease-out hover:bg-fill-hover hover:text-ink sm:size-[30px]"
+    >
+      <CloseIcon className="size-4" />
+    </button>
+  )
+
+  const content = <div className="flex flex-col gap-7">{panes[current]}</div>
+
+  /* ── Escritorio: raíl de secciones y una columna de lectura ───────────── */
+  if (shelf) {
+    return (
+      <div className="flex h-dvh overflow-hidden bg-canvas">
+        <div className="flex w-[244px] shrink-0 flex-col gap-4 px-3 pt-5 pb-4 pl-[18px]">
+          <button
+            type="button"
+            onClick={back}
+            aria-label="Cerrar los ajustes"
+            className="flex h-7 items-center gap-1.5 rounded-ctl px-2 text-label font-medium text-ink-3 transition-colors duration-150 ease-out hover:bg-fill hover:text-ink-2"
+          >
+            <ArrowLeftIcon className="size-4" />
+            Biblioteca
+          </button>
+          <h1 className="px-2 text-display font-bold tracking-[-0.025em]">Ajustes</h1>
+
+          <div role="tablist" aria-label="Secciones de ajustes" className="flex flex-col gap-0.5">
+            {PANES.map(({ id, label, Icon }) => {
+              const active = current === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPane(id)}
+                  className={`flex h-[34px] items-center gap-2.5 rounded-btn px-2.5 text-left transition-colors duration-150 ease-out ${
+                    active ? 'bg-surface text-ink shadow-hair' : 'text-ink-2 hover:bg-fill'
+                  }`}
+                >
+                  <span
+                    className={`grid size-[22px] shrink-0 place-items-center rounded-tip ${
+                      active ? 'bg-accent text-white' : 'bg-fill text-ink-3'
+                    }`}
+                  >
+                    <Icon className="size-3.5" />
+                  </span>
+                  <span className={`text-label ${active ? 'font-semibold' : 'font-medium'}`}>
+                    {label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="flex-1" />
+          <p className="px-2.5 text-eyebrow tracking-normal normal-case text-ink-dim">
+            Lecture XI {__APP_VERSION__.replace(/\.0$/, '')} · sin conexión
+          </p>
+        </div>
+
+        <main className="mr-4 mb-4 flex-1 overflow-y-auto rounded-card border border-hairline bg-sunken">
+          <div className="flex max-w-[680px] flex-col gap-7 px-12 py-10">
+            <header className="flex flex-col gap-1.5">
+              <h2 className="text-display font-bold tracking-[-0.025em]">{meta.label}</h2>
+              <p className="text-label leading-[1.5] text-ink-3">{meta.blurb}</p>
+            </header>
+            {content}
+          </div>
+        </main>
+      </div>
+    )
+  }
+
+  /* ── Tablet: las mismas secciones como pestañas y una sola columna ────── */
+  if (tablet) {
+    return (
+      <div className="min-h-dvh bg-canvas">
+        <div className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-7 pt-8 pb-16">
+          <header className="flex items-center gap-3">
+            <h1 className="flex-1 text-hero font-bold tracking-[-0.03em]">Ajustes</h1>
+            {closeButton}
+          </header>
+
+          <div
+            role="tablist"
+            aria-label="Secciones de ajustes"
+            className="-mx-7 flex gap-2 overflow-x-auto px-7 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {PANES.map(({ id, label }) => {
+              const active = current === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPane(id)}
+                  className={`flex h-10 shrink-0 items-center rounded-full px-4 text-label whitespace-nowrap transition-colors duration-150 ease-out ${
+                    active
+                      ? 'bg-ink font-semibold text-canvas'
+                      : 'bg-panel font-medium text-ink-2 ring-1 ring-hairline ring-inset'
+                  }`}
+                >
+                  {label}
+                </button>
+              )
+            })}
+          </div>
+
+          <p className="text-label leading-[1.5] text-ink-3">{meta.blurb}</p>
+          {content}
+        </div>
+      </div>
+    )
+  }
+
+  /* ── Teléfono: índice de filas, y se entra en una ─────────────────────── */
+  if (pane === null) {
+    return (
+      <div className="min-h-dvh bg-canvas">
+        <div className="flex flex-col gap-5 px-4 pt-6 pb-[calc(3rem+env(safe-area-inset-bottom))]">
+          <header className="flex items-center gap-3">
+            <h1 className="flex-1 text-hero font-bold tracking-[-0.03em]">Ajustes</h1>
+            {closeButton}
+          </header>
+
+          <nav aria-label="Secciones de ajustes" className="flex flex-col overflow-hidden rounded-card bg-panel ring-1 ring-hairline ring-inset">
+            {PANES.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setPane(id)}
+                className="flex h-14 items-center gap-3.5 border-b border-hairline px-4 text-left last:border-b-0"
+              >
+                <span className="grid size-7 shrink-0 place-items-center rounded-btn bg-fill text-ink-2">
+                  <Icon className="size-4" />
+                </span>
+                <span className="flex-1 text-lead font-medium">{label}</span>
+                <ChevronRightIcon className="size-[17px] shrink-0 text-ink-dim" />
+              </button>
+            ))}
+          </nav>
+
+          <div className="flex items-start gap-3 rounded-card bg-accent-soft p-4">
+            <LockIcon className="size-[18px] shrink-0 text-accent-ink" />
+            <p className="flex flex-col gap-1">
+              <span className="text-label font-semibold text-accent-ink">Todo local</span>
+              <span className="text-meta leading-[1.5] text-ink-2">
+                Tus libros y tus notas se guardan en este dispositivo. No hay cuenta ni servidor.
+              </span>
+            </p>
+          </div>
+
+          <p className="text-center text-meta text-ink-dim">
+            Lecture XI {__APP_VERSION__.replace(/\.0$/, '')} · funciona sin conexión
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-dvh bg-canvas">
+      <div className="flex flex-col gap-5 px-4 pt-6 pb-[calc(3rem+env(safe-area-inset-bottom))]">
+        <button
+          type="button"
+          onClick={() => setPane(null)}
+          className="-ml-1.5 flex h-11 items-center gap-1 self-start pr-3 text-lead font-medium text-accent-ink"
+        >
+          <ArrowLeftIcon className="size-[18px]" />
+          Ajustes
+        </button>
+        <header className="flex items-center gap-3">
+          <h1 className="flex-1 text-hero font-bold tracking-[-0.03em]">{meta.label}</h1>
+          {closeButton}
+        </header>
+        {content}
+      </div>
     </div>
   )
 }
