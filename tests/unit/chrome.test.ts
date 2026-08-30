@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { TAP_SLOP, TAP_TIME, zoneAt } from '../../src/features/reader/chrome'
+import { TAP_SLOP, TAP_TIME, TURN_MS, zoneAt } from '../../src/features/reader/chrome'
 
 /** El lienzo de lectura de un teléfono. */
 const box = { width: 390, height: 780 }
@@ -45,11 +45,19 @@ describe('zoneAt', () => {
     expect(zoneAt(0, 0, { width: 0, height: 0 }, true)).toBeNull()
   })
 
-  test('el toque cabe dentro de la pulsación larga que empieza a subrayar', () => {
-    // Si aguantar para marcar contara además como toque, marcar texto pasaría
-    // de página debajo del popover.
-    expect(TAP_TIME).toBeGreaterThan(0)
-    expect(TAP_TIME).toBeLessThan(300)
+  test('el toque llega justo hasta donde empieza la pulsación larga', () => {
+    // Los dos números se tocan y no dejan hueco: un dedo apoyado un poco más
+    // de la cuenta tiene que seguir siendo un toque, porque si no no es nada
+    // —ni pasa hoja ni marca— y parece que la app no responde. Quién manda en
+    // el límite lo decide el borrador abierto, no el reloj.
+    expect(TAP_TIME).toBe(300)
     expect(TAP_SLOP).toBeGreaterThan(0)
+  })
+
+  test('pasar hoja dura menos que aguantar para subrayar', () => {
+    // Si la hoja tardase más de lo que cuesta decidir marcar texto, el lector
+    // parecería lento justo en lo que más se repite.
+    expect(TURN_MS).toBeGreaterThan(0)
+    expect(TURN_MS).toBeLessThan(TAP_TIME)
   })
 })

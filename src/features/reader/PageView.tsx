@@ -74,6 +74,7 @@ export function PageView({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
   const selRef = useRef<HTMLDivElement>(null)
+  const gripRef = useRef<HTMLDivElement>(null)
   const jobRef = useRef<Job | null>(null)
   const scaleRef = useRef(scale)
   const divsRef = useRef<readonly HTMLElement[]>([])
@@ -169,7 +170,14 @@ export function PageView({
       divsRef.current = layer.textDivs
       // El registro se publica junto al estado: cuando `handle` deja de ser
       // null, la selección global ya puede encontrar esta página.
-      const next = makeHandle(pageNumber, root, selRef.current, layer.textDivs, pageText)
+      const next = makeHandle(
+        pageNumber,
+        root,
+        selRef.current,
+        gripRef.current,
+        layer.textDivs,
+        pageText,
+      )
       unregister = registerPage(next)
       setHandle(next)
     })()
@@ -331,6 +339,14 @@ export function PageView({
               texto, que es donde el navegador pinta la selección de siempre. */}
           <div ref={selRef} aria-hidden className="sel-layer pointer-events-none absolute inset-0" />
           <div ref={textRef} className="textLayer" />
+          {/* Los tiradores de los extremos, encima de la capa de texto para
+              que no los tape ningún renglón. Los pone `touchSelect`, igual que
+              los renglones marcados, y por el mismo motivo. */}
+          <div
+            ref={gripRef}
+            aria-hidden
+            className="grip-layer pointer-events-none absolute inset-0 z-[3]"
+          />
           {frame ? (
             <div
               aria-hidden

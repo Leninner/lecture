@@ -5,6 +5,7 @@ import type { PageSize } from '../../lib/pdf'
 import { useAnnotations } from '../../store/annotations'
 import { useReader } from '../../store/reader'
 import type { TextRange } from './highlight'
+import { TURN_MS } from './chrome'
 import { buildLayout, GAP, type Layout, SHAPE, slotAt } from './layout'
 import { PageView } from './PageView'
 import { useTapZones } from './useTapZones'
@@ -74,6 +75,9 @@ export function PageList() {
    *  a cualquier zoom. `index` es índice de hueco, no de página. */
   const anchor = useRef<{ index: number; fraction: number; gap: number } | null>(null)
   const frame = useRef(0)
+  /** Fotograma de la hoja que está pasando ahora mismo, o 0 si no pasa
+   *  ninguna. Un toque nuevo cancela el anterior en vez de correr los dos. */
+  const turn = useRef(0)
   /** El `scroll-snap-type` que *debería* haber. Se guarda aquí y no se lee del
    *  DOM: `setScroll` lo apaga para asignar, y dos llamadas en el mismo frame
    *  —el ancla y el salto pueden coincidir— harían que la segunda guardase el
@@ -120,25 +124,63 @@ export function PageList() {
   const fillMain = vertical ? visible.height : visible.width
   const snapping = shape.snap && fillMain > 0 && layout.slots.every((s) => s.size <= fillMain)
 
-  /** Coloca el scroll a mano. Con `scroll-snap: mandatory` una asignación
-   *  directa se re-encaja sola y el destino se pierde, así que se apaga el
-   *  snap, se asigna, y se devuelve en el frame siguiente. */
+  /** Coloca el scroll a mano, de un salto o pasando hoja.
+   *
+   *  El snap se apaga mientras dura y vuelve al terminar. Con `mandatory` el
+   *  navegador re-encaja *cada* posición que se escriba, así que un salto
+   *  directo pierde el destino y una animación se queda en la hoja de partida
+   *  creyendo que ha llegado. Devolverlo no mueve nada, porque el destino es
+   *  justo un punto de encaje.
+   *
+   *  Animar lo hacemos aquí y no con `behavior: 'smooth'` por lo que cuenta
+   *  `TURN_MS`. Y si el papel se mueve por su cuenta a media hoja —un dedo que
+   *  lo agarra— la animación se aparta: manda quien lo tiene. */
   const setScroll = useCallback(
     (el: HTMLElement, axis: 'y' | 'x', value: number, smooth = false) => {
       const to = Math.max(0, value)
-      // Animado no hace falta apagar nada: quien lo pide es el toque lateral, y
-      // su destino es exactamente el punto de encaje del hueco vecino, así que
-      // el snap no tiene nada que corregir al llegar.
-      if (smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        el.scrollTo(axis === 'y' ? { top: to, behavior: 'smooth' } : { left: to, behavior: 'smooth' })
+      window.cancelAnimationFrame(turn.current)
+      turn.current = 0
+
+      const read = () => (axis === 'y' ? el.scrollTop : el.scrollLeft)
+      const write = (at: number) => {
+        if (axis === 'y') el.scrollTop = at
+        else el.scrollLeft = at
+      }
+      const restore = () => {
+        el.style.scrollSnapType = snapStyle.current
+      }
+
+      el.style.scrollSnapType = 'none'
+      if (!smooth || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        write(to)
+        window.requestAnimationFrame(restore)
         return
       }
-      el.style.scrollSnapType = 'none'
-      if (axis === 'y') el.scrollTop = to
-      else el.scrollLeft = to
-      window.requestAnimationFrame(() => {
-        el.style.scrollSnapType = snapStyle.current
-      })
+
+      const from = read()
+      const since = performance.now()
+      // Lo último que escribimos, ya redondeado por el navegador: es contra
+      // esto y no contra la cuenta ideal como se nota que ha entrado otro.
+      let mine = from
+      const step = () => {
+        if (Math.abs(read() - mine) > 1) {
+          turn.current = 0
+          restore()
+          return
+        }
+        const t = Math.min(1, (performance.now() - since) / TURN_MS)
+        // Sale disparada y se posa: la frenada es lo que dice «hoja» en vez de
+        // «se ha movido el scroll».
+        write(from + (to - from) * (1 - (1 - t) ** 3))
+        mine = read()
+        if (t < 1) {
+          turn.current = window.requestAnimationFrame(step)
+          return
+        }
+        turn.current = 0
+        restore()
+      }
+      turn.current = window.requestAnimationFrame(step)
     },
     [],
   )
@@ -183,7 +225,13 @@ export function PageList() {
     })
   }, [measure])
 
-  useEffect(() => () => window.cancelAnimationFrame(frame.current), [])
+  useEffect(
+    () => () => {
+      window.cancelAnimationFrame(frame.current)
+      window.cancelAnimationFrame(turn.current)
+    },
+    [],
+  )
 
   // El contenedor se lleva el foco al abrir: flechas, espacio, av pág e
   // inicio/fin son entonces el scroll nativo del navegador y no hay que

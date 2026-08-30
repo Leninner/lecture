@@ -188,16 +188,24 @@ const rangeOf = (grip: Grip): Range => {
   return range
 }
 
+/** Los dos extremos puestos en el orden del documento. Hace falta porque el
+ *  ancla y la cabeza están del revés en cuanto se arrastra hacia atrás, y hay
+ *  dos cosas que sí necesitan saber cuál va delante: el rango, y agarrar un
+ *  tirador —el que se coge pasa a ser la cabeza y el otro se queda de ancla—. */
+export function orderGrips(a: Grip, b: Grip): { from: Grip; to: Grip } | null {
+  if (!a.div.isConnected || !b.div.isConnected) return null
+  const forward = rangeOf(a).compareBoundaryPoints(Range.START_TO_START, rangeOf(b)) <= 0
+  return forward ? { from: a, to: b } : { from: b, to: a }
+}
+
 /** El rango que va de una palabra a otra, en el orden del documento. Cubre las
  *  dos enteras vayan como vayan: al arrastrar hacia atrás el ancla sigue
  *  dentro, igual que en la selección nativa. */
 export function spanOf(anchor: Grip, head: Grip): Range | null {
-  if (!anchor.div.isConnected || !head.div.isConnected) return null
-  const a = rangeOf(anchor)
-  const b = rangeOf(head)
-  const forward = a.compareBoundaryPoints(Range.START_TO_START, b) <= 0
-  const from = forward ? a : b
-  const to = forward ? b : a
+  const ends = orderGrips(anchor, head)
+  if (!ends) return null
+  const from = rangeOf(ends.from)
+  const to = rangeOf(ends.to)
   const out = document.createRange()
   out.setStart(from.startContainer, from.startOffset)
   out.setEnd(to.endContainer, to.endOffset)

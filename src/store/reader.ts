@@ -12,7 +12,7 @@ import {
   readOutline,
 } from '../lib/pdf'
 import { fold, findMatches } from '../lib/search'
-import { nominalInsets } from '../features/reader/chrome'
+import { nominalInsets, TURN_MS } from '../features/reader/chrome'
 import { GAP } from '../features/reader/layout'
 
 export type ReaderStatus = 'loading' | 'password' | 'ready' | 'missing' | 'error'
@@ -155,8 +155,12 @@ async function flushSave(): Promise<void> {
  *  llegar nunca a su destino: basta con agarrar el papel a mitad de camino. */
 let heading: number | null = null
 let headingTimer = 0
-/** Algo más de lo que tarda un `scrollTo` suave del navegador. */
-const HEADING_MS = 700
+/** Algo más de lo que dura la animación, que ahora es nuestra y por tanto se
+ *  sabe. Cuando el plazo era un número al aire y la animación la ponía el
+ *  navegador, un aparato lento la estiraba por encima y el testigo se soltaba
+ *  con el papel todavía en camino: a partir de ahí el lector se creía una hoja
+ *  donde no estaba, y el toque siguiente saltaba dos. */
+const HEADING_MS = TURN_MS + 180
 
 /** La posición se guarda con retardo: pasar diez páginas seguidas no debe
  *  escribir diez veces en IndexedDB. */
@@ -394,8 +398,11 @@ export const useReader = create<ReaderStore>()((set, get) => ({
   },
 
   stepSlot: (direction, smooth = false) => {
-    // `perSlot` es lo que separa media cara de un pliego entero.
-    get().goToPage(get().page + direction * get().perSlot, smooth)
+    // Se sale del destino en vuelo si lo hay, no de lo que se ve: a media
+    // animación lo que se ve es todavía la hoja de partida, y dos toques
+    // seguidos se pisarían —el segundo volvería a pedir la hoja que ya viene
+    // de camino—. `perSlot` es lo que separa media cara de un pliego entero.
+    get().goToPage((heading ?? get().page) + direction * get().perSlot, smooth)
   },
 
   goToOutline: async (entry) => {

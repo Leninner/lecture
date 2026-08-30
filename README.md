@@ -88,10 +88,14 @@ apoyan los pulgares al sujetarlo y donde viven las propias barras. Antes iban
 con el scroll —se escondían al bajar, volvían al subir— y eso las convertía en
 un efecto secundario de leer: bastaba corregir media línea hacia arriba para
 tenerlas otra vez encima del texto. Un toque es una decisión, y solo ocurre
-cuando se ha tomado. Cuenta como toque por debajo de 260 ms y de 10 px de
-recorrido, por debajo de los 300 ms que hay que aguantar para empezar a
-subrayar: un dedo apoyado no puede ser las dos cosas, y entre los dos números
-queda un hueco donde no es ninguna. Las columnas de los lados están mudas
+cuando se ha tomado. Cuenta como toque por debajo de 10 px de recorrido y de
+300 ms, que son exactamente los que hay que aguantar para empezar a subrayar.
+Los dos números se tocan a propósito, sin hueco entre medias: cuando eran
+distintos quedaba una franja de dedo apoyado que no era ninguna de las dos cosas
+—ni pasaba hoja ni marcaba—, y un toque tranquilo, que los hay, caía justo ahí y
+parecía que la app no respondía. Quién manda en el límite lo decide el borrador
+abierto y no el reloj: si aguantar acabó sacando el popover, el toque ya no
+cuenta. Las columnas de los lados están mudas
 aquí, pero no en los modos que paginan: ahí pasan hoja, y se cuentan más abajo.
 En escritorio no se mueven.
 
@@ -174,15 +178,27 @@ flechas.
 
 El salto del toque va **animado** y el del índice no. Pasar hoja con el dedo
 quiere ver moverse el papel para saber hacia dónde va; saltar a un capítulo
-quiere estar ya ahí. Como el destino es exactamente el punto de encaje del hueco
-vecino, la animación no necesita apagar el snap —no hay nada que corregir al
-llegar—, y `prefers-reduced-motion` la deja en un salto seco.
+quiere estar ya ahí. La animación es nuestra —220 ms con frenada al llegar— y no
+el `behavior: 'smooth'` del navegador, por dos motivos. El primero es que ese
+tarda casi medio segundo en un salto de pantalla, tanto que el toque parece no
+haber entrado. El segundo es que sobre un contenedor con `scroll-snap`
+obligatorio el propio encaje puede cortarlo a mitad y dejar el papel en la hoja
+de partida mientras el lector ya se cree en la siguiente. Por eso el snap se
+apaga mientras dura y vuelve al terminar, igual que en los saltos secos:
+devolverlo no mueve nada, porque el destino *es* un punto de encaje. Si el papel
+se mueve por su cuenta a media hoja —un dedo que lo agarra— la animación se
+aparta, y `prefers-reduced-motion` la deja en un salto seco.
 
-Mientras dura, la página es la de **destino** y no la que se ve de camino. Sin
-eso dos toques seguidos se pisan: el segundo saldría de la página de partida
-—que a media animación es la que todavía está en pantalla— y volvería a pedir la
-misma. La marca se suelta con un plazo porque la animación puede no llegar
-nunca: basta con agarrar el papel a mitad de camino.
+Mientras dura, la página es la de **destino** y no la que se ve de camino, y el
+toque siguiente sale de ese destino y no de lo que hay en pantalla. Sin eso dos
+toques seguidos se pisan: el segundo saldría de la página de partida —que a
+media animación es la que todavía se ve— y volvería a pedir la misma. La marca
+se suelta con un plazo, porque la animación puede no llegar nunca: basta con
+agarrar el papel a mitad de camino. El plazo se cuenta desde la duración de la
+animación, que ahora se sabe; cuando era un número al aire y la animación la
+ponía el navegador, un aparato lento la estiraba por encima y el testigo se
+soltaba con el papel todavía en camino: a partir de ahí el lector se creía una
+hoja donde no estaba y el toque siguiente saltaba dos.
 
 Y sobre táctil, los huecos de los modos que encajan llevan
 `scroll-snap-stop: always`. Es lo que convierte un impulso en una hoja y no en
@@ -247,6 +263,22 @@ marcados se dibujan a mano en una capa propia (`.sel-layer`), con el mismo
 tirarlos en cada fotograma: pasar eso por el store repintaría la lista de
 páginas entera sesenta veces por segundo. Cerca de los bordes el papel corre
 solo mientras se arrastra, o no se podría marcar nada más largo que la pantalla.
+
+Y en los dos extremos quedan **tiradores**: una barrita en el borde del renglón
+con una bolita fuera de él —encima en el de inicio, debajo en el de fin— para
+poder agarrarla sin que el dedo tape la palabra que se está ajustando. Sin ellos,
+afinar una selección hecha con el pulgar obliga a rehacerla entera, que es
+precisamente lo que ir por palabras no arregla: el dedo tapa el renglón y casi
+nunca cae donde uno quería. Agarrar uno arranca ya marcando, sin volver a
+esperar los 300 ms —eso se paga una vez, al decidir que se quiere marcar—, y el
+extremo que se arrastra pasa a ser la cabeza mientras el otro se queda de ancla,
+así que se estira y se recorta por los dos lados. El popover se va de camino,
+porque agarrar es una pulsación fuera de él, y vuelve al soltar sobre la
+selección nueva: ajustar no es descartar. Van en su propia capa (`.grip-layer`)
+y no con los renglones, que se mezclan en `multiply` con las letras del lienzo:
+un tirador es cromo, no rotulador, y multiplicarlo lo apagaría. El blanco de
+agarre es de 28 px, bastante mayor que la bolita: el dedo tapa justo lo que va
+a coger.
 
 Un PDF sin capa de texto (`hasTextLayer === false`) no tiene nada que
 seleccionar, así que ahí el arrastre simple dibuja un rectángulo: la anotación

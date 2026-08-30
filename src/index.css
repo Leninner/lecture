@@ -574,6 +574,42 @@
   border-radius: 2px;
 }
 
+/* Los dos tiradores de los extremos: una barrita en el borde del renglón y una
+   bolita fuera de él —encima en el de inicio, debajo en el de fin— para poder
+   agarrarla sin que el dedo tape la palabra que se está ajustando. Los pone
+   `touchSelect` a mano, igual que los renglones, pero en su propia capa: los
+   renglones se mezclan en multiply con las letras del lienzo y estos no, que
+   son cromo y no rotulador. */
+.grip-layer > div {
+  position: absolute;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--c-accent);
+  border-radius: 1px;
+}
+
+.grip-layer > div::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 999px;
+  background: var(--c-accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
+}
+
+/* Solapan dos píxeles con la barra: si solo se tocaran, el antialias dejaría
+   una costura entre la bolita y su palo. */
+.grip-start::after {
+  bottom: calc(100% - 2px);
+}
+
+.grip-end::after {
+  top: calc(100% - 2px);
+}
+
 /* En oscuro la hoja se invierte en lugar de quemar la pantalla con un folio
    blanco, como en el design. El giro de tono devuelve los colores del
    documento a su sitio; el filtro solo toca el lienzo, nunca el texto ni los

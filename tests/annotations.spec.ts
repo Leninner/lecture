@@ -47,6 +47,32 @@ async function selectSpan(page: Page, index: number, pageNumber = 1): Promise<st
   return (await page.evaluate(() => window.getSelection()?.toString() ?? '')).trim()
 }
 
+/** Lo ancho que es lo marcado, sumando sus renglones. Sirve de medida de
+ *  «cuánto texto hay dentro» sin tener que guardar la anotación para leer la
+ *  cita. */
+const painted = (page: Page) =>
+  page.evaluate(() => {
+    let width = 0
+    for (const el of document.querySelectorAll<HTMLElement>('.sel-layer > div')) {
+      width += el.getBoundingClientRect().width
+    }
+    return Math.round(width)
+  })
+
+/** Agarra un tirador por su bolita —que va fuera del renglón, no encima— y lo
+ *  lleva a un punto. Sin espera: un extremo ya marcado se coge al momento. */
+async function dragGrip(page: Page, grip: string, x: number, y: number): Promise<void> {
+  const box = (await page.locator(grip).boundingBox())!
+  const from = {
+    x: box.x + box.width / 2,
+    y: grip === '.grip-start' ? box.y : box.y + box.height,
+  }
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(x, y, { steps: 12 })
+  await page.mouse.up()
+}
+
 const heading = (page: Page) => page.getByRole('heading', { name: 'Anotaciones' })
 
 /** Idempotente: el panel puede venir ya abierto —con anotaciones guardadas se
@@ -440,6 +466,72 @@ test.describe('móvil', () => {
     await page.mouse.up()
 
     await expect(popover(page)).toHaveCount(0)
+    await expect(page.locator('.sel-layer > div')).toHaveCount(0)
+  })
+
+  test('lo marcado llega hasta donde se levanta el dedo', async ({ page }) => {
+    await open(page, 'libro.pdf', 'libro')
+    const span = page.locator('.pdf-page[data-page="1"] .textLayer span').nth(1)
+    await expect(span).toBeVisible()
+    const box = (await span.boundingBox())!
+    await selectSpan(page, 1)
+
+    // Un arrastre corto cabe entero entre dos fotogramas: si el último
+    // movimiento no se atendiera al soltar, lo marcado se quedaría donde
+    // alcanzó el último que sí tuvo, que es a media palabra.
+    const rect = (await page.locator('.sel-layer > div').first().boundingBox())!
+    expect(rect.width).toBeGreaterThan(box.width * 0.9)
+  })
+
+  test('lo marcado deja un tirador en cada extremo', async ({ page }) => {
+    await open(page, 'libro.pdf', 'libro')
+    await selectSpan(page, 1)
+    await expect(popover(page)).toBeVisible()
+
+    // Sin ellos, afinar una selección hecha con el pulgar obliga a rehacerla
+    // entera: el dedo tapa el renglón y nunca cae donde uno quería.
+    await expect(page.locator('.grip-start')).toHaveCount(1)
+    await expect(page.locator('.grip-end')).toHaveCount(1)
+  })
+
+  test('arrastrar el tirador de fin estira lo marcado', async ({ page }) => {
+    await open(page, 'libro.pdf', 'libro')
+    await selectSpan(page, 1)
+    const before = await painted(page)
+
+    const target = page.locator('.pdf-page[data-page="1"] .textLayer span').nth(3)
+    const to = (await target.boundingBox())!
+    await dragGrip(page, '.grip-end', to.x + to.width - 2, to.y + to.height / 2)
+
+    // Y el popover vuelve, ahora sobre la selección nueva: ajustar no es
+    // descartar.
+    await expect(popover(page)).toBeVisible()
+    expect(await painted(page)).toBeGreaterThan(before)
+  })
+
+  test('el tirador de inicio estira por el otro lado', async ({ page }) => {
+    await open(page, 'libro.pdf', 'libro')
+    await selectSpan(page, 3)
+    const before = await painted(page)
+
+    const target = page.locator('.pdf-page[data-page="1"] .textLayer span').nth(1)
+    const to = (await target.boundingBox())!
+    await dragGrip(page, '.grip-start', to.x + 2, to.y + to.height / 2)
+
+    await expect(popover(page)).toBeVisible()
+    expect(await painted(page)).toBeGreaterThan(before)
+  })
+
+  test('el tirador no se agarra si no hay nada marcado', async ({ page }) => {
+    await open(page, 'libro.pdf', 'libro')
+    await expect(page.locator('.grip-start')).toHaveCount(0)
+
+    // Y descartar la selección se los lleva con ella.
+    await selectSpan(page, 1)
+    await expect(page.locator('.grip-start')).toHaveCount(1)
+    await page.mouse.click(195, 400)
+    await expect(popover(page)).toHaveCount(0)
+    await expect(page.locator('.grip-start')).toHaveCount(0)
     await expect(page.locator('.sel-layer > div')).toHaveCount(0)
   })
 

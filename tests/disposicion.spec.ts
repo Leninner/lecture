@@ -74,6 +74,29 @@ const tap = async (page: Page, fraction: number) => {
   await page.mouse.click(box.x + box.w * fraction, box.y + box.h / 2)
 }
 
+/** Lo que pasa desde que se levanta el dedo hasta que el papel se queda
+ *  quieto. Se mide dentro de la página, con el último `scroll` que llega: desde
+ *  fuera solo se puede sondear, y sondear mide el sondeo. */
+async function turnTime(page: Page, fraction: number): Promise<number> {
+  await page.evaluate(() => {
+    const el = document.querySelector('.pdf-page')?.closest('[tabindex="-1"]') as HTMLElement
+    const w = { up: 0, last: 0 }
+    ;(window as unknown as Record<string, unknown>).__turn = w
+    el.addEventListener('scroll', () => {
+      w.last = performance.now()
+    }, { passive: true })
+    document.addEventListener('pointerup', () => {
+      w.up = performance.now()
+    }, { capture: true })
+  })
+  await tap(page, fraction)
+  await page.waitForTimeout(1200)
+  return page.evaluate(() => {
+    const w = (window as unknown as Record<string, { up: number; last: number }>).__turn!
+    return w.last - w.up
+  })
+}
+
 test.describe('escritorio', () => {
   test.use({ viewport: { width: 1280, height: 860 } })
 
@@ -224,6 +247,44 @@ test.describe('pasar hoja con el dedo', () => {
     await expect.poll(() => shown(page)).toEqual([2])
     await tap(page, 0.1)
     await expect.poll(() => shown(page)).toEqual([1])
+  })
+
+  test('el papel llega enseguida, no cuando le parece al navegador', async ({ page }) => {
+    // Pasar hoja es una respuesta, no una escena: el `scrollTo` suave del
+    // navegador se toma casi medio segundo para un salto de pantalla, y eso
+    // se siente como que el toque no ha entrado.
+    await usePref(page, 'page')
+    await openLibro(page)
+    expect(await turnTime(page, 0.9)).toBeLessThan(340)
+  })
+
+  test('toques seguidos pasan una hoja cada uno, sin esperar a que llegue', async ({ page }) => {
+    // A media animación lo que se ve es todavía la hoja de partida: si el
+    // segundo toque saliera de ahí, o repetiría destino o se saltaría una.
+    await usePref(page, 'page')
+    await openLibro(page)
+
+    await tap(page, 0.9)
+    await page.waitForTimeout(90)
+    await tap(page, 0.9)
+    await page.waitForTimeout(90)
+    await tap(page, 0.9)
+    await expect.poll(() => shown(page)).toEqual([4])
+
+    await tap(page, 0.1)
+    await page.waitForTimeout(90)
+    await tap(page, 0.1)
+    await expect.poll(() => shown(page)).toEqual([2])
+  })
+
+  test('tras pasar hoja el encaje vuelve a estar puesto', async ({ page }) => {
+    // La animación lo apaga para que `mandatory` no la re-encaje a cada
+    // fotograma; dejarlo apagado convertiría el lector en un scroll suelto.
+    await usePref(page, 'page')
+    await openLibro(page)
+    await tap(page, 0.9)
+    await expect.poll(() => shown(page)).toEqual([2])
+    await expect.poll(async () => (await scroller(page)).snap).toBe('y mandatory')
   })
 
   test('el centro no pasa hoja: enseña y esconde las barras', async ({ page }) => {

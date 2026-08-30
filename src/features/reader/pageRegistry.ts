@@ -8,6 +8,10 @@ export interface PageHandle {
    *  quita `touchSelect` a mano: dibujar renglones por el store repintaría la
    *  lista de páginas entera en cada fotograma del arrastre. */
   overlay: HTMLElement | null
+  /** Y la de los dos tiradores de los extremos. Va aparte de `overlay` porque
+   *  los renglones se mezclan en multiply con las letras del lienzo y los
+   *  tiradores no: son cromo, no rotulador, y multiplicarlos los apagaría. */
+  grips: HTMLElement | null
   /** `textDivs` tal cual los deja `TextLayer`: van 1:1 con `starts`/`lengths`.
    *  Los items con `str` vacío tienen div pero nunca se añaden al documento. */
   divs: readonly HTMLElement[]
@@ -21,12 +25,13 @@ export function makeHandle(
   page: number,
   element: HTMLElement,
   overlay: HTMLElement | null,
+  grips: HTMLElement | null,
   divs: readonly HTMLElement[],
   text: PageText,
 ): PageHandle {
   const index = new Map<HTMLElement, number>()
   divs.forEach((div, i) => index.set(div, i))
-  return { page, element, overlay, divs, index, text }
+  return { page, element, overlay, grips, divs, index, text }
 }
 
 /** Vive fuera de React a propósito, igual que los testigos del store: una

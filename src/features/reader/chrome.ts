@@ -6,10 +6,24 @@
 const EDGE = 0.22
 /** Recorrido máximo para que el gesto siga contando como toque y no arrastre. */
 export const TAP_SLOP = 10
-/** Y duración máxima. Por debajo del `HOLD` de `useTouchSelect`, que es lo que
- *  hay que aguantar para empezar a subrayar: un dedo apoyado no puede ser las
- *  dos cosas, y entre los dos números queda un hueco donde no es ninguna. */
-export const TAP_TIME = 260
+/** Y duración máxima: exactamente el `HOLD` de `useTouchSelect`, que es lo que
+ *  hay que aguantar para empezar a subrayar. Los dos números se tocan a
+ *  propósito, sin hueco entre medias: cuando eran distintos quedaba una franja
+ *  de dedo apoyado que no era ninguna de las dos cosas, y un toque tranquilo
+ *  —los hay— caía justo ahí y no pasaba de página ni marcaba nada. Quien pisa
+ *  a quien en el límite lo decide el borrador, no el reloj: si aguantar acabó
+ *  abriendo el popover, el toque ya no cuenta. */
+export const TAP_TIME = 300
+
+/** Lo que tarda el papel en pasar de hoja con un toque lateral.
+ *
+ *  La animación es nuestra y no el `behavior: 'smooth'` del navegador. No es
+ *  capricho: ese tarda casi medio segundo en un salto de pantalla —tanto que
+ *  el toque parece no haber entrado— y, sobre un contenedor con `scroll-snap`
+ *  obligatorio, el propio encaje puede cortarlo a mitad y dejar el papel en la
+ *  hoja de partida mientras el lector ya cree estar en la siguiente. Con una
+ *  duración conocida, además, se sabe cuándo termina. */
+export const TURN_MS = 220
 
 export interface TapBox {
   width: number
