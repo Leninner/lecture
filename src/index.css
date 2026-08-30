@@ -465,7 +465,6 @@
   position: absolute;
   color: transparent;
   white-space: pre;
-  cursor: text;
   transform-origin: 0% 0%;
   user-select: text;
 }

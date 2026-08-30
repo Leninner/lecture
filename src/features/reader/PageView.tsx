@@ -309,7 +309,7 @@ export function PageView({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       className={`pdf-page relative rounded-paper bg-paper shadow-paper ${
-        area ? 'cursor-crosshair' : ''
+        area ? 'cursor-crosshair' : 'cursor-text'
       }`}
       style={{ width, height, ['--total-scale-factor' as string]: scale * userUnit }}
     >
