@@ -1,8 +1,8 @@
 /** Franja de cada borde que **no** cuenta como centro, en fracción del lado.
- *  Los bordes son donde se apoyan los pulgares al sujetar el aparato y donde
- *  viven las propias barras: un toque ahí casi nunca quiere decir «enséñamelas».
- *  Queda un rectángulo central del 56 % del ancho y del alto, que es un blanco
- *  cómodo sin invadir lo que se toca sin querer. */
+ *  Deja un rectángulo central del 56 % del ancho y del alto para las barras,
+ *  y a los lados dos columnas de esa misma anchura para pasar hoja donde la
+ *  disposición pagina. Arriba y abajo no queda nada: ahí viven las propias
+ *  barras y ahí es donde se agarra el aparato. */
 const EDGE = 0.22
 /** Recorrido máximo para que el gesto siga contando como toque y no arrastre. */
 export const TAP_SLOP = 10
@@ -16,14 +16,27 @@ export interface TapBox {
   height: number
 }
 
-/** Si un punto —en coordenadas del propio lienzo de lectura— cae en la zona
- *  central que alterna las barras. Función pura: el hook solo le pasa lo que
- *  acaba de medir. */
-export function inCenter(x: number, y: number, box: TapBox): boolean {
-  if (box.width <= 0 || box.height <= 0) return false
-  const fx = x / box.width
+/** Qué pide un toque: las barras en el centro, y en los modos que paginan,
+ *  pasar hoja por los lados. */
+export type TapZone = 'back' | 'bars' | 'forward'
+
+/** En qué zona del lienzo de lectura cae un punto, en coordenadas del propio
+ *  lienzo. Función pura: el hook solo le pasa lo que acaba de medir.
+ *
+ *  @param paging Si la disposición pagina. Donde se lee en continuo los lados
+ *  no significan nada —no hay «siguiente» que valga— y se quedan mudos, que es
+ *  lo que hacían antes de existir esta función. */
+export function zoneAt(x: number, y: number, box: TapBox, paging: boolean): TapZone | null {
+  if (box.width <= 0 || box.height <= 0) return null
+  // La franja de arriba y la de abajo no cuentan nunca, ni para pasar hoja:
+  // ahí viven las barras y ahí es donde se agarra el aparato.
   const fy = y / box.height
-  return fx > EDGE && fx < 1 - EDGE && fy > EDGE && fy < 1 - EDGE
+  if (fy <= EDGE || fy >= 1 - EDGE) return null
+
+  const fx = x / box.width
+  if (fx > EDGE && fx < 1 - EDGE) return 'bars'
+  if (!paging) return null
+  return fx <= EDGE ? 'back' : 'forward'
 }
 
 /** Alto de la barra superior de móvil (`h-[46px]` en `ReaderMobileBar`). */

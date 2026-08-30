@@ -78,8 +78,11 @@ interface ReaderStore {
    *  con indicador de inicio son 34 px más de los que dice la clase. */
   insets: { top: number; bottom: number }
   tab: SidebarTab
-  /** Petición de desplazamiento pendiente; el `nonce` deja repetir destino. */
-  scrollTo: { page: number; nonce: number } | null
+  /** Petición de desplazamiento pendiente; el `nonce` deja repetir destino.
+   *  `smooth` solo lo pide el toque lateral de móvil: pasar página con el dedo
+   *  quiere ver el papel moverse, mientras que saltar desde el índice o desde
+   *  la búsqueda quiere estar ya ahí. */
+  scrollTo: { page: number; nonce: number; smooth: boolean } | null
   saving: boolean
   search: SearchState
 
@@ -93,9 +96,9 @@ interface ReaderStore {
   zoomBy: (direction: 1 | -1) => void
   setVisiblePage: (page: number) => void
   notePageSize: (page: number, size: PageSize) => void
-  goToPage: (page: number) => void
+  goToPage: (page: number, smooth?: boolean) => void
   /** Avanza o retrocede un hueco: en doble página, un pliego entero. */
-  stepSlot: (direction: 1 | -1) => void
+  stepSlot: (direction: 1 | -1, smooth?: boolean) => void
   goToOutline: (entry: OutlineEntry) => Promise<void>
   toggleSidebar: (open?: boolean) => void
   setChrome: (shown: boolean) => void
@@ -141,6 +144,19 @@ async function flushSave(): Promise<void> {
   await updateDocument(job.docId, { lastPage: job.lastPage, progress: job.progress })
   if (!pending) useReader.setState({ saving: false })
 }
+
+/** Página a la que se está yendo mientras dura la animación de un toque
+ *  lateral. Vive fuera del estado, como los demás testigos: no lo pinta nadie.
+ *
+ *  Mientras esté puesta, las páginas por las que el scroll pasa de camino no
+ *  cuentan. Sin ella dos toques seguidos se pisan: el segundo saldría de la
+ *  página de partida —que a media animación es la que todavía se ve— y volvería
+ *  a pedir la misma. Se suelta sola con un plazo porque la animación puede no
+ *  llegar nunca a su destino: basta con agarrar el papel a mitad de camino. */
+let heading: number | null = null
+let headingTimer = 0
+/** Algo más de lo que tarda un `scrollTo` suave del navegador. */
+const HEADING_MS = 700
 
 /** La posición se guarda con retardo: pasar diez páginas seguidas no debe
  *  escribir diez veces en IndexedDB. */
@@ -296,6 +312,8 @@ export const useReader = create<ReaderStore>()((set, get) => ({
     const { pdf, docId } = get()
     if (pdf) void pdf.loadingTask.destroy()
     if (docId) bytesByDoc.delete(docId)
+    window.clearTimeout(headingTimer)
+    heading = null
     void flushSave()
     set({
       docId: null,
@@ -338,6 +356,8 @@ export const useReader = create<ReaderStore>()((set, get) => ({
   },
 
   setVisiblePage: (page) => {
+    // Yendo a un sitio manda el destino, no lo que se ve por el camino.
+    if (heading !== null) return
     const { pageCount, docId } = get()
     const clamped = Math.min(Math.max(1, page), Math.max(1, pageCount))
     if (clamped === get().page) return
@@ -355,20 +375,27 @@ export const useReader = create<ReaderStore>()((set, get) => ({
     set({ sizes })
   },
 
-  goToPage: (page) => {
+  goToPage: (page, smooth = false) => {
     const { pageCount } = get()
     const clamped = Math.min(Math.max(1, page), Math.max(1, pageCount))
+    window.clearTimeout(headingTimer)
+    heading = smooth ? clamped : null
+    if (smooth) {
+      headingTimer = window.setTimeout(() => {
+        heading = null
+      }, HEADING_MS)
+    }
     set((s) => ({
       page: clamped,
-      scrollTo: { page: clamped, nonce: (s.scrollTo?.nonce ?? 0) + 1 },
+      scrollTo: { page: clamped, nonce: (s.scrollTo?.nonce ?? 0) + 1, smooth },
     }))
     const { docId } = get()
     if (docId) scheduleSave(docId, clamped, pageCount)
   },
 
-  stepSlot: (direction) => {
+  stepSlot: (direction, smooth = false) => {
     // `perSlot` es lo que separa media cara de un pliego entero.
-    get().goToPage(get().page + direction * get().perSlot)
+    get().goToPage(get().page + direction * get().perSlot, smooth)
   },
 
   goToOutline: async (entry) => {
@@ -453,7 +480,7 @@ async function start(docId: string, token: number, password?: string): Promise<v
     baseSize: base,
     sizes,
     scale: scale ?? state.scale,
-    scrollTo: { page: state.page, nonce: (state.scrollTo?.nonce ?? 0) + 1 },
+    scrollTo: { page: state.page, nonce: (state.scrollTo?.nonce ?? 0) + 1, smooth: false },
   })
 
   // Abrir cuenta como leer: la biblioteca ordena por esto.

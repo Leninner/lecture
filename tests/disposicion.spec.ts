@@ -37,6 +37,43 @@ const scroller = (page: Page) =>
 const sheet = (page: Page, n: number) =>
   page.locator(`.pdf-page[data-page="${n}"]`).boundingBox()
 
+/** Las hojas que de verdad se están viendo: más de media dentro del lienzo por
+ *  los dos ejes. Sirve para los cuatro modos, que es lo que hace falta para
+ *  comparar «pasar hoja» entre ellos. */
+const shown = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.querySelector('.pdf-page')?.closest('[tabindex="-1"]') as HTMLElement
+    const box = el.getBoundingClientRect()
+    const out: number[] = []
+    for (const node of document.querySelectorAll<HTMLElement>('.pdf-page')) {
+      const r = node.getBoundingClientRect()
+      const down = Math.min(r.bottom, box.bottom) - Math.max(r.y, box.y)
+      const across = Math.min(r.right, box.right) - Math.max(r.x, box.x)
+      if (down > r.height / 2 && across > r.width / 2) out.push(Number(node.dataset.page))
+    }
+    return out.sort((a, b) => a - b)
+  })
+
+/** `scroll-snap-stop` del hueco: es lo que decide si un impulso pasa una hoja
+ *  o diez. */
+const snapStop = (page: Page) =>
+  page.evaluate(() => {
+    const slot = document.querySelector('.pdf-page')?.parentElement as HTMLElement
+    return getComputedStyle(slot).scrollSnapStop
+  })
+
+/** Toque a lo ancho del lienzo, a media altura. Las coordenadas son las del
+ *  lienzo y no las de la ventana: con el panel lateral abierto el papel no
+ *  empieza en el borde de la pantalla, y las zonas se miden sobre el papel. */
+const tap = async (page: Page, fraction: number) => {
+  const box = await page.evaluate(() => {
+    const el = document.querySelector('.pdf-page')?.closest('[tabindex="-1"]') as HTMLElement
+    const r = el.getBoundingClientRect()
+    return { x: r.x, y: r.y, w: r.width, h: r.height }
+  })
+  await page.mouse.click(box.x + box.w * fraction, box.y + box.h / 2)
+}
+
 test.describe('escritorio', () => {
   test.use({ viewport: { width: 1280, height: 860 } })
 
@@ -146,5 +183,107 @@ test.describe('el ajuste', () => {
 
     await expect(page.locator('canvas.pdf-canvas').first()).toBeVisible()
     await expect.poll(async () => (await scroller(page)).snap).toBe('x mandatory')
+  })
+})
+
+test.describe('pasar hoja con el dedo', () => {
+  // Playwright no emula móvil en Firefox —`isMobile` no está soportado ahí—,
+  // así que el navegador se queda con puntero fino y esto no se enciende.
+  test.skip(({ browserName }) => browserName === 'firefox', 'isMobile no existe en Firefox')
+  test.use({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true })
+
+  test('en swipe, la derecha pasa hoja y la izquierda vuelve', async ({ page }) => {
+    await usePref(page, 'swipe')
+    await openLibro(page)
+    expect(await shown(page)).toEqual([1])
+
+    await tap(page, 0.9)
+    await expect.poll(() => shown(page)).toEqual([2])
+    await tap(page, 0.9)
+    await expect.poll(() => shown(page)).toEqual([3])
+
+    await tap(page, 0.1)
+    await expect.poll(() => shown(page)).toEqual([2])
+  })
+
+  test('en swipe, un impulso se queda en la hoja siguiente', async ({ page }) => {
+    // `scroll-snap-stop: always` es lo que corta la inercia en el hueco de al
+    // lado. Sin él, un gesto medio rápido se lleva diez páginas por delante.
+    await usePref(page, 'swipe')
+    await openLibro(page)
+    expect(await snapStop(page)).toBe('always')
+  })
+
+  test('en una página, los lados también pasan hoja', async ({ page }) => {
+    await usePref(page, 'page')
+    await openLibro(page)
+    expect(await snapStop(page)).toBe('always')
+    expect(await shown(page)).toEqual([1])
+
+    await tap(page, 0.9)
+    await expect.poll(() => shown(page)).toEqual([2])
+    await tap(page, 0.1)
+    await expect.poll(() => shown(page)).toEqual([1])
+  })
+
+  test('el centro no pasa hoja: enseña y esconde las barras', async ({ page }) => {
+    await usePref(page, 'page')
+    await openLibro(page)
+
+    await tap(page, 0.5)
+    await expect.poll(() => page.locator('header').boundingBox().then((b) => b!.y + b!.height))
+      .toBeLessThanOrEqual(1)
+    expect(await shown(page)).toEqual([1])
+  })
+
+  test('en «Auto», que en el teléfono es una página, también', async ({ page }) => {
+    // «Auto» no es un modo: es el modo que toque. Lo que manda es la
+    // disposición que hay en pantalla, y esa pagina.
+    await openLibro(page)
+    expect(await snapStop(page)).toBe('always')
+    expect(await shown(page)).toEqual([1])
+
+    await tap(page, 0.9)
+    await expect.poll(() => shown(page)).toEqual([2])
+  })
+
+  test('en continuo no: ahí no hay «siguiente» que valga', async ({ page }) => {
+    await usePref(page, 'flow')
+    await openLibro(page)
+    await tap(page, 0.9)
+    await page.waitForTimeout(400)
+    expect(await shown(page)).toEqual([1])
+    expect(await snapStop(page)).toBe('normal')
+  })
+})
+
+test.describe('pasar pliego en tablet apaisado', () => {
+  test.skip(({ browserName }) => browserName === 'firefox', 'isMobile no existe en Firefox')
+  test.use({ viewport: { width: 1112, height: 834 }, isMobile: true, hasTouch: true })
+
+  test('en libro, la derecha pasa el pliego entero', async ({ page }) => {
+    await usePref(page, 'book')
+    await openLibro(page)
+    // La portada va suelta.
+    expect(await shown(page)).toEqual([1])
+
+    await tap(page, 0.92)
+    await expect.poll(() => shown(page)).toEqual([2, 3])
+    await tap(page, 0.08)
+    await expect.poll(() => shown(page)).toEqual([1])
+  })
+})
+
+test.describe('con ratón no se pagina', () => {
+  test.use({ viewport: { width: 1280, height: 860 } })
+
+  test('en swipe, un clic al borde no pasa hoja ni corta la inercia', async ({ page }) => {
+    await usePref(page, 'swipe')
+    await openLibro(page)
+    expect(await snapStop(page)).toBe('normal')
+
+    await tap(page, 0.95)
+    await page.waitForTimeout(400)
+    expect(await shown(page)).toEqual([1])
   })
 })

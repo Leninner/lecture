@@ -91,7 +91,9 @@ tenerlas otra vez encima del texto. Un toque es una decisión, y solo ocurre
 cuando se ha tomado. Cuenta como toque por debajo de 260 ms y de 10 px de
 recorrido, por debajo de los 300 ms que hay que aguantar para empezar a
 subrayar: un dedo apoyado no puede ser las dos cosas, y entre los dos números
-queda un hueco donde no es ninguna. En escritorio no se mueven.
+queda un hueco donde no es ninguna. Las columnas de los lados están mudas
+aquí, pero no en los modos que paginan: ahí pasan hoja, y se cuentan más abajo.
+En escritorio no se mueven.
 
 Escondidas van con `translateY`, no fuera del flujo. Quitarlas cambiaría el alto
 del scroller, su `ResizeObserver` llamaría a `setSpace` y con «Página» se
@@ -158,6 +160,35 @@ siempre.
 Que el hueco encaje bajo la barra y no bajo el borde del scroller lo resuelve
 `scroll-padding`, alimentado con los insets. Solo aplica en vertical: en swipe
 el snap es lateral y las barras son horizontales.
+
+**Pasar hoja con el dedo.** Donde hay dedo y la disposición pagina —swipe, una
+página o libro, salga de haberlo elegido o de que «Auto» lo resuelva así— el
+papel se reparte en tres columnas: el centro alterna las barras y los lados pasan hoja adelante y atrás,
+un hueco cada vez, que en libro es el pliego entero. Arriba y abajo no cuenta
+nada, ni para pasar hoja: ahí viven las barras y ahí es donde se agarra el
+aparato. En continuo se quedan mudas: ahí no hay «siguiente» que valga. Las
+zonas se miden sobre el lienzo de lectura, no sobre la ventana:
+con el panel lateral abierto el papel no empieza en el borde de la pantalla.
+Con ratón nada de esto aplica; en escritorio se lee con scroll y ya están las
+flechas.
+
+El salto del toque va **animado** y el del índice no. Pasar hoja con el dedo
+quiere ver moverse el papel para saber hacia dónde va; saltar a un capítulo
+quiere estar ya ahí. Como el destino es exactamente el punto de encaje del hueco
+vecino, la animación no necesita apagar el snap —no hay nada que corregir al
+llegar—, y `prefers-reduced-motion` la deja en un salto seco.
+
+Mientras dura, la página es la de **destino** y no la que se ve de camino. Sin
+eso dos toques seguidos se pisan: el segundo saldría de la página de partida
+—que a media animación es la que todavía está en pantalla— y volvería a pedir la
+misma. La marca se suelta con un plazo porque la animación puede no llegar
+nunca: basta con agarrar el papel a mitad de camino.
+
+Y sobre táctil, los huecos de los modos que encajan llevan
+`scroll-snap-stop: always`. Es lo que convierte un impulso en una hoja y no en
+diez: sin él el navegador deja correr la inercia y encaja donde caiga, que con
+un gesto medio rápido son diez páginas más allá. Con ratón no se pone, porque
+obligaría a dar un golpe de rueda por página.
 
 ## Anotaciones
 

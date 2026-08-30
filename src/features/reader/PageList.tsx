@@ -7,7 +7,7 @@ import { useReader } from '../../store/reader'
 import type { TextRange } from './highlight'
 import { buildLayout, GAP, type Layout, SHAPE, slotAt } from './layout'
 import { PageView } from './PageView'
-import { useChromeTap } from './useChromeTap'
+import { useTapZones } from './useTapZones'
 import { useLayoutMode } from './useLayoutMode'
 import { useNotes } from './useNotes'
 import { useTouchSelect } from './useTouchSelect'
@@ -83,6 +83,11 @@ export function PageList() {
   const measured = useReader((s) => s.insets)
   const wide = useMediaQuery(WIDE)
   const coarse = useMediaQuery(COARSE)
+  // Pasar hoja con el dedo va con la disposición que hay en pantalla, no con
+  // la que se pidió: «Auto» no es un modo, es el modo que toque, y si lo que
+  // toca pagina se pagina igual. En continuo no, que ahí no hay «siguiente»
+  // que valga. Con ratón nunca.
+  const paging = coarse && mode !== 'flow'
   // En escritorio las barras están en el flujo y no tapan nada. El gate va
   // aquí y no en quien publica los insets porque `useMediaQuery` ya sabe la
   // respuesta en el primer render, y los insets solo llegan tras el primero.
@@ -103,7 +108,7 @@ export function PageList() {
   // encontrarse el borrador ya abierto para saber que ese dedo no era suyo.
   // En un PDF escaneado no hay texto que marcar: ahí el arrastre dibuja.
   useTouchSelect(scroller, coarse && !area)
-  useChromeTap(scroller, !wide)
+  useTapZones(scroller, !wide, paging)
 
   const layout = useMemo(
     () => buildLayout(mode, { pageCount, sizes, baseSize, scale, pad, visible }),
@@ -118,14 +123,25 @@ export function PageList() {
   /** Coloca el scroll a mano. Con `scroll-snap: mandatory` una asignación
    *  directa se re-encaja sola y el destino se pierde, así que se apaga el
    *  snap, se asigna, y se devuelve en el frame siguiente. */
-  const setScroll = useCallback((el: HTMLElement, axis: 'y' | 'x', value: number) => {
-    el.style.scrollSnapType = 'none'
-    if (axis === 'y') el.scrollTop = Math.max(0, value)
-    else el.scrollLeft = Math.max(0, value)
-    window.requestAnimationFrame(() => {
-      el.style.scrollSnapType = snapStyle.current
-    })
-  }, [])
+  const setScroll = useCallback(
+    (el: HTMLElement, axis: 'y' | 'x', value: number, smooth = false) => {
+      const to = Math.max(0, value)
+      // Animado no hace falta apagar nada: quien lo pide es el toque lateral, y
+      // su destino es exactamente el punto de encaje del hueco vecino, así que
+      // el snap no tiene nada que corregir al llegar.
+      if (smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.scrollTo(axis === 'y' ? { top: to, behavior: 'smooth' } : { left: to, behavior: 'smooth' })
+        return
+      }
+      el.style.scrollSnapType = 'none'
+      if (axis === 'y') el.scrollTop = to
+      else el.scrollLeft = to
+      window.requestAnimationFrame(() => {
+        el.style.scrollSnapType = snapStyle.current
+      })
+    },
+    [],
+  )
 
   const measure = useCallback(() => {
     const el = scroller.current
@@ -257,7 +273,7 @@ export function PageList() {
     // la barra flota encima del papel. Y en un modo que encaja no se deja
     // aire ninguno, porque rompería el encaje.
     const air = snapRef.current ? 0 : INSET
-    setScroll(el, current.axis, (slot?.offset ?? 0) - air - gap)
+    setScroll(el, current.axis, (slot?.offset ?? 0) - air - gap, scrollTo.smooth)
     anchor.current = { index, fraction: -air / (slot?.size ?? 1), gap }
   }, [scrollTo, setScroll])
 
@@ -302,6 +318,13 @@ export function PageList() {
     useAnnotations.getState().openDraft({ kind: 'area', page: pageNumber, rect, box })
   }, [])
 
+  // `scroll-snap-stop: always` es lo que convierte un impulso en una hoja y no
+  // en diez: sin él el navegador deja correr la inercia y encaja donde caiga,
+  // que con un gesto medio rápido son diez páginas más allá. Solo donde hay
+  // dedo y la disposición pagina: con ratón obligaría a un golpe de rueda por
+  // página, y eso no lo ha pedido nadie.
+  const snapClass = snapping ? (paging ? 'snap-start snap-always' : 'snap-start') : ''
+
   const pendingArea = draft?.kind === 'area' ? draft : null
   // Un poco más allá de lo que se pinta se dejan hojas en blanco: al bajar
   // deprisa se ve papel, no el fondo del lector.
@@ -342,7 +365,7 @@ export function PageList() {
                   key={index}
                   className={`absolute flex items-center justify-center ${
                     vertical ? 'inset-x-0' : 'inset-y-0'
-                  } ${snapping ? 'snap-start' : ''}`}
+                  } ${snapClass}`}
                   style={{
                     gap: GAP,
                     ...(vertical
