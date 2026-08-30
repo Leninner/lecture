@@ -1,48 +1,24 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { OutlineIcon } from '../../components/icons'
 import { Spinner } from '../../components/Spinner'
-import { destinationPage } from '../../lib/pdf'
 import { useReader } from '../../store/reader'
+import { sectionAt } from './sections'
+import { useSections } from './useSections'
 
 export function Outline() {
-  const pdf = useReader((s) => s.pdf)
   const outline = useReader((s) => s.outline)
   const page = useReader((s) => s.page)
   const goToOutline = useReader((s) => s.goToOutline)
-  const [pages, setPages] = useState<ReadonlyMap<string, number>>(() => new Map())
+  // Las mismas secciones que agrupan las anotaciones: los destinos se resuelven
+  // una vez por documento y no una vez por consumidor.
+  const sections = useSections()
 
-  // Los destinos se resuelven de una vez al abrir la pestaña: hace falta la
-  // página de cada entrada para saber cuál está leyendo el usuario.
-  useEffect(() => {
-    if (!pdf || !outline || outline.length === 0) return
-    let live = true
-    void (async () => {
-      const resolved = new Map<string, number>()
-      for (const entry of outline) {
-        const target = await destinationPage(pdf, entry.dest)
-        if (!live) return
-        if (target !== null) resolved.set(entry.id, target)
-      }
-      if (live) setPages(resolved)
-    })()
-    return () => {
-      live = false
-    }
-  }, [pdf, outline])
-
-  const activeId = useMemo(() => {
-    if (!outline) return null
-    let best: string | null = null
-    let bestPage = 0
-    for (const entry of outline) {
-      const target = pages.get(entry.id)
-      if (target !== undefined && target <= page && target >= bestPage) {
-        best = entry.id
-        bestPage = target
-      }
-    }
-    return best
-  }, [outline, pages, page])
+  // La entrada activa es la última que empieza en esta página o antes. El 1 es
+  // «hasta el pie de la hoja»: lo que se está viendo entra entero.
+  const activeId = useMemo(
+    () => sectionAt(sections ?? [], page, 1)?.id ?? null,
+    [sections, page],
+  )
 
   if (outline === null) {
     return (

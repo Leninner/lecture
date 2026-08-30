@@ -10,7 +10,28 @@ import { useReader } from '../../store/reader'
 import { AnnotationCard } from './AnnotationCard'
 import { AreaBadge } from './AreaBadge'
 import { NoteEditor } from './NoteEditor'
+import { type Section, sectionAt } from './sections'
 import { useNotes } from './useNotes'
+import { useSections } from './useSections'
+
+/** Un tramo de la lista bajo una misma cabecera: la sección del índice donde
+ *  cae, o la página cuando el PDF no trae índice o la anotación va antes de la
+ *  primera entrada (portada, resumen, agradecimientos). */
+interface Group {
+  key: string
+  title: string
+  page: number
+  section: Section | null
+  notes: AnnotationRecord[]
+}
+
+/** Dónde empieza la anotación dentro de su página: el borde de arriba del rect
+ *  más alto. Con eso se desempatan dos secciones de la misma hoja. */
+function topOf(note: AnnotationRecord): number {
+  let top = Infinity
+  for (const rect of note.rects) top = Math.min(top, rect.y)
+  return Number.isFinite(top) ? top : 0
+}
 
 /** Estado vacío de la pantalla 05: tres puntos apagados y una frase que dice
  *  exactamente qué hacer. */
@@ -133,6 +154,7 @@ export function Annotations() {
   const docId = useReader((s) => s.docId)
   const goToPage = useReader((s) => s.goToPage)
   const notes = useNotes(docId)
+  const sections = useSections()
 
   const editing = useAnnotations((s) => s.editing)
   const selected = useAnnotations((s) => s.selected)
@@ -146,7 +168,7 @@ export function Annotations() {
   const remove = useAnnotations((s) => s.remove)
 
   // Filtrar y agrupar en un solo paso: la lista ya viene ordenada por página y
-  // por dónde empieza la cita, así que basta con cortar cuando cambia de página.
+  // por dónde empieza la cita, así que basta con cortar cuando cambia el tramo.
   const { shown, groups } = useMemo(() => {
     const needle = fold(query.trim())
     const shown = (notes ?? []).filter((note) => {
@@ -155,14 +177,28 @@ export function Annotations() {
       return fold(`${note.quote ?? ''} ${note.note ?? ''}`).includes(needle)
     })
 
-    const groups: Array<{ page: number; notes: AnnotationRecord[] }> = []
+    const groups: Group[] = []
     for (const note of shown) {
+      const section = sections && sections.length > 0
+        ? sectionAt(sections, note.page, topOf(note))
+        : null
+      // Sin sección la llave lleva la página: si no, dos tramos de páginas
+      // distintas anteriores al primer subtítulo se fundirían en uno.
+      const key = section ? `s:${section.id}` : `p:${note.page}`
       const last = groups[groups.length - 1]
-      if (last?.page === note.page) last.notes.push(note)
-      else groups.push({ page: note.page, notes: [note] })
+      if (last?.key === key) last.notes.push(note)
+      else {
+        groups.push({
+          key,
+          title: section ? section.title : `Página ${note.page}`,
+          page: note.page,
+          section,
+          notes: [note],
+        })
+      }
     }
     return { shown, groups }
-  }, [notes, query, colors])
+  }, [notes, query, colors, sections])
 
   const open = editing ? notes?.find((note) => note.id === editing) : undefined
   if (open) return <NoteEditor key={open.id} note={open} />
@@ -226,9 +262,23 @@ export function Annotations() {
         <NoResults onClear={clearFilter} />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3.5">
-          {groups.map((group) => (
-            <section key={group.page} className="flex flex-col gap-3">
-              <h3 className="eyebrow">Página {group.page}</h3>
+          {groups.map((group, i) => (
+            <section key={`${group.key}#${i}`} className="flex flex-col gap-3">
+              <h3 className="eyebrow flex items-baseline gap-1.5">
+                <span
+                  className={`min-w-0 truncate ${
+                    group.section ? 'normal-case tracking-normal text-ink-3' : ''
+                  }`}
+                  title={group.section ? group.title : undefined}
+                >
+                  {group.title}
+                </span>
+                {group.section ? (
+                  <span className="tnum shrink-0 font-normal tracking-normal normal-case">
+                    p. {group.page}
+                  </span>
+                ) : null}
+              </h3>
               {group.notes.map((note) => (
                 <AnnotationCard
                   key={note.id}

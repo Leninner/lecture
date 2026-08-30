@@ -243,24 +243,41 @@ interface DestRef {
   gen: number
 }
 
-/** Página (1-based) a la que apunta una entrada del índice. `null` cuando el
- *  destino está roto, que en PDFs antiguos pasa más de lo que parece. */
-export async function destinationPage(
+/** Un destino del índice ya resuelto. `target` es el array entero y no solo la
+ *  página: del resto sale la vertical, que es lo que distingue dos secciones
+ *  que arrancan en la misma hoja. Lo interpreta `destinationTop`. */
+export interface ResolvedDest {
+  page: number
+  target: readonly unknown[]
+}
+
+/** Destino de una entrada del índice, o `null` cuando está roto, que en PDFs
+ *  antiguos pasa más de lo que parece. */
+export async function resolveDestination(
   doc: PDFDocumentProxy,
   dest: string | unknown[] | null,
-): Promise<number | null> {
+): Promise<ResolvedDest | null> {
   if (dest === null) return null
   try {
     const target = typeof dest === 'string' ? await doc.getDestination(dest) : dest
-    const ref = target?.[0]
+    if (!target) return null
+    const ref = target[0]
     if (ref === undefined || ref === null) return null
     // Un destino explícito guarda el índice de página; uno indirecto, la referencia.
-    if (typeof ref === 'number') return ref + 1
+    if (typeof ref === 'number') return { page: ref + 1, target }
     if (typeof ref === 'object' && 'num' in (ref as DestRef)) {
-      return (await doc.getPageIndex(ref as DestRef)) + 1
+      return { page: (await doc.getPageIndex(ref as DestRef)) + 1, target }
     }
     return null
   } catch {
     return null
   }
+}
+
+/** Página (1-based) a la que apunta una entrada del índice. */
+export async function destinationPage(
+  doc: PDFDocumentProxy,
+  dest: string | unknown[] | null,
+): Promise<number | null> {
+  return (await resolveDestination(doc, dest))?.page ?? null
 }

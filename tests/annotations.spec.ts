@@ -139,7 +139,9 @@ test('elegir un color subraya la página y la anotación aparece en el panel', a
   await openPanel(page)
   await expect(cards(page)).toHaveCount(1)
   await expect(panel(page).getByText(quote, { exact: true })).toBeVisible()
-  await expect(panel(page).getByRole('heading', { name: 'Página 1' })).toBeVisible()
+  await expect(
+    panel(page).getByRole('heading', { name: 'Uno · La casa del muelle p. 1' }),
+  ).toBeVisible()
 })
 
 test('el subrayado sobrevive a la recarga: se re-ancla contra el texto', async ({ page }) => {
@@ -309,8 +311,12 @@ test('una selección que cruza dos páginas guarda una anotación por página', 
 
   await openPanel(page)
   await expect(cards(page)).toHaveCount(2)
-  await expect(page.getByRole('heading', { name: 'Página 1' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Página 2' })).toBeVisible()
+  // Las dos anotaciones están en páginas distintas pero en el mismo capítulo:
+  // el índice manda sobre el número de página y las junta bajo una cabecera.
+  await expect(
+    panel(page).getByRole('heading', { name: 'Uno · La casa del muelle p. 1' }),
+  ).toBeVisible()
+  await expect(panel(page).getByRole('heading', { level: 3 })).toHaveCount(1)
 })
 
 test('un PDF sin capa de texto avisa y se subraya arrastrando un área', async ({ page }) => {
@@ -333,6 +339,9 @@ test('un PDF sin capa de texto avisa y se subraya arrastrando un área', async (
   await expect(shapes(page)).toHaveCount(1)
   await openPanel(page)
   await expect(panel(page).getByText('Resaltado por área', { exact: true })).toBeVisible()
+  // Un escaneado no trae índice: sin secciones la cabecera vuelve a ser la
+  // página, que es el respaldo de toda la vida.
+  await expect(panel(page).getByRole('heading', { name: 'Página 1' })).toBeVisible()
 
   await page.reload()
   await expect(page.locator('canvas.pdf-canvas').first()).toBeVisible()
