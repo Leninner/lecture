@@ -51,6 +51,12 @@ async function wheel(page: Page, dy: number): Promise<void> {
   await page.mouse.wheel(0, dy)
 }
 
+/** Toque en el centro del papel: es lo que alterna las barras. */
+async function tapCenter(page: Page): Promise<void> {
+  const { width, height } = page.viewportSize()!
+  await page.mouse.click(width / 2, height / 2)
+}
+
 const topOf = async (page: Page, selector: string): Promise<number> => {
   const box = await page.locator(selector).boundingBox()
   return box?.y ?? NaN
@@ -69,7 +75,7 @@ test.describe('en el teléfono', () => {
     await page.goto('/')
   })
 
-  test('las barras se van al bajar y vuelven al subir', async ({ page }) => {
+  test('las barras se van y vuelven con un toque en el centro', async ({ page }) => {
     await openLibro(page)
     await expect(page.locator('nav')).toBeVisible()
 
@@ -78,21 +84,33 @@ test.describe('en el teléfono', () => {
     // comportamiento.
     const { height } = page.viewportSize()!
 
-    await wheel(page, 600)
+    await tapCenter(page)
     // Fuera de la ventana, no ocultas: el `translateY` las saca por abajo.
     await expect.poll(() => topOf(page, 'nav')).toBeGreaterThanOrEqual(height - 1)
     await expect.poll(() => bottomOf(page, 'header')).toBeLessThanOrEqual(1)
 
-    await wheel(page, -120)
+    await tapCenter(page)
     await expect.poll(() => topOf(page, 'nav')).toBeLessThan(height - 1)
     await expect.poll(() => bottomOf(page, 'header')).toBeGreaterThan(1)
   })
 
-  test('las barras se quedan mientras se lee la cabecera del documento', async ({ page }) => {
+  test('leer no las mueve: el scroll ya no decide por ti', async ({ page }) => {
     await openLibro(page)
-    // Dentro de los primeros 80 px todavía no se está leyendo.
-    await wheel(page, 40)
-    await expect.poll(() => topOf(page, 'nav')).toBeLessThan(844)
+    const { height } = page.viewportSize()!
+
+    await wheel(page, 600)
+    await page.waitForTimeout(200)
+    expect(await topOf(page, 'nav')).toBeLessThan(height - 1)
+    expect(await bottomOf(page, 'header')).toBeGreaterThan(1)
+  })
+
+  test('un toque en el borde no cuenta: ahí se apoya el pulgar', async ({ page }) => {
+    await openLibro(page)
+    const { height } = page.viewportSize()!
+
+    await page.mouse.click(12, height / 2)
+    await page.waitForTimeout(250)
+    expect(await topOf(page, 'nav')).toBeLessThan(height - 1)
   })
 
   test('la primera página no nace debajo de la barra', async ({ page }) => {

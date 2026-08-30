@@ -122,12 +122,9 @@ function unionBox(range: Range): DOMRect | null {
   return new DOMRect(left, top, right - left, bottom - top)
 }
 
-/** Lee la selección actual y la reparte por páginas. */
-export function readSelection(): SelectionRead {
-  const selection = window.getSelection()
-  if (!selection || selection.isCollapsed || selection.rangeCount === 0) return EMPTY
-
-  const range = selection.getRangeAt(0)
+/** Reparte un rango por páginas: la cita anclada de cada una y la caja donde
+ *  colocar el popover. */
+export function readRange(range: Range): SelectionRead {
   const handles = livePages()
   if (handles.length === 0) return EMPTY
 
@@ -146,6 +143,25 @@ export function readSelection(): SelectionRead {
 
   if (slices.length === 0) return EMPTY
   return { slices, box: unionBox(range) }
+}
+
+/** Lee la selección del navegador y la reparte por páginas. */
+export function readSelection(): SelectionRead {
+  const selection = window.getSelection()
+  if (!selection || selection.isCollapsed || selection.rangeCount === 0) return EMPTY
+  return readRange(selection.getRangeAt(0))
+}
+
+/** Solo los rectángulos, ya fundidos y en coordenadas de página. Es lo que se
+ *  pinta mientras el dedo sigue arrastrando: anclar la cita obliga a repasar
+ *  todos los divs de cada página, y eso no cabe en un fotograma. */
+export function selectionRects(range: Range): Map<number, NormRect[]> {
+  const out = new Map<number, NormRect[]>()
+  for (const [page, rects] of rectsByPage(range, livePages())) {
+    const merged = mergeRects(rects)
+    if (merged.length > 0) out.set(page, merged)
+  }
+  return out
 }
 
 export function clearSelection(): void {

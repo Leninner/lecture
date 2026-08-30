@@ -26,13 +26,22 @@ async function openLibro(page: Page): Promise<void> {
   await expect(pageField(page)).toHaveValue('1')
 }
 
-/** Arrastra el ratón de punta a punta de un renglón de la capa de texto. */
+/** Lo que hay que aguantar para que un arrastre marque texto en una pantalla
+ *  táctil, con holgura sobre el `HOLD` de `useTouchSelect`. Con ratón el gesto
+ *  es el mismo: apoyar, arrastrar, soltar. */
+const HOLD = 420
+
+/** Arrastra de punta a punta de un renglón de la capa de texto. Mantiene
+ *  pulsado antes de arrastrar porque en una pantalla táctil la selección la
+ *  lleva la app y no el navegador: sin la pulsación larga, ese mismo arrastre
+ *  es scroll. En escritorio la espera no cambia nada. */
 async function selectSpan(page: Page, index: number, pageNumber = 1): Promise<string> {
   const span = page.locator(`.pdf-page[data-page="${pageNumber}"] .textLayer span`).nth(index)
   await expect(span).toBeVisible()
   const box = (await span.boundingBox())!
   await page.mouse.move(box.x + 2, box.y + box.height / 2)
   await page.mouse.down()
+  await page.waitForTimeout(HOLD)
   await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 12 })
   await page.mouse.up()
   return (await page.evaluate(() => window.getSelection()?.toString() ?? '')).trim()
@@ -353,6 +362,10 @@ test('⌘J abre y cierra el panel, y al reabrir el documento sale solo', async (
   await page.keyboard.press('ControlOrMeta+j')
   await expect(page.getByRole('heading', { name: 'Anotaciones' })).toBeVisible()
 
+  // El panel se queda 312 px de ancho y el lienzo reajusta la escala con el
+  // retardo de su `ResizeObserver`. Hay que dejarle acabar: si el papel se
+  // recoloca a media pulsación, el arrastre termina en otro renglón.
+  await page.waitForTimeout(400)
   await selectSpan(page, 1)
   await page.getByRole('button', { name: 'Subrayar en verde' }).click()
   await expect(shapes(page)).toHaveCount(1)
@@ -395,7 +408,40 @@ test('anotar no genera ni una petición fuera del propio origen', async ({ page 
 })
 
 test.describe('móvil', () => {
+  // Playwright no emula móvil en Firefox —`isMobile` no está soportado ahí—,
+  // así que el navegador se queda con puntero fino y estas pruebas medirían
+  // el gesto de escritorio creyendo que miden el del dedo.
+  test.skip(({ browserName }) => browserName === 'firefox', 'isMobile no existe en Firefox')
   test.use({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true })
+
+  test('se marca manteniendo pulsado, y sin la selección del sistema', async ({ page }) => {
+    await open(page, 'libro.pdf', 'libro')
+    await selectSpan(page, 1)
+    await expect(popover(page)).toBeVisible()
+
+    // La capa de texto es inseleccionable: es lo que quita la lupa. Que el
+    // popover esté ahí con el navegador sin selección demuestra que el gesto
+    // lo ha llevado la app.
+    expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('')
+    // Y por eso lo marcado se pinta a mano: si no, el popover flotaría sobre
+    // un párrafo sin señalar.
+    await expect(page.locator('.sel-layer > div').first()).toBeVisible()
+  })
+
+  test('un arrastre sin mantener no marca nada: eso es pasar página', async ({ page }) => {
+    await open(page, 'libro.pdf', 'libro')
+    const span = page.locator('.pdf-page[data-page="1"] .textLayer span').nth(1)
+    await expect(span).toBeVisible()
+    const box = (await span.boundingBox())!
+
+    await page.mouse.move(box.x + 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 12 })
+    await page.mouse.up()
+
+    await expect(popover(page)).toHaveCount(0)
+    await expect(page.locator('.sel-layer > div')).toHaveCount(0)
+  })
 
   test('el bottom sheet enseña las anotaciones y se cierra arrastrándolo', async ({ page }) => {
     await open(page, 'libro.pdf', 'libro')

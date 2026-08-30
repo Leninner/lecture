@@ -1,48 +1,29 @@
-/** Recorrido hacia abajo que esconde las barras. */
-const HIDE_TRAVEL = 12
-/** Recorrido hacia arriba que las devuelve. Menos que el de esconder: pedirlas
- *  de vuelta tiene que costar menos que perderlas sin querer. */
-const SHOW_TRAVEL = 8
-/** Franja de arriba donde nunca se esconden: ahí todavía no se está leyendo. */
-const TOP_ZONE = 80
-/** Holgura para dar el final por alcanzado; el rebote del scroll no es exacto. */
-const BOTTOM_SLACK = 8
+/** Franja de cada borde que **no** cuenta como centro, en fracción del lado.
+ *  Los bordes son donde se apoyan los pulgares al sujetar el aparato y donde
+ *  viven las propias barras: un toque ahí casi nunca quiere decir «enséñamelas».
+ *  Queda un rectángulo central del 56 % del ancho y del alto, que es un blanco
+ *  cómodo sin invadir lo que se toca sin querer. */
+const EDGE = 0.22
+/** Recorrido máximo para que el gesto siga contando como toque y no arrastre. */
+export const TAP_SLOP = 10
+/** Y duración máxima. Por debajo del `HOLD` de `useTouchSelect`, que es lo que
+ *  hay que aguantar para empezar a subrayar: un dedo apoyado no puede ser las
+ *  dos cosas, y entre los dos números queda un hueco donde no es ninguna. */
+export const TAP_TIME = 260
 
-export interface ChromeView {
-  /** `scrollTop` del contenedor. */
-  top: number
-  /** `clientHeight`. */
+export interface TapBox {
+  width: number
   height: number
-  /** `scrollHeight`. */
-  total: number
 }
 
-export interface ChromeState {
-  shown: boolean
-  /** Punto desde el que se mide el recorrido. Se mueve en cada giro, así que
-   *  volver atrás se cuenta desde donde se giró y no desde donde empezó el
-   *  gesto: si no, tras bajar media página haría falta subirla entera para
-   *  recuperar las barras. */
-  pivot: number
-}
-
-export const CHROME_START: ChromeState = { shown: true, pivot: 0 }
-
-/** Decide si las barras siguen a la vista. Función pura: el hook solo le pasa
- *  lo que acaba de leer del scroller y guarda lo que devuelve. */
-export function nextChrome(state: ChromeState, view: ChromeView): ChromeState {
-  const scrollable = view.total - view.height
-
-  // Sin recorrido no hay forma de volver a sacarlas: se quedan.
-  if (scrollable <= TOP_ZONE) return { shown: true, pivot: view.top }
-  if (view.top <= TOP_ZONE || view.top >= scrollable - BOTTOM_SLACK) {
-    return { shown: true, pivot: view.top }
-  }
-
-  const travel = view.top - state.pivot
-  if (travel >= HIDE_TRAVEL) return { shown: false, pivot: view.top }
-  if (travel <= -SHOW_TRAVEL) return { shown: true, pivot: view.top }
-  return state
+/** Si un punto —en coordenadas del propio lienzo de lectura— cae en la zona
+ *  central que alterna las barras. Función pura: el hook solo le pasa lo que
+ *  acaba de medir. */
+export function inCenter(x: number, y: number, box: TapBox): boolean {
+  if (box.width <= 0 || box.height <= 0) return false
+  const fx = x / box.width
+  const fy = y / box.height
+  return fx > EDGE && fx < 1 - EDGE && fy > EDGE && fy < 1 - EDGE
 }
 
 /** Alto de la barra superior de móvil (`h-[46px]` en `ReaderMobileBar`). */

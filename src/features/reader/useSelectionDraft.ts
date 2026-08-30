@@ -14,8 +14,14 @@ const inside = (target: EventTarget | null): boolean => closest(target, '[data-a
  *
  *  Cerrar va en `pointerdown` y abrir en `pointerup` a propósito: así, al
  *  pulsar sobre otro subrayado, el popover viejo se va antes de que el clic
- *  abra el nuevo, en vez de cerrarse justo después de abrirlo. */
-export function useSelectionDraft(enabled: boolean): void {
+ *  abra el nuevo, en vez de cerrarse justo después de abrirlo.
+ *
+ *  @param native Si el navegador selecciona texto por su cuenta. En pantallas
+ *  táctiles no: ahí la capa de texto es inseleccionable —así no sale la lupa—
+ *  y del gesto se encarga `useTouchSelect`, que abre el borrador él mismo.
+ *  Leer entonces la selección del navegador, que está vacía, cerraría el
+ *  popover recién abierto. Cerrar al pulsar fuera sí sigue haciendo falta. */
+export function useSelectionDraft(enabled: boolean, native: boolean): void {
   useEffect(() => {
     if (!enabled) return
 
@@ -41,9 +47,10 @@ export function useSelectionDraft(enabled: boolean): void {
     const onUp = (event: PointerEvent) => {
       const started = fromPage
       fromPage = false
-      if (started && !inside(event.target)) later()
+      if (native && started && !inside(event.target)) later()
     }
     const onKeyUp = (event: KeyboardEvent) => {
+      if (!native) return
       if ((event.shiftKey || event.metaKey || event.ctrlKey) && SELECT_KEYS.test(event.key)) later()
     }
 
@@ -55,5 +62,5 @@ export function useSelectionDraft(enabled: boolean): void {
       document.removeEventListener('pointerup', onUp)
       document.removeEventListener('keyup', onKeyUp)
     }
-  }, [enabled])
+  }, [enabled, native])
 }

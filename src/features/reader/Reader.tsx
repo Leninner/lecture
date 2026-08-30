@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertIcon, ArrowRightIcon, LockIcon } from '../../components/icons'
 import { Spinner } from '../../components/Spinner'
-import { useMediaQuery, WIDE } from '../../components/useMediaQuery'
+import { COARSE, useMediaQuery, WIDE } from '../../components/useMediaQuery'
 import { useAnnotations } from '../../store/annotations'
 import { usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
@@ -138,6 +138,7 @@ export default function Reader({ docId }: { docId: string }) {
   const close = useReader((s) => s.close)
   const chrome = useReader((s) => s.chrome)
   const wide = useMediaQuery(WIDE)
+  const coarse = useMediaQuery(COARSE)
 
   const barRef = useRef<HTMLDivElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
@@ -151,7 +152,7 @@ export default function Reader({ docId }: { docId: string }) {
   const ready = status === 'ready'
 
   useShortcuts()
-  useSelectionDraft(ready)
+  useSelectionDraft(ready, !coarse)
   useWakeLock(ready)
   useBarInsets(barRef, dockRef, !wide && ready)
 

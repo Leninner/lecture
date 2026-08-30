@@ -504,6 +504,23 @@
   background: var(--c-select);
 }
 
+/* En una pantalla táctil la selección del sistema no sirve para leer: mantener
+   el dedo sobre el texto saca la lupa, que tapa justo el renglón que se está
+   marcando, y entrega el gesto a unos tiradores pensados para un campo de
+   formulario. Declarando la capa inseleccionable el navegador deja de
+   ofrecerla —se van la lupa, los tiradores y el menú de sistema— y el gesto lo
+   reconstruye `useTouchSelect`, que pinta lo marcado en `.sel-layer`. */
+@media (pointer: coarse) {
+  .textLayer :is(span, br) {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pdf-page {
+    -webkit-touch-callout: none;
+  }
+}
+
 /* Coincidencias de ⌘F. `mark` trae color propio del navegador y hay que
    apagarlo o el texto invisible dejaría de serlo. */
 .textLayer mark {
@@ -538,6 +555,23 @@
 
 :root[data-theme='dark'] .hl-layer {
   mix-blend-mode: normal;
+}
+
+/* Los renglones de la selección táctil, que la pinta `touchSelect` a mano.
+   Mismo trato que los subrayados y por el mismo motivo: las letras están
+   dentro del lienzo, así que en claro hay que mezclarse con ellas. */
+.sel-layer {
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme='dark'] .sel-layer {
+  mix-blend-mode: normal;
+}
+
+.sel-layer > div {
+  position: absolute;
+  background: var(--c-select);
+  border-radius: 2px;
 }
 
 /* En oscuro la hoja se invierte en lugar de quemar la pantalla con un folio

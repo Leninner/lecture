@@ -82,11 +82,16 @@ pestaña y **no lo devuelve al volver**, así que se vuelve a pedir en cada
 bandera esté puesta ya cuando llega el aviso. Donde no existe la API —iOS por
 debajo de Safari 16.4, Firefox por debajo de 126— simplemente no ocurre.
 
-En el teléfono las barras se van al bajar y vuelven al subir, como en el
-navegador. Se esconden tras 12 px de recorrido y vuelven con 8 —recuperarlas
-tiene que costar menos que perderlas sin querer—, nunca en los primeros 80 px
-ni al final del documento, y el punto de medida se mueve en cada giro: si no,
-tras bajar media página haría falta subirla entera. En escritorio no se mueven.
+En el teléfono las barras se alternan con un **toque en el centro** del papel:
+un rectángulo del 56 % del ancho y del alto, que deja fuera los bordes donde se
+apoyan los pulgares al sujetarlo y donde viven las propias barras. Antes iban
+con el scroll —se escondían al bajar, volvían al subir— y eso las convertía en
+un efecto secundario de leer: bastaba corregir media línea hacia arriba para
+tenerlas otra vez encima del texto. Un toque es una decisión, y solo ocurre
+cuando se ha tomado. Cuenta como toque por debajo de 260 ms y de 10 px de
+recorrido, por debajo de los 300 ms que hay que aguantar para empezar a
+subrayar: un dedo apoyado no puede ser las dos cosas, y entre los dos números
+queda un hueco donde no es ninguna. En escritorio no se mueven.
 
 Escondidas van con `translateY`, no fuera del flujo. Quitarlas cambiaría el alto
 del scroller, su `ResizeObserver` llamaría a `setSpace` y con «Página» se
@@ -185,6 +190,32 @@ en `multiply`, que es justo lo que hace un rotulador sobre papel. En oscuro los
 colores ya son velos translúcidos y mezclar los quemaría. Los puntos del
 popover y las barritas del panel usan el color sólido (`--dot-1..5`): no van
 sobre la hoja y no se atenúan.
+
+**Con el dedo.** En una pantalla táctil la selección del sistema no sirve para
+leer: mantener el dedo sobre el texto saca la lupa, que tapa justo el renglón
+que se está marcando, y entrega el gesto a unos tiradores pensados para un
+campo de formulario. Donde el puntero es grueso (`pointer: coarse`) la capa de
+texto se declara inseleccionable —es lo único que apaga la lupa, los tiradores
+y el menú de sistema— y el gesto se reconstruye entero: mantener 300 ms para
+empezar, arrastrar para extender, soltar para que salga el mismo popover que en
+escritorio. Un arrastre sin mantener sigue siendo pasar página.
+
+Va por palabras y no por caracteres, como la nativa cuando se arrastra: el dedo
+tapa el renglón y no tiene la puntería del cursor. El renglón se busca contra
+las cajas de los divs de la capa de texto —medidas una vez por gesto, porque
+mientras se arrastra nada se recoloca— y el carácter dentro del renglón se
+encuentra midiendo por bisección dónde cae el cursor: siete medidas. Ni
+`caretRangeFromPoint`, que no se llama igual en todos los navegadores y falla
+en cuanto el punto cae en el hueco entre dos spans, ni una regla de tres sobre
+el ancho, porque pdf.js estira cada span con un `scaleX` distinto para cuadrar
+con el PDF.
+
+Sin texto seleccionable el navegador tampoco pinta nada, así que los renglones
+marcados se dibujan a mano en una capa propia (`.sel-layer`), con el mismo
+`multiply` que los subrayados y reciclando los divs en vez de crearlos y
+tirarlos en cada fotograma: pasar eso por el store repintaría la lista de
+páginas entera sesenta veces por segundo. Cerca de los bordes el papel corre
+solo mientras se arrastra, o no se podría marcar nada más largo que la pantalla.
 
 Un PDF sin capa de texto (`hasTextLayer === false`) no tiene nada que
 seleccionar, así que ahí el arrastre simple dibuja un rectángulo: la anotación

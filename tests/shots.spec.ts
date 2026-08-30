@@ -85,12 +85,20 @@ test('capturas del lector', async ({ page }) => {
 })
 
 /** Arrastra el ratón por un renglón de la capa de texto. */
+/** Lo que hay que aguantar para que un arrastre marque texto en una pantalla
+ *  táctil, con holgura sobre el `HOLD` de `useTouchSelect`. Con ratón el gesto
+ *  es el mismo: apoyar, arrastrar, soltar. */
+const HOLD = 420
+
+/** Mantiene pulsado antes de arrastrar: en las capturas de móvil la selección
+ *  la lleva la app, y sin la pulsación larga el arrastre sería scroll. */
 async function selectSpan(page: Page, index: number): Promise<void> {
   const span = page.locator('.pdf-page[data-page="1"] .textLayer span').nth(index)
   await expect(span).toBeVisible()
   const box = (await span.boundingBox())!
   await page.mouse.move(box.x + 2, box.y + box.height / 2)
   await page.mouse.down()
+  await page.waitForTimeout(HOLD)
   await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 12 })
   await page.mouse.up()
 }
@@ -228,6 +236,10 @@ test('captura del menú de exportar', async ({ page }) => {
   await page.waitForTimeout(600)
 
   await page.getByRole('button', { name: 'Anotaciones', exact: true }).click()
+  // El panel se lleva 312 px y el lienzo reajusta la escala con el retardo de
+  // su `ResizeObserver`: si el papel se recoloca a media pulsación, el
+  // arrastre acaba en otro renglón.
+  await page.waitForTimeout(400)
   await selectSpan(page, 2)
   await page.getByRole('button', { name: 'Subrayar en verde' }).click()
   await page.getByRole('button', { name: 'Exportar' }).click()

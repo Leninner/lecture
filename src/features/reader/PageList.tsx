@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useMediaQuery, WIDE } from '../../components/useMediaQuery'
+import { COARSE, useMediaQuery, WIDE } from '../../components/useMediaQuery'
 import type { AnnotationRecord, NormRect } from '../../lib/db'
 import type { PageSize } from '../../lib/pdf'
 import { useAnnotations } from '../../store/annotations'
@@ -7,9 +7,10 @@ import { useReader } from '../../store/reader'
 import type { TextRange } from './highlight'
 import { buildLayout, GAP, type Layout, SHAPE, slotAt } from './layout'
 import { PageView } from './PageView'
-import { useChromeAutoHide } from './useChromeAutoHide'
+import { useChromeTap } from './useChromeTap'
 import { useLayoutMode } from './useLayoutMode'
 import { useNotes } from './useNotes'
+import { useTouchSelect } from './useTouchSelect'
 
 /** Un salto a una página la deja pegada al borde, pero no del todo. */
 const INSET = 8
@@ -81,6 +82,7 @@ export function PageList() {
 
   const measured = useReader((s) => s.insets)
   const wide = useMediaQuery(WIDE)
+  const coarse = useMediaQuery(COARSE)
   // En escritorio las barras están en el flujo y no tapan nada. El gate va
   // aquí y no en quien publica los insets porque `useMediaQuery` ya sabe la
   // respuesta en el primer render, y los insets solo llegan tras el primero.
@@ -96,7 +98,12 @@ export function PageList() {
   }))
   const [range, setRange] = useState({ from: 0, to: 0 })
 
-  useChromeAutoHide(scroller, !wide)
+  // Antes que el toque de las barras, y por eso en este orden: los dos
+  // escuchan el mismo `pointerup` en el mismo elemento, y el toque tiene que
+  // encontrarse el borrador ya abierto para saber que ese dedo no era suyo.
+  // En un PDF escaneado no hay texto que marcar: ahí el arrastre dibuja.
+  useTouchSelect(scroller, coarse && !area)
+  useChromeTap(scroller, !wide)
 
   const layout = useMemo(
     () => buildLayout(mode, { pageCount, sizes, baseSize, scale, pad, visible }),

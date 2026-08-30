@@ -5,6 +5,7 @@ import { boundingBox } from '../../lib/anchor'
 import type { AnnotationRecord, NormRect } from '../../lib/db'
 import { getPageText } from '../../lib/pageText'
 import { type PageSize, pageSize } from '../../lib/pdf'
+import { useAnnotations } from '../../store/annotations'
 import { clearMatches, paintMatches, type TextRange } from './highlight'
 import { HighlightLayer } from './HighlightLayer'
 import { makeHandle, type PageHandle, registerPage } from './pageRegistry'
@@ -72,6 +73,7 @@ export function PageView({
   const pageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
+  const selRef = useRef<HTMLDivElement>(null)
   const jobRef = useRef<Job | null>(null)
   const scaleRef = useRef(scale)
   const divsRef = useRef<readonly HTMLElement[]>([])
@@ -167,7 +169,7 @@ export function PageView({
       divsRef.current = layer.textDivs
       // El registro se publica junto al estado: cuando `handle` deja de ser
       // null, la selección global ya puede encontrar esta página.
-      const next = makeHandle(pageNumber, root, layer.textDivs, pageText)
+      const next = makeHandle(pageNumber, root, selRef.current, layer.textDivs, pageText)
       unregister = registerPage(next)
       setHandle(next)
     })()
@@ -286,9 +288,13 @@ export function PageView({
     }
     if (event.button !== 0) return
 
-    // Con selección activa manda el popover de subrayado, no el clic.
+    // Con selección activa manda el popover de subrayado, no el clic. En
+    // escritorio se pregunta al navegador; con el dedo la selección es nuestra
+    // y lo que hay que mirar es el borrador que `useTouchSelect` acaba de
+    // abrir, en el mismo `pointerup` y un paso antes que esto.
     const selection = window.getSelection()
     if (selection && !selection.isCollapsed) return
+    if (useAnnotations.getState().draft?.kind === 'text') return
 
     const hit = hitTest(event.clientX, event.clientY)
     if (!hit) return
@@ -320,6 +326,10 @@ export function PageView({
             className="pdf-canvas absolute inset-0 size-full rounded-paper"
           />
           <HighlightLayer notes={painted} selected={selected} />
+          {/* Los renglones los pone `touchSelect` a mano; React solo reserva
+              la caja. Va encima de los subrayados y debajo de la capa de
+              texto, que es donde el navegador pinta la selección de siempre. */}
+          <div ref={selRef} aria-hidden className="sel-layer pointer-events-none absolute inset-0" />
           <div ref={textRef} className="textLayer" />
           {frame ? (
             <div
