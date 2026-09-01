@@ -324,7 +324,12 @@ export function Library() {
             clear()
           }}
         />
-        <main className="mr-4 mb-4 flex-1 overflow-y-auto rounded-card border border-hairline bg-sunken px-9 pt-8 pb-14">
+        {/* `relative` no es decorativo: sin él, los `input.sr-only` (que son
+            `position: absolute`) se cuelgan del bloque inicial en vez de este
+            panel, y su posición al final de una lista larga estira el alto del
+            documento. Eso le daba a la ventana una segunda barra de scroll
+            junto a la del panel. */}
+        <main className="relative mr-4 mb-4 flex-1 overflow-y-auto rounded-card border border-hairline bg-sunken px-9 pt-8 pb-14">
           <div className="mx-auto w-full max-w-[1000px]">{body}</div>
         </main>
       </div>

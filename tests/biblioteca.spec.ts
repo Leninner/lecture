@@ -386,3 +386,30 @@ test('la zona de arrastre sigue a la vista con libros dentro y no se estira', as
   const cover = (await cards(page).first().locator('img').boundingBox())!
   expect(cover.height).toBeGreaterThan(cover.width)
 })
+
+test('con el panel lleno la página no gana una segunda barra de scroll', async ({ page }) => {
+  // Bastantes libros para que las portadas no quepan en el panel: es el caso
+  // en el que se veían dos barras, la del panel y la de la propia página.
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await page
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles(
+      ['sample.pdf', 'libro.pdf', 'informe.pdf', 'contrato.pdf', 'escaneado.pdf'].map(fixture),
+    )
+  await expect(cards(page)).toHaveCount(5)
+
+  const scroll = await page.evaluate(() => {
+    const doc = document.documentElement
+    const main = document.querySelector('main')!
+    return {
+      panel: main.scrollHeight - main.clientHeight,
+      page: doc.scrollHeight - doc.clientHeight,
+    }
+  })
+
+  // El panel sí desborda —si no, la prueba no estaría midiendo nada—, pero
+  // eso se queda dentro: la ventana no scrollea.
+  expect(scroll.panel).toBeGreaterThan(120)
+  expect(scroll.page).toBe(0)
+})
