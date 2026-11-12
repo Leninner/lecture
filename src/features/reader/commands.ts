@@ -1,5 +1,6 @@
 import { exportDocument } from '../../lib/backup'
 import { useAnnotations } from '../../store/annotations'
+import { AID_OPTIONS, useCursorPrefs } from '../../store/cursor'
 import { LAYOUT_OPTIONS, useLayoutPref } from '../../store/layout'
 import { type Command, usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
@@ -41,6 +42,26 @@ export function readerCommands(query: string): Command[] {
       group: 'Lector',
       hint: useLayoutPref.getState().pref === option.value ? 'actual' : undefined,
       run: close(() => useLayoutPref.getState().setPref(option.value)),
+    })
+  }
+
+  // Igual que la disposición: se cambia leyendo, sin salir del documento.
+  const cursor = useCursorPrefs.getState()
+  list.push({
+    id: 'aid-toggle',
+    label: cursor.aid === 'none' ? 'Encender la ayuda de lectura' : 'Apagar la ayuda de lectura',
+    group: 'Lector',
+    hint: 'L',
+    run: close(() => useCursorPrefs.getState().toggleAid()),
+  })
+  for (const option of AID_OPTIONS) {
+    if (option.value === 'none') continue
+    list.push({
+      id: `aid-${option.value}`,
+      label: `Ayuda de lectura: ${option.label.toLowerCase()}`,
+      group: 'Lector',
+      hint: cursor.aid === option.value ? 'actual' : undefined,
+      run: close(() => useCursorPrefs.getState().setPrefs({ aid: option.value })),
     })
   }
 

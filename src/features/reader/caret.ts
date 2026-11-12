@@ -81,13 +81,17 @@ export function offsetAtX(div: HTMLElement, x: number): number {
   return low
 }
 
-/** Un renglón de la capa de texto, en píxeles relativos a su página. */
-interface LineBox {
-  div: HTMLElement
+/** Una caja en píxeles relativos a su página. */
+export interface Box {
   x: number
   y: number
   w: number
   h: number
+}
+
+/** Un renglón de la capa de texto, en píxeles relativos a su página. */
+export interface LineBox extends Box {
+  div: HTMLElement
 }
 
 /** Las cajas se guardan por página y por gesto: medirlas cuesta un repaso de
@@ -96,7 +100,7 @@ interface LineBox {
  *  página: al virtualizar, una página que vuelve trae divs nuevos. */
 export type Lines = WeakMap<PageHandle, LineBox[]>
 
-function linesOf(handle: PageHandle): LineBox[] {
+export function linesOf(handle: PageHandle): LineBox[] {
   const origin = handle.element.getBoundingClientRect()
   const out: LineBox[] = []
   for (const div of handle.divs) {
@@ -116,7 +120,7 @@ const gap = (value: number, from: number, to: number): number =>
 /** La página bajo el punto, o la más cercana. Arrastrando hacia el borde el
  *  dedo se sale del papel a menudo —al margen, al hueco entre hojas— y ahí se
  *  sigue queriendo seleccionar, no dejar de hacerlo. */
-function pageAt(x: number, y: number): PageHandle | null {
+export function pageAt(x: number, y: number): PageHandle | null {
   let best: PageHandle | null = null
   let score = Infinity
   for (const handle of livePages()) {

@@ -8,6 +8,7 @@ import type { TextRange } from './highlight'
 import { TURN_MS } from './chrome'
 import { buildLayout, GAP, type Layout, SHAPE, slotAt } from './layout'
 import { PageView } from './PageView'
+import { ReadingAids } from './ReadingAids'
 import { useTapZones } from './useTapZones'
 import { useLayoutMode } from './useLayoutMode'
 import { useNotes } from './useNotes'
@@ -444,6 +445,7 @@ export function PageList() {
             })
           : null}
       </div>
+      <ReadingAids scroller={scroller} bottomInset={vertical ? insets.bottom : 0} />
     </div>
   )
 }

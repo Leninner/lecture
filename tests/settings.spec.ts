@@ -277,3 +277,43 @@ test('soltar una copia JSON en la biblioteca manda a Ajustes en vez de decir «n
 
   await expect(page.getByText('se importa desde Ajustes')).toBeVisible()
 })
+
+test('cursor y ayuda de lectura se eligen en ajustes y se aplican en el lector', async ({
+  page,
+}) => {
+  await openSettings(page)
+  await page.getByRole('radiogroup', { name: 'Puntero' }).getByRole('radio', { name: 'Contraste' }).click()
+  await page.getByRole('radiogroup', { name: 'Ayuda de lectura' }).getByRole('radio', { name: 'Regla' }).click()
+  await page.getByRole('switch', { name: 'Halo' }).click()
+  await expect(page.getByRole('switch', { name: 'Halo' })).toHaveAttribute('aria-checked', 'true')
+
+  // Aguanta la recarga, como el resto de preferencias.
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+  await expect(
+    page.getByRole('radiogroup', { name: 'Puntero' }).getByRole('radio', { name: 'Contraste' }),
+  ).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: 'Cerrar los ajustes' }).click()
+
+  await openLibro(page)
+  await expect(page.locator('[data-cursor="contrast"]')).toHaveCount(1)
+
+  const span = page.locator('.pdf-page[data-page="1"] .textLayer span').nth(2)
+  const box = (await span.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  const ruler = page.locator('[data-reading-aids] .reading-ruler')
+  await expect(ruler).toBeVisible()
+  await expect(page.locator('.pointer-halo')).toBeVisible()
+
+  // La regla abraza el renglón que tiene el puntero.
+  const band = (await ruler.boundingBox())!
+  expect(band.y).toBeLessThanOrEqual(box.y)
+  expect(band.y + band.height).toBeGreaterThanOrEqual(box.y + box.height)
+
+  // L la apaga y la vuelve a encender.
+  await page.keyboard.press('l')
+  await expect(ruler).toBeHidden()
+  await page.keyboard.press('l')
+  await page.mouse.move(box.x + box.width / 2 + 1, box.y + box.height / 2)
+  await expect(ruler).toBeVisible()
+})

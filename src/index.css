@@ -631,3 +631,159 @@
 @utility tnum {
   font-variant-numeric: tabular-nums;
 }
+
+/* ─────────────────── Cursor y ayudas de lectura ───────────────────
+   Los valores de `--cur-*` los pone el lector en su raíz (`useCursorStyle`)
+   como data URIs de SVG. Fuera del lector no hay `data-cursor` y manda el
+   puntero del sistema. */
+[data-cursor] {
+  cursor: var(--cur-arrow, default);
+}
+
+[data-cursor] .pdf-page.cursor-text {
+  cursor: var(--cur-text, text);
+}
+
+/* El invertido lo dibuja `PointerFx` encima de todo: el del sistema sobra en
+   todas partes, también sobre los botones. */
+[data-cursor='invert'],
+[data-cursor='invert'] * {
+  cursor: none !important;
+}
+
+:root {
+  --c-aid-band: color-mix(in srgb, var(--c-accent) 15%, transparent);
+  --c-aid-dim: color-mix(in srgb, var(--c-reader) 80%, transparent);
+}
+
+.reading-ruler {
+  position: absolute;
+  border-radius: 3px;
+  background: var(--c-aid-band);
+}
+
+.reading-ruler[data-style='line'] {
+  background: var(--c-accent);
+  border-radius: 2px;
+}
+
+/* El hueco del foco: la sombra enorme es la penumbra de alrededor, y la capa
+   que la contiene la recorta a la caja del lector. */
+.reading-focus {
+  position: absolute;
+  border-radius: 4px;
+  box-shadow: 0 0 0 200vmax var(--c-aid-dim);
+}
+
+.reading-lantern {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle var(--r, 120px) at var(--x, 50%) var(--y, 50%),
+    transparent 0,
+    transparent calc(var(--r, 120px) - 24px),
+    var(--c-aid-dim) var(--r, 120px)
+  );
+}
+
+.reading-mark {
+  position: absolute;
+  border-left: 3px solid var(--c-accent);
+  background: linear-gradient(90deg, var(--c-aid-band), transparent 70%);
+  opacity: 0;
+}
+
+.reading-mark--on {
+  animation: reading-mark 2.8s ease-out forwards;
+}
+
+@keyframes reading-mark {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.pointer-halo {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2px solid var(--c-accent);
+  background: var(--c-accent-soft);
+  opacity: 0.75;
+}
+
+.pointer-halo--click::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 2px solid var(--c-accent);
+  animation: pointer-ripple 0.5s ease-out forwards;
+}
+
+@keyframes pointer-ripple {
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.pointer-rings {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.pointer-rings > span {
+  position: absolute;
+  left: -90px;
+  top: -90px;
+  width: 180px;
+  height: 180px;
+  border-radius: 999px;
+  border: 3px solid var(--c-accent);
+  opacity: 0;
+}
+
+.pointer-rings--on > span {
+  animation: pointer-locate 0.7s ease-out forwards;
+}
+
+.pointer-rings--on > span:last-child {
+  animation-delay: 0.12s;
+}
+
+@keyframes pointer-locate {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(0.08);
+    opacity: 0;
+  }
+}
+
+.pointer-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background-size: 100% 100%;
+  mix-blend-mode: difference;
+}
+
+/* Sin movimiento, la marca se queda quieta mientras dura en vez de apagarse
+   poco a poco; la regla global ya recorta las demás animaciones. */
+@media (prefers-reduced-motion: reduce) {
+  .reading-mark--on {
+    animation: none;
+    opacity: 1;
+  }
+}

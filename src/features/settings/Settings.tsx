@@ -12,7 +12,7 @@ import {
   PageIcon,
   TranslateIcon,
 } from '../../components/icons'
-import { useMediaQuery } from '../../components/useMediaQuery'
+import { COARSE, useMediaQuery } from '../../components/useMediaQuery'
 import {
   annotationCounts,
   listAllAnnotations,
@@ -29,6 +29,7 @@ import { PALETTE_OPTIONS, THEME_OPTIONS, useTheme } from '../../store/theme'
 import { useTranslationPrefs } from '../../store/translation'
 import { BackupPanel } from './BackupPanel'
 import { CollectionsPanel } from './CollectionsPanel'
+import { CursorSettings } from './CursorSettings'
 import { DocumentList } from './DocumentList'
 import { LayoutTiles, OptionList, PaletteTiles, ThemeTiles } from './OptionTiles'
 import { StorageCard } from './StorageCard'
@@ -47,7 +48,7 @@ const PANES: ReadonlyArray<{
   {
     id: 'apariencia',
     label: 'Apariencia',
-    blurb: 'Cómo se ve la app y cómo se colocan las páginas al leer.',
+    blurb: 'Cómo se ve la app, cómo se colocan las páginas y cómo se sigue el renglón.',
     Icon: ContrastIcon,
   },
   {
@@ -118,6 +119,7 @@ export function Settings() {
   const back = useRoute((s) => s.back)
   const shelf = useMediaQuery(SHELF)
   const tablet = useMediaQuery(TABLET)
+  const coarse = useMediaQuery(COARSE)
 
   const pref = useTheme((s) => s.pref)
   const setPref = useTheme((s) => s.setPref)
@@ -212,6 +214,8 @@ export function Settings() {
             necesita una pantalla de al menos 1024&nbsp;px; por debajo se lee continuo.
           </p>
         </Group>
+
+        <CursorSettings tablet={tablet} coarse={coarse} />
       </>
     ),
 

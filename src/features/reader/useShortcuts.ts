@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { HIGHLIGHTS } from '../../lib/highlights'
 import { useAnnotations } from '../../store/annotations'
+import { useCursorPrefs } from '../../store/cursor'
 import { usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
 
@@ -86,6 +87,13 @@ export function useShortcuts(): void {
           event.preventDefault()
           void notes.recolor(notes.selected, highlight.id)
         }
+        return
+      }
+
+      // La ayuda de lectura se enciende y se apaga sin ir a los ajustes.
+      if (event.key === 'l' || event.key === 'L') {
+        event.preventDefault()
+        useCursorPrefs.getState().toggleAid()
         return
       }
 

@@ -11,12 +11,14 @@ import { readerCommands } from './commands'
 import { AnnotationsSheet } from './AnnotationsSheet'
 import { HighlightPopover } from './HighlightPopover'
 import { PageList } from './PageList'
+import { PointerFx } from './PointerFx'
 import { ReaderDock, ReaderMobileBar } from './ReaderMobile'
 import { ReaderToolbar } from './ReaderToolbar'
 import { Sidebar } from './Sidebar'
 import { dropThumbnails } from './thumbCache'
 import { useNotes } from './useNotes'
 import { useSelectionDraft } from './useSelectionDraft'
+import { useCursorStyle } from './useCursorStyle'
 import { useShortcuts } from './useShortcuts'
 import { useWakeLock } from './useWakeLock'
 
@@ -150,6 +152,7 @@ export default function Reader({ docId }: { docId: string }) {
   const notes = useNotes(docId)
 
   const ready = status === 'ready'
+  const cursor = useCursorStyle(ready && !coarse)
 
   useShortcuts()
   useSelectionDraft(ready, !coarse)
@@ -197,7 +200,11 @@ export default function Reader({ docId }: { docId: string }) {
   const slide = 'absolute inset-x-0 z-30 transition-transform duration-200 ease-out motion-reduce:transition-none'
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-reader text-ink">
+    <div
+      data-cursor={cursor.attr}
+      style={cursor.style}
+      className="relative flex h-dvh flex-col overflow-hidden bg-reader text-ink"
+    >
       {wide ? (
         <ReaderToolbar ready={ready} />
       ) : (
@@ -239,6 +246,7 @@ export default function Reader({ docId }: { docId: string }) {
       </div>
 
       {ready ? <HighlightPopover /> : null}
+      {ready && !coarse ? <PointerFx /> : null}
 
       {floating ? (
         <div
