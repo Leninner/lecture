@@ -21,6 +21,15 @@
           root.dataset.theme = dark ? 'dark' : 'light'
           root.dataset.palette =
             localStorage.getItem('lecture-xi.palette') === 'nieve' ? 'nieve' : 'papel'
+          var night = JSON.parse(localStorage.getItem('lecture-xi.night') || 'null')
+          if (night) {
+            if (night.warm === true) root.dataset.warm = ''
+            if (typeof night.dim === 'number' && night.dim > 0) root.dataset.dim = ''
+            if (typeof night.warmth === 'number')
+              root.style.setProperty('--night-warmth', String(night.warmth))
+            if (typeof night.dim === 'number')
+              root.style.setProperty('--night-dim', String(night.dim))
+          }
         } catch (e) {
           root.dataset.theme = 'light'
           root.dataset.palette = 'papel'

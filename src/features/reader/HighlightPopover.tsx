@@ -4,11 +4,14 @@ import {
   CheckIcon,
   CopyIcon,
   NoteIcon,
+  SpeakerIcon,
+  StopIcon,
   TranslateIcon,
   TrashIcon,
 } from '../../components/icons'
 import { Tooltip } from '../../components/Tooltip'
 import { HIGHLIGHTS, highlightDot } from '../../lib/highlights'
+import { canSpeak, speak, stopSpeaking } from '../../lib/speech'
 import { type FailureKind, labelOf, MAX_CHARS } from '../../lib/translate'
 import { useAnnotations } from '../../store/annotations'
 import { useTranslationPrefs } from '../../store/translation'
@@ -69,6 +72,24 @@ export function HighlightPopover() {
   const { state, run } = useTranslation(source, from, to)
 
   useEffect(() => () => window.clearTimeout(copyTimer.current), [])
+
+  // Solo suena al pulsar el botón. Si la selección cambia o se cierra, se calla.
+  const [speaking, setSpeaking] = useState(false)
+  useEffect(() => {
+    stopSpeaking()
+    setSpeaking(false)
+  }, [source])
+  useEffect(() => () => stopSpeaking(), [])
+
+  const toggleSpeech = useCallback(() => {
+    if (speaking) {
+      stopSpeaking()
+      setSpeaking(false)
+      return
+    }
+    setSpeaking(true)
+    speak(source, { onEnd: () => setSpeaking(false) })
+  }, [speaking, source])
 
   const copyTranslation = useCallback(async (value: string) => {
     try {
@@ -262,6 +283,24 @@ export function HighlightPopover() {
                 }`}
               >
                 <TranslateIcon className="size-[15px]" />
+              </button>
+            </Tooltip>
+          ) : null}
+
+          {canSpeak && canTranslate ? (
+            <Tooltip label={speaking ? 'Detener' : 'Pronunciar en inglés'}>
+              <button
+                type="button"
+                aria-label={speaking ? 'Detener pronunciación' : 'Pronunciar en inglés'}
+                aria-pressed={speaking}
+                onClick={toggleSpeech}
+                className={`${BUTTON} ${
+                  speaking
+                    ? 'bg-accent-soft text-accent-ink'
+                    : 'bg-fill text-ink-2 hover:bg-fill-hover hover:text-ink'
+                }`}
+              >
+                {speaking ? <StopIcon className="size-[15px]" /> : <SpeakerIcon className="size-[15px]" />}
               </button>
             </Tooltip>
           ) : null}

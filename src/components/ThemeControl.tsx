@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { DIM_MAX, useNight, WARMTH_MAX, WARMTH_MIN } from '../store/nightLight'
 import { THEME_OPTIONS, useTheme } from '../store/theme'
 import { ContrastIcon } from './icons'
 import { Segmented } from './Segmented'
@@ -18,6 +19,10 @@ export function ThemeControl({
 }) {
   const pref = useTheme((s) => s.pref)
   const setPref = useTheme((s) => s.setPref)
+  const warm = useNight((s) => s.warm)
+  const warmth = useNight((s) => s.warmth)
+  const dim = useNight((s) => s.dim)
+  const setNight = useNight((s) => s.setNight)
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
@@ -70,8 +75,80 @@ export function ThemeControl({
         >
           <p className="mb-2.5 eyebrow">Tema</p>
           <Segmented value={pref} onChange={setPref} options={THEME_OPTIONS} fill label="Tema" />
+
+          <div className="mt-3.5 flex flex-col gap-3 border-t border-hairline pt-3">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={warm}
+              onClick={() => setNight({ warm: !warm })}
+              className="flex w-full items-center justify-between gap-3 text-left"
+            >
+              <span className="eyebrow">Tono cálido</span>
+              <span
+                aria-hidden
+                className={`relative h-[22px] w-9 shrink-0 rounded-full transition-colors duration-150 ease-out ${
+                  warm ? 'bg-accent' : 'bg-track'
+                }`}
+              >
+                <span
+                  className={`absolute top-[3px] left-[3px] size-4 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-150 ease-out ${
+                    warm ? 'translate-x-3.5' : ''
+                  }`}
+                />
+              </span>
+            </button>
+            {warm ? (
+              <RangeRow
+                label="Intensidad"
+                value={warmth}
+                min={WARMTH_MIN}
+                max={WARMTH_MAX}
+                onChange={(value) => setNight({ warmth: value })}
+              />
+            ) : null}
+            <RangeRow
+              label="Atenuar"
+              value={dim}
+              min={0}
+              max={DIM_MAX}
+              onChange={(value) => setNight({ dim: value })}
+            />
+          </div>
         </div>
       ) : null}
     </div>
+  )
+}
+
+function RangeRow({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  onChange: (value: number) => void
+}) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="flex items-center justify-between text-meta text-ink-3">
+        {label}
+        <span className="tnum">{value === 0 ? 'No' : `${Math.round(value * 100)}%`}</span>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={0.05}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="w-full accent-accent"
+      />
+    </label>
   )
 }

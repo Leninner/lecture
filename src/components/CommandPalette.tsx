@@ -4,6 +4,7 @@ import { listDocuments } from '../lib/db'
 import { fold } from '../lib/search'
 import { type Command, usePalette } from '../store/palette'
 import { useRoute } from '../store/route'
+import { useNight } from '../store/nightLight'
 import { THEME_OPTIONS, useTheme } from '../store/theme'
 import { CommandIcon, SearchIcon } from './icons'
 
@@ -18,6 +19,8 @@ function Palette() {
   const route = useRoute((s) => s.route)
   const go = useRoute((s) => s.go)
   const setPref = useTheme((s) => s.setPref)
+  const warm = useNight((s) => s.warm)
+  const toggleWarm = useNight((s) => s.toggleWarm)
 
   const [query, setQuery] = useState('')
   const [at, setAt] = useState(0)
@@ -68,8 +71,15 @@ function Palette() {
       })
     }
 
+    list.push({
+      id: 'warm',
+      label: warm ? 'Quitar tono cálido' : 'Poner tono cálido',
+      group: 'Apariencia',
+      run: close(toggleWarm),
+    })
+
     return list
-  }, [documents, source, query, route, go, setPref, toggle])
+  }, [documents, source, query, route, go, setPref, toggle, warm, toggleWarm])
 
   const shown = useMemo(() => {
     const needle = fold(query.trim())

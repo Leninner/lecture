@@ -787,3 +787,28 @@
     opacity: 1;
   }
 }
+
+/* ─────────────────────────── Noche ───────────────────────────
+   Dos velos fijos sobre todo, sin tocar ningún token: valen en claro y en
+   oscuro, con cualquier paleta y también sobre el PDF en canvas. Ninguno
+   captura eventos.
+   - Tono cálido (`::after`): ámbar en `multiply`, quita azul. Comodidad.
+   - Atenuar (`::before`): negro translúcido, baja la luminancia por debajo
+     del mínimo de brillo del sistema. */
+:root[data-dim]::before,
+:root[data-warm]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+}
+
+:root[data-dim]::before {
+  background: rgb(0 0 0 / var(--night-dim, 0));
+}
+
+:root[data-warm]::after {
+  background: rgb(255 140 30 / var(--night-warmth, 0.25));
+  mix-blend-mode: multiply;
+}

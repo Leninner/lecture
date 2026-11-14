@@ -25,11 +25,12 @@ import { readStorageStatus, type StorageStatus } from '../../lib/storage'
 import { type LangCode, LANGUAGES } from '../../lib/translate'
 import { LAYOUT_OPTIONS, useLayoutPref } from '../../store/layout'
 import { useRoute } from '../../store/route'
+import { DIM_MAX, useNight, WARMTH_MAX, WARMTH_MIN } from '../../store/nightLight'
 import { PALETTE_OPTIONS, THEME_OPTIONS, useTheme } from '../../store/theme'
 import { useTranslationPrefs } from '../../store/translation'
 import { BackupPanel } from './BackupPanel'
 import { CollectionsPanel } from './CollectionsPanel'
-import { CursorSettings } from './CursorSettings'
+import { CursorSettings, Slider, SwitchRow } from './CursorSettings'
 import { DocumentList } from './DocumentList'
 import { LayoutTiles, OptionList, PaletteTiles, ThemeTiles } from './OptionTiles'
 import { StorageCard } from './StorageCard'
@@ -126,6 +127,10 @@ export function Settings() {
   const mode = useTheme((s) => s.mode)
   const palette = useTheme((s) => s.palette)
   const setPalette = useTheme((s) => s.setPalette)
+  const warm = useNight((s) => s.warm)
+  const warmth = useNight((s) => s.warmth)
+  const dim = useNight((s) => s.dim)
+  const setNight = useNight((s) => s.setNight)
   const layout = useLayoutPref((s) => s.pref)
   const setLayout = useLayoutPref((s) => s.setPref)
   const from = useTranslationPrefs((s) => s.from)
@@ -191,6 +196,42 @@ export function Settings() {
             label="Paleta"
             mode={mode}
           />
+        </Group>
+
+        <Group title="Noche">
+          <Slider
+            id="night-dim"
+            label="Atenuar"
+            value={dim}
+            min={0}
+            max={DIM_MAX}
+            step={0.05}
+            format={(v) => (v === 0 ? 'No' : `${Math.round(v * 100)}%`)}
+            onChange={(v) => setNight({ dim: v })}
+          />
+          <div className="flex flex-col overflow-hidden rounded-panel bg-panel ring-1 ring-hairline ring-inset">
+            <SwitchRow
+              label="Tono cálido"
+              hint="Tiñe la pantalla de un tono cálido, más cómodo de noche."
+              checked={warm}
+              onChange={(on) => setNight({ warm: on })}
+            />
+          </div>
+          <Slider
+            id="night-warmth"
+            label="Intensidad del tono"
+            value={warmth}
+            min={WARMTH_MIN}
+            max={WARMTH_MAX}
+            step={0.05}
+            format={(v) => `${Math.round(v * 100)}%`}
+            disabled={!warm}
+            onChange={(v) => setNight({ warmth: v })}
+          />
+          <p className="text-meta leading-[1.55] text-ink-3">
+            Atenuar baja el brillo por debajo del mínimo del sistema: es lo que más ayuda a leer de
+            noche, también en modo oscuro.
+          </p>
         </Group>
 
         <Group title="Disposición de las páginas">

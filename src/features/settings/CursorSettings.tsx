@@ -22,7 +22,7 @@ const Group = ({ title, children }: { title: string; children: React.ReactNode }
 )
 
 /** Fila de interruptor, con el mismo aire que las filas de «Acerca de». */
-function SwitchRow({
+export function SwitchRow({
   label,
   hint,
   checked,
@@ -62,7 +62,7 @@ function SwitchRow({
   )
 }
 
-function Slider({
+export function Slider({
   id,
   label,
   value,

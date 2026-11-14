@@ -158,6 +158,20 @@ export const TranslateIcon = (p: SVGProps<SVGSVGElement>) => (
   </Glyph>
 )
 
+export const SpeakerIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M4 9.5h3l4.5-4v13l-4.5-4H4z" />
+    <path d="M15.5 9a4 4 0 0 1 0 6" />
+    <path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
+  </Glyph>
+)
+
+export const StopIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <rect x="7" y="7" width="10" height="10" rx="1.5" />
+  </Glyph>
+)
+
 export const CheckIcon = (p: SVGProps<SVGSVGElement>) => (
   <Glyph {...p}>
     <path d="m5 12.5 4.5 4.5L19 7" />
