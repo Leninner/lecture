@@ -52,16 +52,31 @@ export default defineConfig({
           '**/*.{js,mjs,css,html,svg,png,webmanifest}',
           'pdfjs/standard_fonts/**/*.{pfb,ttf}',
           'pdfjs/iccs/**/*.icc',
+          // Las ilustraciones del alfabeto LSEC: 20 KB, y sin ellas la
+          // bienvenida de las señas no enseña nada.
+          'signs/*.webp',
         ],
         // Fuera del precache: 169 bcmaps (CJK) y 1,7 MB de wasm (JPEG2000,
         // JBIG2, QCMS). Meterlos engordaría el manifiesto y la instalación
         // para algo que la mayoría de PDFs no pide nunca; van a runtime.
-        globIgnores: ['pdfjs/cmaps/**', 'pdfjs/wasm/**'],
+        // Y los gestos: 14 MB de wasm y 8 MB de modelo que solo baja quien los
+        // enciende. La primera vez van a la caché de runtime y desde ahí
+        // funcionan sin conexión.
+        globIgnores: ['pdfjs/cmaps/**', 'pdfjs/wasm/**', 'mediapipe/**'],
         // El worker de pdf.js son 1,2 MB y el límite por defecto es 2 MiB.
         maximumFileSizeToCacheInBytes: 3_000_000,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            urlPattern: ({ url }: { url: URL }) => /\/mediapipe\//.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'lecture-xi-mediapipe',
+              expiration: { maxEntries: 8 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             urlPattern: ({ url }: { url: URL }) => /\/pdfjs\/(cmaps|wasm)\//.test(url.pathname),
             handler: 'CacheFirst',

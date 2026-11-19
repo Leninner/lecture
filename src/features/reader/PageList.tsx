@@ -9,6 +9,7 @@ import { TURN_MS } from './chrome'
 import { buildLayout, GAP, type Layout, SHAPE, slotAt } from './layout'
 import { PageView } from './PageView'
 import { ReadingAids } from './ReadingAids'
+import { useHandGestures } from './useHandGestures'
 import { useTapZones } from './useTapZones'
 import { useLayoutMode } from './useLayoutMode'
 import { useNotes } from './useNotes'
@@ -124,6 +125,13 @@ export function PageList() {
   // cabe, encaja; a partir de ahí te mueves libre por la hoja.
   const fillMain = vertical ? visible.height : visible.width
   const snapping = shape.snap && fillMain > 0 && layout.slots.every((s) => s.size <= fillMain)
+
+  useHandGestures(scroller, {
+    enabled: Boolean(pdf),
+    axis: layout.axis,
+    snapping,
+    insetTop: vertical ? insets.top : 0,
+  })
 
   /** Coloca el scroll a mano, de un salto o pasando hoja.
    *

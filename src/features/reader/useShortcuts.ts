@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { HIGHLIGHTS } from '../../lib/highlights'
 import { useAnnotations } from '../../store/annotations'
 import { useCursorPrefs } from '../../store/cursor'
+import { useGestures } from '../../store/gestures'
 import { usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
 
@@ -94,6 +95,13 @@ export function useShortcuts(): void {
       if (event.key === 'l' || event.key === 'L') {
         event.preventDefault()
         useCursorPrefs.getState().toggleAid()
+        return
+      }
+
+      // Lectura con señas: encender y apagar la cámara.
+      if (event.key === 'g' || event.key === 'G') {
+        event.preventDefault()
+        useGestures.getState().toggle()
         return
       }
 

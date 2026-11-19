@@ -32,6 +32,7 @@ import { BackupPanel } from './BackupPanel'
 import { CollectionsPanel } from './CollectionsPanel'
 import { CursorSettings, Slider, SwitchRow } from './CursorSettings'
 import { DocumentList } from './DocumentList'
+import { GestureSettings } from './GestureSettings'
 import { LayoutTiles, OptionList, PaletteTiles, ThemeTiles } from './OptionTiles'
 import { StorageCard } from './StorageCard'
 
@@ -257,6 +258,7 @@ export function Settings() {
         </Group>
 
         <CursorSettings tablet={tablet} coarse={coarse} />
+        <GestureSettings />
       </>
     ),
 

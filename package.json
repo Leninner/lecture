@@ -6,12 +6,13 @@
   "description": "Lee y anota PDFs en el navegador. Sin cuenta, sin instalar.",
   "packageManager": "pnpm@12.0.0",
   "scripts": {
-    "dev": "node scripts/sync-pdfjs-assets.mjs && vite",
-    "build": "node scripts/sync-pdfjs-assets.mjs && tsc -b && vite build",
+    "dev": "node scripts/sync-pdfjs-assets.mjs && node scripts/sync-mediapipe-assets.mjs && vite",
+    "build": "node scripts/sync-pdfjs-assets.mjs && node scripts/sync-mediapipe-assets.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "lint": "oxlint",
     "typecheck": "tsc -b --noEmit",
     "sync:pdfjs": "node scripts/sync-pdfjs-assets.mjs",
+    "sync:mediapipe": "node scripts/sync-mediapipe-assets.mjs",
     "fixture:scan": "node scripts/make-scan-fixture.mjs",
     "icons": "node scripts/make-icons.mjs",
     "test": "pnpm test:unit && pnpm test:e2e",
@@ -20,6 +21,7 @@
     "test:ui": "playwright test --ui"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.0",
     "clsx": "2.1.1",
     "dexie": "4.4.5",
     "dexie-react-hooks": "4.4.0",

@@ -1,6 +1,7 @@
 import { exportDocument } from '../../lib/backup'
 import { useAnnotations } from '../../store/annotations'
 import { AID_OPTIONS, useCursorPrefs } from '../../store/cursor'
+import { useGestures } from '../../store/gestures'
 import { LAYOUT_OPTIONS, useLayoutPref } from '../../store/layout'
 import { type Command, usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
@@ -64,6 +65,21 @@ export function readerCommands(query: string): Command[] {
       run: close(() => useCursorPrefs.getState().setPrefs({ aid: option.value })),
     })
   }
+
+  list.push({
+    id: 'gestures',
+    label: useGestures.getState().active ? 'Apagar la lectura con señas' : 'Leer con señas',
+    group: 'Lector',
+    hint: 'G',
+    run: close(() => useGestures.getState().toggle()),
+  })
+
+  list.push({
+    id: 'signs-onboarding',
+    label: 'Volver a grabar las señas',
+    group: 'Lector',
+    run: close(() => useGestures.getState().openOnboarding()),
+  })
 
   list.push(
     {

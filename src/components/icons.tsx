@@ -299,3 +299,10 @@ export const InfoIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M12 11v5.2M12 7.9h.01" />
   </Glyph>
 )
+
+export const HandIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Glyph {...p}>
+    <path d="M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v6.5" />
+    <path d="M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1.2a6 6 0 0 1-4.6-2.2l-3-3.6a1.6 1.6 0 0 1 2.3-2.2L8 14.5" />
+  </Glyph>
+)

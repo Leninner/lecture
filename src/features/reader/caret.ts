@@ -215,3 +215,34 @@ export function spanOf(anchor: Grip, head: Grip): Range | null {
   out.setEnd(to.endContainer, to.endOffset)
   return out
 }
+
+/** La palabra siguiente o anterior a la cabeza, cruzando de un trozo de
+ *  renglón al siguiente y de página en página. */
+export function nextWord(from: Grip, dir: 1 | -1, divs: readonly HTMLElement[]): Grip | null {
+  const text = from.div.textContent ?? ''
+  if (dir === 1) {
+    let i = from.end
+    while (i < text.length && SPACE.test(text[i]!)) i++
+    if (i < text.length) return { div: from.div, ...wordAt(text, i) }
+  } else {
+    let i = from.start
+    while (i > 0 && SPACE.test(text[i - 1]!)) i--
+    if (i > 0) return { div: from.div, ...wordAt(text, i - 1) }
+  }
+  let at = divs.indexOf(from.div) + dir
+  while (at >= 0 && at < divs.length) {
+    const div = divs[at]!
+    const t = div.textContent ?? ''
+    if (dir === 1) {
+      let i = 0
+      while (i < t.length && SPACE.test(t[i]!)) i++
+      if (i < t.length) return { div, ...wordAt(t, i) }
+    } else {
+      let i = t.length
+      while (i > 0 && SPACE.test(t[i - 1]!)) i--
+      if (i > 0) return { div, ...wordAt(t, i - 1) }
+    }
+    at += dir
+  }
+  return null
+}

@@ -6,11 +6,24 @@ import { Toolbar } from './components/Toolbar'
 import { useMediaQuery } from './components/useMediaQuery'
 import { Library } from './features/library/Library'
 import { Settings } from './features/settings/Settings'
+import { useGestures } from './store/gestures'
 import { useRoute } from './store/route'
 
 // El lector arrastra pdf.js (unos 400 kB). Detrás de un import perezoso, la
 // biblioteca abre al instante y el visor solo llega al abrir un documento.
 const Reader = lazy(() => import('./features/reader/Reader'))
+// La bienvenida de las señas solo baja si alguien la abre.
+const SignOnboarding = lazy(() => import('./features/signs/SignOnboarding'))
+
+function Onboarding() {
+  const open = useGestures((s) => s.onboarding)
+  if (!open) return null
+  return (
+    <Suspense fallback={null}>
+      <SignOnboarding />
+    </Suspense>
+  )
+}
 
 /** El mismo corte que usa la biblioteca para decidir barra lateral o píldoras.
  *  Con barra lateral no hace falta la barra superior: la marca, la búsqueda y
@@ -36,6 +49,7 @@ export default function App() {
         {/* En el lector de móvil hay barra inferior: la tarjeta se sube. */}
         <PwaPrompts raised />
         <CommandPalette />
+        <Onboarding />
       </>
     )
   }
@@ -46,6 +60,7 @@ export default function App() {
         <Settings />
         <PwaPrompts />
         <CommandPalette />
+        <Onboarding />
       </>
     )
   }

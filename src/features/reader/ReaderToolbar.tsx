@@ -6,6 +6,7 @@ import { useAnnotations } from '../../store/annotations'
 import { type FitMode, useReader } from '../../store/reader'
 import { useRoute } from '../../store/route'
 import { AreaBadge } from './AreaBadge'
+import { GestureButton } from './GestureHud'
 import { PageField } from './PageField'
 import { SavedBadge } from './SavedBadge'
 import { SearchField } from './SearchField'
@@ -85,6 +86,7 @@ export function ReaderToolbar({ ready }: { ready: boolean }) {
               <MarkerIcon className="size-[17px]" />
             </button>
           </Tooltip>
+          <GestureButton />
           <ThemeControl />
           <div className="hidden xl:block">
             <SavedBadge />

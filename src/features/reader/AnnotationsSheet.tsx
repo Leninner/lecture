@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { SignHelp } from '../signs/SignHelp'
 import { Annotations } from './Annotations'
 
 /** Arrastre mínimo para que cuente como cierre. */
@@ -63,6 +64,7 @@ export function AnnotationsSheet({ onClose }: { onClose: () => void }) {
         </div>
         <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
           <Annotations />
+          <SignHelp />
         </div>
       </div>
     </div>

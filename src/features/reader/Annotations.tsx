@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SearchIcon } from '../../components/icons'
+import { ChevronDownIcon, SearchIcon } from '../../components/icons'
 import { exportDocument } from '../../lib/backup'
 import { useMediaQuery } from '../../components/useMediaQuery'
 import type { AnnotationRecord } from '../../lib/db'
@@ -7,6 +7,7 @@ import { HIGHLIGHTS, highlightDot } from '../../lib/highlights'
 import { fold } from '../../lib/search'
 import { useAnnotations } from '../../store/annotations'
 import { useReader } from '../../store/reader'
+import { useSidePanel } from '../../store/sidePanel'
 import { AnnotationCard } from './AnnotationCard'
 import { AreaBadge } from './AreaBadge'
 import { NoteEditor } from './NoteEditor'
@@ -166,6 +167,8 @@ export function Annotations() {
   const select = useAnnotations((s) => s.select)
   const edit = useAnnotations((s) => s.edit)
   const remove = useAnnotations((s) => s.remove)
+  const expanded = useSidePanel((s) => s.notesOpen)
+  const toggleNotes = useSidePanel((s) => s.toggleNotes)
 
   // Filtrar y agrupar en un solo paso: la lista ya viene ordenada por página y
   // por dónde empieza la cita, así que basta con cortar cuando cambia el tramo.
@@ -201,22 +204,59 @@ export function Annotations() {
   }, [notes, query, colors, sections])
 
   const open = editing ? notes?.find((note) => note.id === editing) : undefined
-  if (open) return <NoteEditor key={open.id} note={open} />
+  if (open) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <NoteEditor key={open.id} note={open} />
+      </div>
+    )
+  }
 
   const total = notes?.length ?? 0
   const filtering = query.trim() !== '' || colors.length > 0
 
+  const header = (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={toggleNotes}
+        aria-expanded={expanded}
+        aria-label={expanded ? 'Plegar anotaciones' : 'Desplegar anotaciones'}
+        className="-mx-1.5 -my-1 flex min-w-0 flex-1 items-center gap-2 rounded-btn px-1.5 py-1 text-left transition-colors duration-150 hover:bg-fill"
+      >
+        <h2 className="text-body font-strong tracking-[-0.01em]">Anotaciones</h2>
+        <span className="tnum text-meta text-ink-4">
+          {filtering ? `${shown.length} de ${total}` : total}
+        </span>
+      </button>
+      {expanded ? <ExportMenu docId={docId} count={total} /> : null}
+      {/* La flecha, siempre al borde: en la misma columna que la de Señas. Es
+          un atajo para el ratón; el teclado ya tiene el título. */}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={toggleNotes}
+        className="-mr-1.5 -my-1 grid size-7 shrink-0 place-items-center rounded-btn text-ink-3 transition-colors duration-150 hover:bg-fill"
+      >
+        <ChevronDownIcon className={`size-4 transition-transform duration-200 ${expanded ? '' : 'rotate-180'}`} />
+      </button>
+    </div>
+  )
+
+  // Plegada: solo la cabecera, y el resto del panel para lo de debajo.
+  if (!expanded) {
+    return (
+      <div data-annotations-ui className="flex shrink-0 flex-col px-4 py-3">
+        {header}
+      </div>
+    )
+  }
+
   return (
-    <div data-annotations-ui className="flex h-full min-h-0 flex-col">
+    <div data-annotations-ui className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-col gap-3 border-b border-hairline px-4 pt-4 pb-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-body font-strong tracking-[-0.01em]">Anotaciones</h2>
-          <span className="tnum text-meta text-ink-4">
-            {filtering ? `${shown.length} de ${total}` : total}
-          </span>
-          <span className="flex-1" />
-          <ExportMenu docId={docId} count={total} />
-        </div>
+        {header}
 
         <AreaBadge className="self-start" />
 

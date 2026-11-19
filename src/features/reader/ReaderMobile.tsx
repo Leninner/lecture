@@ -1,5 +1,6 @@
 import {
   ArrowLeftIcon,
+  HandIcon,
   MarkerIcon,
   PanelIcon,
   SearchIcon,
@@ -7,6 +8,7 @@ import {
 } from '../../components/icons'
 import { ThemeControl } from '../../components/ThemeControl'
 import { useAnnotations } from '../../store/annotations'
+import { useGestures } from '../../store/gestures'
 import { useReader } from '../../store/reader'
 import { useRoute } from '../../store/route'
 import { SavedBadge } from './SavedBadge'
@@ -63,6 +65,8 @@ export function ReaderDock() {
   const panel = useAnnotations((s) => s.panel)
   const togglePanel = useAnnotations((s) => s.togglePanel)
   const go = useRoute((s) => s.go)
+  const gestures = useGestures((s) => s.active)
+  const toggleGestures = useGestures((s) => s.toggle)
 
   return (
     <nav className="z-30 flex min-h-16 shrink-0 items-center justify-between gap-2 border-t border-hairline bg-toolbar px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur-[20px]">
@@ -88,6 +92,17 @@ export function ReaderDock() {
         }`}
       >
         <MarkerIcon className="size-[18px]" />
+      </button>
+      <button
+        type="button"
+        aria-label="Leer con señas"
+        aria-pressed={gestures}
+        onClick={() => toggleGestures()}
+        className={`grid size-11 place-items-center rounded-btn transition-colors duration-150 ease-out ${
+          gestures ? 'bg-accent-soft text-accent-ink' : 'text-ink-2'
+        }`}
+      >
+        <HandIcon className="size-[18px]" />
       </button>
       <button
         type="button"

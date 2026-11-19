@@ -3,12 +3,15 @@ import { AlertIcon, ArrowRightIcon, LockIcon } from '../../components/icons'
 import { Spinner } from '../../components/Spinner'
 import { COARSE, useMediaQuery, WIDE } from '../../components/useMediaQuery'
 import { useAnnotations } from '../../store/annotations'
+import { useGestures } from '../../store/gestures'
 import { usePalette } from '../../store/palette'
 import { useReader } from '../../store/reader'
 import { useRoute } from '../../store/route'
 import { Annotations } from './Annotations'
 import { readerCommands } from './commands'
 import { AnnotationsSheet } from './AnnotationsSheet'
+import { SignHelp } from '../signs/SignHelp'
+import { GestureHud } from './GestureHud'
 import { HighlightPopover } from './HighlightPopover'
 import { PageList } from './PageList'
 import { PointerFx } from './PointerFx'
@@ -170,6 +173,9 @@ export default function Reader({ docId }: { docId: string }) {
   useEffect(() => {
     void open(docId)
     return () => {
+      // Salir del documento apaga la cámara: al abrir otro no debe volver a
+      // encenderse sin que nadie lo pida.
+      useGestures.getState().toggle(false)
       close()
       resetNotes()
       dropThumbnails(docId)
@@ -239,14 +245,16 @@ export default function Reader({ docId }: { docId: string }) {
         )}
 
         {wide && ready && panel ? (
-          <aside className="w-[312px] shrink-0 border-l border-hairline bg-panel">
+          <aside className="flex w-[312px] shrink-0 flex-col border-l border-hairline bg-panel">
             <Annotations />
+            <SignHelp />
           </aside>
         ) : null}
       </div>
 
       {ready ? <HighlightPopover /> : null}
       {ready && !coarse ? <PointerFx /> : null}
+      {ready ? <GestureHud /> : null}
 
       {floating ? (
         <div
