@@ -52,7 +52,7 @@ test('capturas de escritorio', async ({ page }) => {
   await page.screenshot({ path: shot('05-popover-tema') })
   await page.keyboard.press('Escape')
 
-  // Hover en la primera card: aparece el botón de quitar.
+  // Hover en la primera card: aparece el botón de eliminar.
   await page.getByRole('article').first().hover()
   await page.waitForTimeout(220)
   await page.screenshot({ path: shot('06-card-hover') })

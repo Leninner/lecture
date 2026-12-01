@@ -38,7 +38,6 @@ test('abrir una tarjeta lleva al lector y pinta la página con su texto encima',
   await expect(canvases(page).first()).toBeVisible()
   // La capa de texto es la del PDF, no un dibujo: se puede leer y seleccionar.
   await expect(page.locator('.textLayer').first()).toContainText('La casa del muelle')
-  await expect(page.getByText('Guardado localmente')).toBeVisible()
 })
 
 test('el texto del PDF se puede seleccionar y cae justo encima del dibujo', async ({ page }) => {

@@ -132,7 +132,7 @@ export function PaletteTiles({
   label,
   mode,
 }: Omit<TilesProps<PalettePref>, 'options'> & {
-  options: ReadonlyArray<Option<PalettePref> & { hint: string }>
+  options: ReadonlyArray<Option<PalettePref>>
   mode: ThemeMode
 }) {
   return (
@@ -156,22 +156,17 @@ export function PaletteTiles({
             >
               <ThemePreview skin={SKIN[option.value][mode]} />
             </span>
-            <span className="flex flex-col gap-1">
-              <span className="flex items-center gap-2">
-                <span
-                  className={`grid size-[15px] place-items-center rounded-full ${
-                    active ? 'bg-accent' : 'ring-[1.5px] ring-inset ring-outline'
-                  }`}
-                >
-                  {active ? <span className="size-1.5 rounded-full bg-white" /> : null}
-                </span>
-                <span
-                  className={`text-label ${active ? 'font-semibold' : 'font-medium text-ink-2'}`}
-                >
-                  {option.label}
-                </span>
+            <span className="flex items-center gap-2">
+              <span
+                className={`grid size-[15px] place-items-center rounded-full ${
+                  active ? 'bg-accent' : 'ring-[1.5px] ring-inset ring-outline'
+                }`}
+              >
+                {active ? <span className="size-1.5 rounded-full bg-white" /> : null}
               </span>
-              <span className="pl-[23px] text-meta leading-[1.45] text-ink-3">{option.hint}</span>
+              <span className={`text-label ${active ? 'font-semibold' : 'font-medium text-ink-2'}`}>
+                {option.label}
+              </span>
             </span>
           </button>
         )

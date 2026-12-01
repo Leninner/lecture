@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CloseIcon, PlusIcon, StarIcon, TrashIcon } from '../../components/icons'
-import { type CollectionRecord, setMembership, softDeleteDocument, toggleFavorite } from '../../lib/db'
+import { type CollectionRecord, setMembership, toggleFavorite } from '../../lib/db'
 import { useLibrary } from '../../store/library'
 import { AddToCollection } from './AddToCollection'
 
@@ -11,6 +11,8 @@ interface SelectionBarProps {
   /** Id de la colección abierta: dentro de una, «Quitar» la saca de ahí y no
    *  borra el documento, que es lo que uno espera al estar mirándola. */
   openCollection: string | null
+  /** Fuera de una colección se eliminan; lo confirma el diálogo de la biblioteca. */
+  onRemove: (ids: readonly string[]) => void
 }
 
 const action =
@@ -23,10 +25,10 @@ export function SelectionBar({
   collections,
   memberCount,
   openCollection,
+  onRemove,
 }: SelectionBarProps) {
   const clear = useLibrary((s) => s.clear)
   const [adding, setAdding] = useState(false)
-  const [armed, setArmed] = useState(false)
 
   const count = selection.length
   const label = count === 1 ? '1 seleccionado' : `${count} seleccionados`
@@ -81,17 +83,12 @@ export function SelectionBar({
               clear()
               return
             }
-            if (!armed) return setArmed(true)
-            for (const id of selection) void softDeleteDocument(id)
-            setArmed(false)
-            clear()
+            onRemove(selection)
           }}
-          className={`${action} ${
-            armed ? 'bg-danger text-white' : 'text-tooltip-key hover:text-tooltip-fg'
-          }`}
+          className={`${action} text-tooltip-key hover:text-tooltip-fg`}
         >
           <TrashIcon className="size-[15px]" />
-          {openCollection ? 'Quitar de aquí' : armed ? 'Confirmar' : 'Quitar'}
+          {openCollection ? 'Quitar de aquí' : 'Eliminar'}
         </button>
 
         <button

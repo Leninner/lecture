@@ -91,7 +91,7 @@ export function CollectionsPanel({ collections, counts }: CollectionsPanelProps)
     <div className="flex flex-col gap-2.5">
       {collections.length === 0 ? (
         <p className="rounded-panel bg-sunken px-3.5 py-4 text-meta text-ink-3">
-          Todavía no hay colecciones. Crea una y arrastra libros a su fila.
+          Todavía no hay colecciones.
         </p>
       ) : (
         <div className="flex flex-col overflow-hidden rounded-panel bg-sunken">
@@ -132,10 +132,6 @@ export function CollectionsPanel({ collections, counts }: CollectionsPanelProps)
           Crear
         </button>
       </form>
-
-      <p className="text-meta leading-[1.55] text-ink-3">
-        Borrar una colección no borra los libros: solo deshace la agrupación.
-      </p>
     </div>
   )
 }

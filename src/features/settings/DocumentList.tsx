@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { CloseIcon, PageIcon } from '../../components/icons'
+import { PageIcon, TrashIcon } from '../../components/icons'
 import type { DocumentRecord } from '../../lib/db'
 import { formatBytes } from '../../lib/format'
 
@@ -18,18 +17,8 @@ function Row({
   notes: number
   onRemove: (id: string) => void
 }) {
-  // Quitar en dos toques, el mismo gesto que en las tarjetas de la biblioteca.
-  const [armed, setArmed] = useState(false)
-
-  useEffect(() => {
-    if (!armed) return
-    const timer = window.setTimeout(() => setArmed(false), 3500)
-    return () => window.clearTimeout(timer)
-  }, [armed])
-
   return (
     <div
-      onMouseLeave={() => setArmed(false)}
       className="flex items-center gap-3 border-b border-hairline px-3.5 py-3 last:border-b-0"
     >
       <span className="grid h-8 w-[26px] shrink-0 place-items-center overflow-hidden rounded-[4px] bg-paper shadow-hair">
@@ -50,13 +39,11 @@ function Row({
       </span>
       <button
         type="button"
-        onClick={() => (armed ? onRemove(doc.id) : setArmed(true))}
-        aria-label={armed ? `Confirmar quitar ${doc.title}` : `Quitar ${doc.title}`}
-        className={`flex h-7 shrink-0 items-center rounded-ctl px-1.5 text-eyebrow font-semibold transition-colors duration-150 ease-out ${
-          armed ? 'bg-danger text-white' : 'text-ink-dim hover:text-danger'
-        }`}
+        onClick={() => onRemove(doc.id)}
+        aria-label={`Eliminar ${doc.title}`}
+        className="grid size-7 shrink-0 place-items-center rounded-ctl text-ink-dim transition-colors duration-150 ease-out hover:bg-fill hover:text-danger"
       >
-        {armed ? 'Quitar' : <CloseIcon className="size-3.5" />}
+        <TrashIcon className="size-3.5" />
       </button>
     </div>
   )

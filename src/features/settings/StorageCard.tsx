@@ -12,7 +12,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export function StorageCard({ status, documents, annotations }: StorageCardProps) {
   const line = `${plural(documents, 'documento', 'documentos')} · ${
     annotations === 0 ? 'sin anotaciones' : plural(annotations, 'anotación', 'anotaciones')
-  } · todo en este dispositivo`
+  }`
 
   return (
     <div className="flex flex-col gap-3 rounded-panel bg-sunken p-4">

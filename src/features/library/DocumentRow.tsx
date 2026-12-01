@@ -1,4 +1,4 @@
-import { CheckIcon, PageIcon } from '../../components/icons'
+import { CheckIcon, PageIcon, TrashIcon } from '../../components/icons'
 import type { CollectionRecord, DocumentRecord } from '../../lib/db'
 import { formatBytes, formatPercent, formatWhen } from '../../lib/format'
 import { highlightDot } from '../../lib/highlights'
@@ -11,6 +11,7 @@ interface DocumentRowProps {
   selected: boolean
   selecting: boolean
   onToggle: (docId: string, additive: boolean) => void
+  onRemove: (id: string) => void
 }
 
 /** La vista de lista existe para lo que la rejilla no puede enseñar: en qué
@@ -22,6 +23,7 @@ export function DocumentRow({
   selected,
   selecting,
   onToggle,
+  onRemove,
 }: DocumentRowProps) {
   const opened = doc.openedAt !== null
 
@@ -41,7 +43,7 @@ export function DocumentRow({
         event.preventDefault()
         onToggle(doc.id, additive)
       }}
-      className={`flex h-[54px] items-center gap-3.5 rounded-field px-3 transition-colors duration-150 ease-out ${
+      className={`group/row flex h-[54px] items-center gap-3.5 rounded-field px-3 transition-colors duration-150 ease-out ${
         selected ? 'bg-surface ring-[1.5px] ring-accent' : 'hover:bg-surface hover:shadow-hair'
       }`}
     >
@@ -124,6 +126,26 @@ export function DocumentRow({
 
       <span className="tnum hidden w-[104px] shrink-0 text-right text-meta text-ink-4 md:block">
         {formatWhen(doc.openedAt ?? doc.createdAt)}
+      </span>
+
+      <span
+        role="button"
+        tabIndex={0}
+        aria-label={`Eliminar ${doc.title}`}
+        onClick={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          onRemove(doc.id)
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return
+          event.preventDefault()
+          event.stopPropagation()
+          onRemove(doc.id)
+        }}
+        className="grid size-7 shrink-0 place-items-center rounded-ctl text-ink-dim transition-colors duration-150 ease-out hover:bg-fill hover:text-danger"
+      >
+        <TrashIcon className="size-3.5" />
       </span>
     </a>
   )

@@ -633,6 +633,16 @@
   font-size: calc(var(--read-size) * 0.875);
 }
 
+/* Ajustes se lee a 1 rem. Los controles siguen usando los mismos tokens; aquí
+   solo se suben un escalón dentro de la pantalla. */
+.settings-type {
+  --text-eyebrow: 0.75rem;
+  --text-meta: 0.875rem;
+  --text-label: 1rem;
+  --text-body: 1rem;
+  --text-lead: 1rem;
+}
+
 @utility eyebrow {
   font-size: var(--text-eyebrow);
   line-height: 1.3;

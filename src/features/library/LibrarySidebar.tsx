@@ -240,15 +240,6 @@ export function LibrarySidebar({
           </button>
           <ThemeControl placement="top" />
         </div>
-        <p
-          className="flex items-center gap-2.5 px-2.5 py-1.5 text-meta text-ink-3"
-          title="Los documentos y las notas no salen de este navegador"
-        >
-          <span className="grid w-[15px] shrink-0 place-items-center">
-            <span className="size-1.5 rounded-full bg-accent" />
-          </span>
-          Todo local
-        </p>
       </div>
     </header>
   )

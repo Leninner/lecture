@@ -8,7 +8,6 @@ import {
   CloseIcon,
   ContrastIcon,
   InfoIcon,
-  LockIcon,
   PageIcon,
   TranslateIcon,
 } from '../../components/icons'
@@ -41,6 +40,7 @@ import { DocumentList } from './DocumentList'
 import { GestureSettings } from './GestureSettings'
 import { LayoutTiles, OptionList, PaletteTiles, ThemeTiles } from './OptionTiles'
 import { StorageCard } from './StorageCard'
+import { DeleteDialog } from '../library/DeleteDialog'
 
 const SHELF = '(min-width: 1024px)'
 const TABLET = '(min-width: 640px)'
@@ -50,37 +50,31 @@ type PaneId = 'apariencia' | 'traduccion' | 'biblioteca' | 'almacenamiento' | 'a
 const PANES: ReadonlyArray<{
   id: PaneId
   label: string
-  blurb: string
   Icon: typeof BooksIcon
 }> = [
   {
     id: 'apariencia',
     label: 'Apariencia',
-    blurb: 'Cómo se ve la app, cómo se colocan las páginas y cómo se sigue el renglón.',
     Icon: ContrastIcon,
   },
   {
     id: 'traduccion',
     label: 'Traducción',
-    blurb: 'Qué idioma esperas encontrar y a cuál quieres llegar.',
     Icon: TranslateIcon,
   },
   {
     id: 'biblioteca',
     label: 'Biblioteca',
-    blurb: 'Tus colecciones y los documentos que hay guardados.',
     Icon: BooksIcon,
   },
   {
     id: 'almacenamiento',
     label: 'Almacenamiento',
-    blurb: 'Cuánto ocupa todo y cómo llevártelo a otro sitio.',
     Icon: PageIcon,
   },
   {
     id: 'acerca',
     label: 'Acerca de',
-    blurb: 'Versión, privacidad y lo que todavía no existe.',
     Icon: InfoIcon,
   },
 ]
@@ -157,6 +151,7 @@ export function Settings() {
   // En teléfono se entra en una sección; en tablet y escritorio siempre hay
   // una abierta, así que `null` solo existe por debajo de 640 px.
   const [pane, setPane] = useState<PaneId | null>(null)
+  const [removing, setRemoving] = useState<string | null>(null)
   const current = pane ?? 'apariencia'
 
   const docCount = documents?.length ?? 0
@@ -221,7 +216,6 @@ export function Settings() {
           <div className="flex flex-col overflow-hidden rounded-panel bg-panel ring-1 ring-hairline ring-inset">
             <SwitchRow
               label="Tono cálido"
-              hint="Tiñe la pantalla de un tono cálido, más cómodo de noche."
               checked={warm}
               onChange={(on) => setNight({ warm: on })}
             />
@@ -237,10 +231,6 @@ export function Settings() {
             disabled={!warm}
             onChange={(v) => setNight({ warmth: v })}
           />
-          <p className="text-meta leading-[1.55] text-ink-3">
-            Atenuar baja el brillo por debajo del mínimo del sistema: es lo que más ayuda a leer de
-            noche, también en modo oscuro.
-          </p>
         </Group>
 
         <Group title="Texto de traducciones y anotaciones">
@@ -283,10 +273,6 @@ export function Settings() {
               label="Disposición de las páginas"
             />
           )}
-          <p className="text-meta leading-[1.55] text-ink-3">
-            Con «Auto» se pagina en pantallas táctiles y se hace scroll continuo con ratón. «Libro»
-            necesita una pantalla de al menos 1024&nbsp;px; por debajo se lee continuo.
-          </p>
         </Group>
 
         <CursorSettings tablet={tablet} coarse={coarse} />
@@ -301,12 +287,6 @@ export function Settings() {
           <ArrowRightIcon className="size-4 shrink-0 text-ink-3" />
           <LanguageSelect value={to} onChange={setTo} label="Traducir a" />
         </div>
-        <p className="text-meta leading-[1.55] text-ink-3">
-          Al soltar una selección, el popover ofrece traducirla. En Chrome y Edge de escritorio se
-          resuelve en el propio dispositivo; en el resto se consulta MyMemory, que es lo único que
-          sale de aquí y solo al pulsar. Lo traducido queda en caché: repetirlo no gasta cuota ni
-          necesita red.
-        </p>
       </Group>
     ),
 
@@ -320,7 +300,7 @@ export function Settings() {
           <DocumentList
             documents={documents ?? []}
             counts={counts ?? new Map()}
-            onRemove={(id) => void softDeleteDocument(id)}
+            onRemove={setRemoving}
           />
         </Group>
       </>
@@ -336,41 +316,12 @@ export function Settings() {
     ),
 
     acerca: (
-      <>
-        <Group title="Esta copia">
-          <div className="flex flex-col overflow-hidden rounded-panel bg-sunken">
-            <p className="flex items-center gap-3 border-b border-hairline px-3.5 py-3 text-label">
-              <span className="flex-1 font-semibold">Versión</span>
-              <span className="tnum text-meta text-ink-3">
-                {__APP_VERSION__.replace(/\.0$/, '')} · funciona sin conexión
-              </span>
-            </p>
-            <p className="flex items-center gap-3 px-3.5 py-3">
-              <span className="flex flex-1 flex-col gap-0.5">
-                <span className="text-label font-semibold">Todo local</span>
-                <span className="text-meta text-ink-3">
-                  Los documentos y las notas no salen de este navegador.
-                </span>
-              </span>
-              <span className="size-2 shrink-0 rounded-full bg-accent" />
-            </p>
-          </div>
-        </Group>
-
-        {/* No es un botón muerto: es un aviso de qué no hay todavía, y por qué
-            el modelo de datos lleva `deviceId` y `updatedAt` desde el día uno. */}
-        <section className="flex flex-col gap-2 opacity-55">
-          <div className="flex items-center gap-2">
-            <h2 className="eyebrow">Sincronización entre dispositivos</h2>
-            <span className="rounded-tip bg-fill px-[7px] py-[3px] text-[10px] font-semibold tracking-[0.04em] text-ink-3 uppercase">
-              Pronto
-            </span>
-          </div>
-          <p className="text-meta leading-[1.55] text-ink-3">
-            Tus anotaciones seguirán siendo tuyas: cifradas en el dispositivo antes de salir.
-          </p>
-        </section>
-      </>
+      <div className="flex flex-col overflow-hidden rounded-panel bg-sunken">
+        <p className="flex items-center gap-3 px-3.5 py-3 text-label">
+          <span className="flex-1 font-medium">Versión</span>
+          <span className="tnum text-meta text-ink-3">{__APP_VERSION__.replace(/\.0$/, '')}</span>
+        </p>
+      </div>
     ),
   }
 
@@ -385,12 +336,29 @@ export function Settings() {
     </button>
   )
 
-  const content = <div className="flex flex-col gap-7">{panes[current]}</div>
+  const removingDocs = (documents ?? []).filter((d) => d.id === removing)
+
+  const content = (
+    <div className="flex flex-col gap-7">
+      {panes[current]}
+      {removingDocs.length > 0 ? (
+        <DeleteDialog
+          docs={removingDocs}
+          notes={counts?.get(removingDocs[0]!.id) ?? 0}
+          onCancel={() => setRemoving(null)}
+          onConfirm={() => {
+            void softDeleteDocument(removingDocs[0]!.id)
+            setRemoving(null)
+          }}
+        />
+      ) : null}
+    </div>
+  )
 
   /* ── Escritorio: raíl de secciones y una columna de lectura ───────────── */
   if (shelf) {
     return (
-      <div className="flex h-dvh overflow-hidden bg-canvas">
+      <div className="settings-type flex h-dvh overflow-hidden bg-canvas">
         <div className="flex w-[244px] shrink-0 flex-col gap-4 px-3 pt-5 pb-4 pl-[18px]">
           <button
             type="button"
@@ -434,16 +402,13 @@ export function Settings() {
 
           <div className="flex-1" />
           <p className="px-2.5 text-eyebrow tracking-normal normal-case text-ink-dim">
-            Lecture XI {__APP_VERSION__.replace(/\.0$/, '')} · sin conexión
+            Lecture XI {__APP_VERSION__.replace(/\.0$/, '')}
           </p>
         </div>
 
         <main className="mr-4 mb-4 flex-1 overflow-y-auto rounded-card border border-hairline bg-sunken">
           <div className="flex max-w-[680px] flex-col gap-7 px-12 py-10">
-            <header className="flex flex-col gap-1.5">
-              <h2 className="text-display font-bold tracking-[-0.025em]">{meta.label}</h2>
-              <p className="text-label leading-[1.5] text-ink-3">{meta.blurb}</p>
-            </header>
+            <h2 className="text-display font-bold tracking-[-0.025em]">{meta.label}</h2>
             {content}
           </div>
         </main>
@@ -454,7 +419,7 @@ export function Settings() {
   /* ── Tablet: las mismas secciones como pestañas y una sola columna ────── */
   if (tablet) {
     return (
-      <div className="min-h-dvh bg-canvas">
+      <div className="settings-type min-h-dvh bg-canvas">
         <div className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-7 pt-8 pb-16">
           <header className="flex items-center gap-3">
             <h1 className="flex-1 text-hero font-bold tracking-[-0.03em]">Ajustes</h1>
@@ -487,7 +452,6 @@ export function Settings() {
             })}
           </div>
 
-          <p className="text-label leading-[1.5] text-ink-3">{meta.blurb}</p>
           {content}
         </div>
       </div>
@@ -497,7 +461,7 @@ export function Settings() {
   /* ── Teléfono: índice de filas, y se entra en una ─────────────────────── */
   if (pane === null) {
     return (
-      <div className="min-h-dvh bg-canvas">
+      <div className="settings-type min-h-dvh bg-canvas">
         <div className="flex flex-col gap-5 px-4 pt-6 pb-[calc(3rem+env(safe-area-inset-bottom))]">
           <header className="flex items-center gap-3">
             <h1 className="flex-1 text-hero font-bold tracking-[-0.03em]">Ajustes</h1>
@@ -521,18 +485,8 @@ export function Settings() {
             ))}
           </nav>
 
-          <div className="flex items-start gap-3 rounded-card bg-accent-soft p-4">
-            <LockIcon className="size-[18px] shrink-0 text-accent-ink" />
-            <p className="flex flex-col gap-1">
-              <span className="text-label font-semibold text-accent-ink">Todo local</span>
-              <span className="text-meta leading-[1.5] text-ink-2">
-                Tus libros y tus notas se guardan en este dispositivo. No hay cuenta ni servidor.
-              </span>
-            </p>
-          </div>
-
           <p className="text-center text-meta text-ink-dim">
-            Lecture XI {__APP_VERSION__.replace(/\.0$/, '')} · funciona sin conexión
+            Lecture XI {__APP_VERSION__.replace(/\.0$/, '')}
           </p>
         </div>
       </div>
@@ -540,7 +494,7 @@ export function Settings() {
   }
 
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="settings-type min-h-dvh bg-canvas">
       <div className="flex flex-col gap-5 px-4 pt-6 pb-[calc(3rem+env(safe-area-inset-bottom))]">
         <button
           type="button"

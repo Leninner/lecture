@@ -29,7 +29,8 @@ export function SwitchRow({
   onChange,
 }: {
   label: string
-  hint: string
+  /** Se queda como tooltip: la fila solo enseña el nombre. */
+  hint?: string
   checked: boolean
   onChange: (value: boolean) => void
 }) {
@@ -39,13 +40,11 @@ export function SwitchRow({
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      title={hint}
       onClick={() => onChange(!checked)}
       className="flex items-center gap-3 border-b border-hairline px-3.5 py-3 text-left last:border-b-0"
     >
-      <span className="flex flex-1 flex-col gap-0.5">
-        <span className="text-label font-semibold">{label}</span>
-        <span className="text-meta text-ink-3">{hint}</span>
-      </span>
+      <span className="flex-1 text-label font-medium">{label}</span>
       <span
         aria-hidden
         className={`relative h-[22px] w-9 shrink-0 rounded-full transition-colors duration-150 ease-out ${
@@ -188,9 +187,6 @@ export function CursorSettings({ tablet, coarse }: { tablet: boolean; coarse: bo
               onChange={(locate) => set({ locate })}
             />
           </div>
-          <p className="text-meta leading-[1.55] text-ink-3">
-            Solo cambia dentro del lector. La biblioteca y los ajustes usan el puntero del sistema.
-          </p>
         </Group>
       )}
 
@@ -251,12 +247,6 @@ export function CursorSettings({ tablet, coarse }: { tablet: boolean; coarse: bo
             onChange={(advanceMark) => set({ advanceMark })}
           />
         </div>
-        <p className="text-meta leading-[1.55] text-ink-3">
-          {coarse
-            ? 'La regla y el foco se colocan en el renglón que tocas. '
-            : 'La regla y el foco siguen al renglón que tiene el puntero. '}
-          En el lector, <kbd className="font-mono">L</kbd> la enciende y la apaga.
-        </p>
       </Group>
     </>
   )

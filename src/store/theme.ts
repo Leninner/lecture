@@ -96,8 +96,7 @@ export const THEME_OPTIONS: ReadonlyArray<{ value: ThemePref; label: string }> =
 export const PALETTE_OPTIONS: ReadonlyArray<{
   value: PalettePref
   label: string
-  hint: string
 }> = [
-  { value: 'papel', label: 'Papel', hint: 'Grises cálidos, como una hoja impresa.' },
-  { value: 'nieve', label: 'Nieve', hint: 'Blanco y gris frío, la paleta original.' },
+  { value: 'papel', label: 'Papel' },
+  { value: 'nieve', label: 'Nieve' },
 ]

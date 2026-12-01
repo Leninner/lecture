@@ -88,10 +88,7 @@ export function BackupPanel() {
         }}
       />
 
-      <p className="text-meta leading-[1.55] text-ink-3">
-        El JSON lleva tus anotaciones y los datos de cada documento, no los PDFs: pesan demasiado
-        para meterlos dentro. Al importar se emparejan con los PDFs que ya tengas aquí.
-      </p>
+      <p className="text-meta text-ink-3">La copia no incluye los PDFs.</p>
 
       {error ? (
         <p role="alert" className="rounded-btn bg-danger-soft px-3 py-2.5 text-meta text-danger">

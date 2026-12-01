@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { CheckIcon, CloseIcon, PageIcon, StarIcon } from '../../components/icons'
+import { CheckIcon, PageIcon, StarIcon, TrashIcon } from '../../components/icons'
 import type { DocumentRecord } from '../../lib/db'
 import { formatBytes, formatNotes, formatPages, formatPercent, formatWhen } from '../../lib/format'
 import { readerHref } from '../../store/route'
@@ -25,16 +24,6 @@ export function DocumentCard({
   onRemove,
   onFavorite,
 }: DocumentCardProps) {
-  // Quitar es en dos toques en vez de un diálogo: el primero arma el botón,
-  // el segundo confirma, y se desarma solo si el usuario se va.
-  const [armed, setArmed] = useState(false)
-
-  useEffect(() => {
-    if (!armed) return
-    const timer = window.setTimeout(() => setArmed(false), 3500)
-    return () => window.clearTimeout(timer)
-  }, [armed])
-
   const opened = doc.openedAt !== null
   const status = opened ? formatPercent(doc.progress) : 'Sin abrir'
   const when = formatWhen(doc.openedAt ?? doc.createdAt)
@@ -42,7 +31,6 @@ export function DocumentCard({
   return (
     <article
       className="group/card relative flex flex-col"
-      onMouseLeave={() => setArmed(false)}
       draggable
       onDragStart={(event) => {
         // Arrastrar una tarjeta no marcada arrastra solo esa; si la selección
@@ -137,15 +125,11 @@ export function DocumentCard({
 
         <button
           type="button"
-          onClick={() => (armed ? onRemove(doc.id) : setArmed(true))}
-          aria-label={armed ? `Confirmar quitar ${doc.title}` : `Quitar ${doc.title}`}
-          className={`flex h-7 items-center gap-1 rounded-full px-2 text-eyebrow font-semibold shadow-hair backdrop-blur-[12px] transition-[opacity,background-color] duration-150 ease-out focus-visible:opacity-100 ${
-            armed
-              ? 'bg-danger text-white opacity-100'
-              : 'bg-panel/85 text-ink-2 opacity-0 group-hover/card:opacity-100 hover:text-ink'
-          }`}
+          onClick={() => onRemove(doc.id)}
+          aria-label={`Eliminar ${doc.title}`}
+          className="grid size-7 place-items-center rounded-full bg-panel/85 text-ink-2 opacity-0 shadow-hair backdrop-blur-[12px] transition-opacity duration-150 ease-out group-hover/card:opacity-100 hover:text-danger focus-visible:opacity-100"
         >
-          {armed ? 'Quitar' : <CloseIcon className="size-3.5" />}
+          <TrashIcon className="size-3.5" />
         </button>
       </div>
     </article>

@@ -138,10 +138,13 @@ test('quitar un documento pide confirmación y deja el registro en baja lógica'
   await expect(cards(page)).toHaveCount(1)
 
   await cards(page).hover()
-  await page.getByRole('button', { name: /^Quitar / }).click()
-  const confirm = page.getByRole('button', { name: /^Confirmar quitar/ })
-  await expect(confirm).toBeVisible()
-  await confirm.click()
+  await page.getByRole('button', { name: /^Eliminar / }).click()
+  const dialog = page.getByRole('alertdialog')
+  await expect(dialog).toContainText('También se borrarán sus anotaciones.')
+  await dialog.getByRole('button', { name: 'Eliminar' }).click()
+  // Dos pasos: tras el primero el libro sigue ahí.
+  await expect(cards(page)).toHaveCount(1)
+  await dialog.getByRole('button', { name: 'Sí, eliminar' }).click()
 
   await expect(cards(page)).toHaveCount(0)
   await expect(page.getByText('Arrastra tu PDF aquí')).toBeVisible()

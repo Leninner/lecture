@@ -242,11 +242,11 @@ test.describe('los ajustes se rehacen para cada tamaño', () => {
       'true',
     )
     // Solo se ve la sección abierta: lo de almacenamiento no está por ahí suelto.
-    await expect(page.getByText('todo en este dispositivo')).toHaveCount(0)
+    await expect(page.getByText(/documentos? · /)).toHaveCount(0)
     await expect(page.getByRole('radio', { name: 'Sistema' })).toBeVisible()
 
     await rail.getByRole('tab', { name: 'Almacenamiento' }).click()
-    await expect(page.getByText('todo en este dispositivo')).toBeVisible()
+    await expect(page.getByText(/documentos? · /)).toBeVisible()
     await expect(page.getByRole('radio', { name: 'Sistema' })).toHaveCount(0)
   })
 

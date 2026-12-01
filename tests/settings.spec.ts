@@ -77,7 +77,7 @@ test('⚙ abre los ajustes y ✕ vuelve por donde se vino', async ({ page }) => 
   await openSettings(page)
   expect(new URL(page.url()).hash).toBe('#/ajustes')
   await openPane(page, 'Almacenamiento')
-  await expect(page.getByText('todo en este dispositivo')).toBeVisible()
+  await expect(page.getByText('1 documento · sin anotaciones')).toBeVisible()
 
   await page.getByRole('button', { name: 'Cerrar los ajustes' }).click()
   await expect(page.getByRole('article')).toHaveCount(1)
@@ -94,7 +94,7 @@ test('los ajustes cuentan documentos, anotaciones y espacio', async ({ page }) =
   await openStorage(page)
 
   await expect(
-    page.getByText('1 documento · 2 anotaciones · todo en este dispositivo'),
+    page.getByText('1 documento · 2 anotaciones'),
   ).toBeVisible()
 
   // Y la fila del documento lleva su propio recuento junto al tamaño.
@@ -108,8 +108,10 @@ test('quitar un documento desde los ajustes lo saca de la biblioteca', async ({ 
   await openSettings(page)
   await openPane(page, 'Biblioteca')
 
-  await page.getByRole('button', { name: 'Quitar sample' }).click()
-  await page.getByRole('button', { name: 'Confirmar quitar sample' }).click()
+  await page.getByRole('button', { name: 'Eliminar sample' }).click()
+  const dialog = page.getByRole('alertdialog')
+  await dialog.getByRole('button', { name: 'Eliminar' }).click()
+  await dialog.getByRole('button', { name: 'Sí, eliminar' }).click()
 
   await expect(page.getByText('Todavía no has añadido ningún PDF')).toBeVisible()
   await page.getByRole('button', { name: 'Cerrar los ajustes' }).click()

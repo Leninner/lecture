@@ -11,7 +11,6 @@ import { useAnnotations } from '../../store/annotations'
 import { useGestures } from '../../store/gestures'
 import { useReader } from '../../store/reader'
 import { useRoute } from '../../store/route'
-import { SavedBadge } from './SavedBadge'
 import { SearchField } from './SearchField'
 import { ZoomControl } from './ZoomControl'
 
@@ -112,7 +111,6 @@ export function ReaderDock() {
       >
         <SettingsIcon className="size-[18px]" />
       </button>
-      <SavedBadge compact />
     </nav>
   )
 }

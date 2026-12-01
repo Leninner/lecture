@@ -8,7 +8,6 @@ import { useRoute } from '../../store/route'
 import { AreaBadge } from './AreaBadge'
 import { GestureButton } from './GestureHud'
 import { PageField } from './PageField'
-import { SavedBadge } from './SavedBadge'
 import { SearchField } from './SearchField'
 import { ZoomControl } from './ZoomControl'
 
@@ -88,9 +87,6 @@ export function ReaderToolbar({ ready }: { ready: boolean }) {
           </Tooltip>
           <GestureButton />
           <ThemeControl />
-          <div className="hidden xl:block">
-            <SavedBadge />
-          </div>
         </>
       ) : (
         <>

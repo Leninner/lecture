@@ -18,6 +18,7 @@ import { readStorageStatus, type StorageStatus } from '../../lib/storage'
 import { useImports } from '../../store/imports'
 import { type LibraryNav, navCollectionId, useLibrary } from '../../store/library'
 import { CollectionChips } from './CollectionChips'
+import { DeleteDialog } from './DeleteDialog'
 import { DocumentCard } from './DocumentCard'
 import { DocumentRow } from './DocumentRow'
 import { DropZone } from './DropZone'
@@ -60,6 +61,7 @@ export function Library() {
   const importFiles = useImports((s) => s.importFiles)
   const [storage, setStorage] = useState<StorageStatus | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<readonly string[]>([])
   const picker = useRef<HTMLInputElement>(null)
   const wide = useMediaQuery(SHELF)
 
@@ -192,7 +194,7 @@ export function Library() {
           selecting={selection.length > 0}
           onToggle={onToggle}
           onFavorite={(id) => void toggleFavorite(id)}
-          onRemove={(id) => void softDeleteDocument(id)}
+          onRemove={(id) => setRemoving([id])}
         />
       ))}
 
@@ -220,6 +222,7 @@ export function Library() {
         <span className="hidden w-[84px] text-right sm:block">Notas</span>
         <span className="w-[96px] text-right">Progreso</span>
         <span className="hidden w-[104px] text-right md:block">Abierto</span>
+        <span className="w-7" />
       </div>
       {shown.map((doc) => (
         <DocumentRow
@@ -230,6 +233,7 @@ export function Library() {
           selected={selection.includes(doc.id)}
           selecting={selection.length > 0}
           onToggle={onToggle}
+          onRemove={(id) => setRemoving([id])}
         />
       ))}
     </div>
@@ -267,6 +271,21 @@ export function Library() {
     </div>
   )
 
+  const removingDocs = docs.filter((d) => removing.includes(d.id))
+  const deleting =
+    removingDocs.length > 0 ? (
+      <DeleteDialog
+        docs={removingDocs}
+        notes={removingDocs.reduce((sum, d) => sum + (notes?.get(d.id) ?? 0), 0)}
+        onCancel={() => setRemoving([])}
+        onConfirm={() => {
+          for (const doc of removingDocs) void softDeleteDocument(doc.id)
+          setRemoving([])
+          clear()
+        }}
+      />
+    ) : null
+
   const body = (
     <>
       <DropZone dragging={dragging} onFiles={handleFiles} standalone={empty} />
@@ -279,6 +298,7 @@ export function Library() {
         </section>
       )}
       {picking}
+      {deleting}
     </>
   )
 
@@ -301,6 +321,7 @@ export function Library() {
             collections={live}
             memberCount={memberCount}
             openCollection={openCollection}
+            onRemove={setRemoving}
           />
         ) : null}
       </>
@@ -339,6 +360,7 @@ export function Library() {
           collections={live}
           memberCount={memberCount}
           openCollection={openCollection}
+          onRemove={setRemoving}
         />
       ) : null}
     </>

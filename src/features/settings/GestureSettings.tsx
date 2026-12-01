@@ -17,11 +17,6 @@ export function GestureSettings() {
   return (
     <section className="flex flex-col gap-2.5">
       <h2 className="eyebrow">Leer con señas</h2>
-      <p className="text-meta leading-[1.55] text-ink-3">
-        Letras del alfabeto LSEC que hacen lo mismo que en nvim. V entra al modo visual: W y B
-        eligen palabras, J y K renglones, M resalta. Se encienden con el botón de la mano o la
-        tecla G. La cámara se procesa en este dispositivo.
-      </p>
 
       <div className="grid grid-cols-4 gap-2">
         {SIGN_LABELS.map((l) => (
