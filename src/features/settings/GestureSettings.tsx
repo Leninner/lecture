@@ -3,7 +3,7 @@ import { actionOf, isTrained, SIGN_CREDIT, SIGN_LABELS, signImage } from '../../
 import { type AutoOff, AUTO_OFF_OPTIONS, SPEED_MAX, SPEED_MIN, useGestures } from '../../store/gestures'
 import { Slider, SwitchRow } from './CursorSettings'
 
-/** «Leer con señas», dentro de Apariencia. Se encienden desde el lector
+/** Grupo «Leer con señas», en Preferencias. Se encienden desde el lector
  *  —botón de la mano o `G`—; aquí se afinan y se vuelven a grabar. */
 export function GestureSettings() {
   const speed = useGestures((s) => s.speed)

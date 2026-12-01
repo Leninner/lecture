@@ -4,7 +4,7 @@ const KEY = 'lecture-xi.night'
 
 export const WARMTH_MIN = 0.1
 export const WARMTH_MAX = 0.6
-const WARMTH_DEFAULT = 0.25
+export const WARMTH_DEFAULT = 0.25
 
 export const DIM_MAX = 0.7
 

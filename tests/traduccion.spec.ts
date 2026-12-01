@@ -184,7 +184,6 @@ test('el par de idiomas se elige en Ajustes y manda en el popover', async ({ pag
   await importFile(page, 'libro.pdf')
 
   await page.getByRole('button', { name: 'Ajustes' }).click()
-  await page.getByRole('tab', { name: 'Traducción' }).click()
   await page.getByLabel('Traducir a').selectOption('fr')
   await page.getByRole('button', { name: 'Cerrar los ajustes' }).click()
 

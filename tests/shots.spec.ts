@@ -178,7 +178,7 @@ test('capturas de los ajustes', async ({ page }) => {
   await page.getByRole('radio', { name: 'Claro' }).click()
   await page.waitForTimeout(300)
 
-  await page.getByRole('tab', { name: 'Almacenamiento' }).click()
+  await page.getByRole('tab', { name: 'Biblioteca' }).click()
   // Resumen de una importación con un documento que no está aquí.
   await page.getByLabel('Importar una copia de Lecture XI').setInputFiles({
     name: 'copia.json',

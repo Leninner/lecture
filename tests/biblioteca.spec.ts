@@ -200,7 +200,7 @@ test('la copia de seguridad se lleva las colecciones y las devuelve', async ({ p
   await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Ajustes' }).click()
-  await page.getByRole('tab', { name: 'Almacenamiento' }).click()
+  await page.getByRole('tab', { name: 'Biblioteca' }).click()
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Exportar todo' }).click(),
@@ -221,7 +221,7 @@ test('la copia de seguridad se lleva las colecciones y las devuelve', async ({ p
   await expect(cards(page)).toHaveCount(1)
 
   await page.getByRole('button', { name: 'Ajustes' }).click()
-  await page.getByRole('tab', { name: 'Almacenamiento' }).click()
+  await page.getByRole('tab', { name: 'Biblioteca' }).click()
   await page
     .getByLabel('Importar una copia de Lecture XI')
     .setInputFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(text) })
@@ -237,7 +237,7 @@ test.describe('los ajustes se rehacen para cada tamaño', () => {
     await page.getByRole('button', { name: 'Ajustes' }).click()
 
     const rail = page.getByRole('tablist', { name: 'Secciones de ajustes' })
-    await expect(rail.getByRole('tab', { name: 'Apariencia' })).toHaveAttribute(
+    await expect(rail.getByRole('tab', { name: 'Preferencias' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
@@ -245,7 +245,7 @@ test.describe('los ajustes se rehacen para cada tamaño', () => {
     await expect(page.getByText(/documentos? · /)).toHaveCount(0)
     await expect(page.getByRole('radio', { name: 'Sistema' })).toBeVisible()
 
-    await rail.getByRole('tab', { name: 'Almacenamiento' }).click()
+    await rail.getByRole('tab', { name: 'Biblioteca' }).click()
     await expect(page.getByText(/documentos? · /)).toBeVisible()
     await expect(page.getByRole('radio', { name: 'Sistema' })).toHaveCount(0)
   })
@@ -258,8 +258,8 @@ test.describe('los ajustes se rehacen para cada tamaño', () => {
     await expect(page.getByRole('tablist', { name: 'Secciones de ajustes' })).toBeVisible()
     await expect(page.getByRole('radio', { name: 'Oscuro' })).toBeVisible()
 
-    await page.getByRole('tab', { name: 'Traducción' }).click()
-    await expect(page.getByLabel('Traducir a')).toBeVisible()
+    await page.getByRole('tab', { name: 'Biblioteca' }).click()
+    await expect(page.getByRole('button', { name: 'Exportar todo' })).toBeVisible()
     await expect(page.getByRole('radio', { name: 'Oscuro' })).toHaveCount(0)
   })
 
@@ -271,8 +271,8 @@ test.describe('los ajustes se rehacen para cada tamaño', () => {
     await expect(index).toBeVisible()
     await expect(page.getByRole('radio', { name: 'Oscuro' })).toHaveCount(0)
 
-    await index.getByRole('button', { name: 'Apariencia' }).click()
-    await expect(page.getByRole('heading', { name: 'Apariencia' })).toBeVisible()
+    await index.getByRole('button', { name: 'Preferencias' }).click()
+    await expect(page.getByRole('heading', { name: 'Preferencias' })).toBeVisible()
     const dark = page.getByRole('radio', { name: 'Oscuro' })
     await expect(dark).toBeVisible()
 

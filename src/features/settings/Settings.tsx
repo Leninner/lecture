@@ -7,9 +7,6 @@ import {
   ChevronRightIcon,
   CloseIcon,
   ContrastIcon,
-  InfoIcon,
-  PageIcon,
-  TranslateIcon,
 } from '../../components/icons'
 import { COARSE, useMediaQuery } from '../../components/useMediaQuery'
 import {
@@ -24,9 +21,10 @@ import { readStorageStatus, type StorageStatus } from '../../lib/storage'
 import { type LangCode, LANGUAGES } from '../../lib/translate'
 import { LAYOUT_OPTIONS, useLayoutPref } from '../../store/layout'
 import { useRoute } from '../../store/route'
-import { DIM_MAX, useNight, WARMTH_MAX, WARMTH_MIN } from '../../store/nightLight'
+import { DIM_MAX, useNight, WARMTH_DEFAULT, WARMTH_MAX, WARMTH_MIN } from '../../store/nightLight'
 import { PALETTE_OPTIONS, THEME_OPTIONS, useTheme } from '../../store/theme'
 import {
+  TEXT_SIZE_DEFAULT,
   TEXT_SIZE_MAX,
   TEXT_SIZE_MIN,
   TEXT_SIZE_STEP,
@@ -35,7 +33,7 @@ import {
 import { useTranslationPrefs } from '../../store/translation'
 import { BackupPanel } from './BackupPanel'
 import { CollectionsPanel } from './CollectionsPanel'
-import { CursorSettings, Slider, SwitchRow } from './CursorSettings'
+import { PointerSettings, ReadingAidSettings, Slider, SwitchRow } from './CursorSettings'
 import { DocumentList } from './DocumentList'
 import { GestureSettings } from './GestureSettings'
 import { LayoutTiles, OptionList, PaletteTiles, ThemeTiles } from './OptionTiles'
@@ -45,7 +43,9 @@ import { DeleteDialog } from '../library/DeleteDialog'
 const SHELF = '(min-width: 1024px)'
 const TABLET = '(min-width: 640px)'
 
-type PaneId = 'apariencia' | 'traduccion' | 'biblioteca' | 'almacenamiento' | 'acerca'
+/** Dos secciones y no más: cómo se lee, y qué hay guardado. Con el contenido
+ *  repartido en columnas cabe todo sin trocearlo en ocho apartados de un grupo. */
+type PaneId = 'preferencias' | 'biblioteca'
 
 const PANES: ReadonlyArray<{
   id: PaneId
@@ -53,29 +53,14 @@ const PANES: ReadonlyArray<{
   Icon: typeof BooksIcon
 }> = [
   {
-    id: 'apariencia',
-    label: 'Apariencia',
+    id: 'preferencias',
+    label: 'Preferencias',
     Icon: ContrastIcon,
-  },
-  {
-    id: 'traduccion',
-    label: 'Traducción',
-    Icon: TranslateIcon,
   },
   {
     id: 'biblioteca',
     label: 'Biblioteca',
     Icon: BooksIcon,
-  },
-  {
-    id: 'almacenamiento',
-    label: 'Almacenamiento',
-    Icon: PageIcon,
-  },
-  {
-    id: 'acerca',
-    label: 'Acerca de',
-    Icon: InfoIcon,
   },
 ]
 
@@ -152,7 +137,7 @@ export function Settings() {
   // una abierta, así que `null` solo existe por debajo de 640 px.
   const [pane, setPane] = useState<PaneId | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
-  const current = pane ?? 'apariencia'
+  const current = pane ?? 'preferencias'
 
   const docCount = documents?.length ?? 0
   const noteCount = annotations?.length ?? 0
@@ -174,7 +159,7 @@ export function Settings() {
   const meta = PANES.find((p) => p.id === current)!
 
   const panes: Record<PaneId, React.ReactNode> = {
-    apariencia: (
+    preferencias: (
       <>
         <Group title="Tema">
           {tablet ? (
@@ -210,27 +195,35 @@ export function Settings() {
             min={0}
             max={DIM_MAX}
             step={0.05}
-            format={(v) => (v === 0 ? 'No' : `${Math.round(v * 100)}%`)}
+            format={(v) => (v === 0 ? 'Apagado' : `${Math.round(v * 100)}%`)}
+            ends={['Sin atenuar', 'Más oscuro']}
             onChange={(v) => setNight({ dim: v })}
           />
+          {/* La intensidad solo existe con el tono encendido: va dentro de su
+              tarjeta y aparece con él, en vez de quedarse apagada al lado. */}
           <div className="flex flex-col overflow-hidden rounded-panel bg-panel ring-1 ring-hairline ring-inset">
             <SwitchRow
               label="Tono cálido"
               checked={warm}
               onChange={(on) => setNight({ warm: on })}
             />
+            {warm ? (
+              <div className="px-3.5 pt-3 pb-3.5">
+                <Slider
+                  id="night-warmth"
+                  label="Intensidad"
+                  value={warmth}
+                  min={WARMTH_MIN}
+                  max={WARMTH_MAX}
+                  step={0.05}
+                  format={(v) => `${Math.round(v * 100)}%`}
+                  ends={['Sutil', 'Intenso']}
+                  defaultValue={WARMTH_DEFAULT}
+                  onChange={(v) => setNight({ warmth: v })}
+                />
+              </div>
+            ) : null}
           </div>
-          <Slider
-            id="night-warmth"
-            label="Intensidad del tono"
-            value={warmth}
-            min={WARMTH_MIN}
-            max={WARMTH_MAX}
-            step={0.05}
-            format={(v) => `${Math.round(v * 100)}%`}
-            disabled={!warm}
-            onChange={(v) => setNight({ warmth: v })}
-          />
         </Group>
 
         <Group title="Texto de traducciones y anotaciones">
@@ -242,6 +235,11 @@ export function Settings() {
             max={TEXT_SIZE_MAX}
             step={TEXT_SIZE_STEP}
             format={(v) => `${Math.round(v * 16)} px`}
+            ends={[
+              <span key="a" className="text-[13px] font-semibold">A</span>,
+              <span key="b" className="text-[21px] leading-none font-semibold">A</span>,
+            ]}
+            defaultValue={TEXT_SIZE_DEFAULT}
             onChange={setTextSize}
           />
           <div
@@ -275,19 +273,20 @@ export function Settings() {
           )}
         </Group>
 
-        <CursorSettings tablet={tablet} coarse={coarse} />
+        <ReadingAidSettings tablet={tablet} />
+        {/* Sin puntero no hay nada que configurar. */}
+        {coarse ? null : <PointerSettings tablet={tablet} />}
+
+        <Group title="Traducción">
+          <div className="flex items-center gap-2">
+            <LanguageSelect value={from} onChange={setFrom} label="Idioma del texto" />
+            <ArrowRightIcon className="size-4 shrink-0 text-ink-3" />
+            <LanguageSelect value={to} onChange={setTo} label="Traducir a" />
+          </div>
+        </Group>
+
         <GestureSettings />
       </>
-    ),
-
-    traduccion: (
-      <Group title="Idiomas">
-        <div className="flex items-center gap-2">
-          <LanguageSelect value={from} onChange={setFrom} label="Idioma del texto" />
-          <ArrowRightIcon className="size-4 shrink-0 text-ink-3" />
-          <LanguageSelect value={to} onChange={setTo} label="Traducir a" />
-        </div>
-      </Group>
     ),
 
     biblioteca: (
@@ -303,25 +302,12 @@ export function Settings() {
             onRemove={setRemoving}
           />
         </Group>
-      </>
-    ),
 
-    almacenamiento: (
-      <>
         <Group title="Espacio">
           <StorageCard status={storage} documents={docCount} annotations={noteCount} />
         </Group>
         <BackupPanel />
       </>
-    ),
-
-    acerca: (
-      <div className="flex flex-col overflow-hidden rounded-panel bg-sunken">
-        <p className="flex items-center gap-3 px-3.5 py-3 text-label">
-          <span className="flex-1 font-medium">Versión</span>
-          <span className="tnum text-meta text-ink-3">{__APP_VERSION__.replace(/\.0$/, '')}</span>
-        </p>
-      </div>
     ),
   }
 
@@ -339,8 +325,13 @@ export function Settings() {
   const removingDocs = (documents ?? []).filter((d) => d.id === removing)
 
   const content = (
-    <div className="flex flex-col gap-7">
-      {panes[current]}
+    <>
+      {/* Los grupos se reparten en columnas según el ancho del panel, no de la
+          ventana: una en tablet y teléfono, dos y tres cuando el escritorio
+          da para ello. Ningún grupo se parte entre columnas. */}
+      <div className="@[1040px]:columns-2 @[1560px]:columns-3 gap-x-12 [&>*]:mb-7 [&>*]:break-inside-avoid [&>*:last-child]:mb-0">
+        {panes[current]}
+      </div>
       {removingDocs.length > 0 ? (
         <DeleteDialog
           docs={removingDocs}
@@ -352,7 +343,7 @@ export function Settings() {
           }}
         />
       ) : null}
-    </div>
+    </>
   )
 
   /* ── Escritorio: raíl de secciones y una columna de lectura ───────────── */
@@ -406,8 +397,8 @@ export function Settings() {
           </p>
         </div>
 
-        <main className="mr-4 mb-4 flex-1 overflow-y-auto rounded-card border border-hairline bg-sunken">
-          <div className="flex max-w-[680px] flex-col gap-7 px-12 py-10">
+        <main className="@container mr-4 mb-4 flex-1 overflow-y-auto rounded-card border border-hairline bg-sunken">
+          <div className="flex max-w-[680px] flex-col gap-7 px-12 py-10 @[1040px]:max-w-[1180px] @[1560px]:max-w-[1680px]">
             <h2 className="text-display font-bold tracking-[-0.025em]">{meta.label}</h2>
             {content}
           </div>
@@ -453,6 +444,10 @@ export function Settings() {
           </div>
 
           {content}
+
+          <p className="text-center text-meta text-ink-dim">
+            Lecture XI {__APP_VERSION__.replace(/\.0$/, '')}
+          </p>
         </div>
       </div>
     )

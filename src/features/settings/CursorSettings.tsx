@@ -61,6 +61,9 @@ export function SwitchRow({
   )
 }
 
+/** Deslizador con pista propia: la nativa sale negra en claro y no enseña
+ *  cuánto llevas. `ends` nombra los dos extremos —un porcentaje suelto no dice
+ *  hacia dónde es «más»— y `defaultValue` da una vuelta atrás de un clic. */
 export function Slider({
   id,
   label,
@@ -70,6 +73,8 @@ export function Slider({
   step,
   format,
   disabled,
+  ends,
+  defaultValue,
   onChange,
 }: {
   id: string
@@ -80,16 +85,32 @@ export function Slider({
   step: number
   format: (value: number) => string
   disabled?: boolean
+  ends?: readonly [React.ReactNode, React.ReactNode]
+  defaultValue?: number
   onChange: (value: number) => void
 }) {
+  const fill = max > min ? (value - min) / (max - min) : 0
+  const moved =
+    !disabled && defaultValue !== undefined && Math.abs(value - defaultValue) > step / 2
   return (
     <div className={`flex flex-col gap-1.5 ${disabled ? 'opacity-45' : ''}`}>
-      <label htmlFor={id} className="flex items-center justify-between text-label font-medium">
-        {label}
+      <div className="flex items-baseline gap-2.5 text-label font-medium">
+        <label htmlFor={id} className="flex-1">
+          {label}
+        </label>
+        {moved ? (
+          <button
+            type="button"
+            onClick={() => onChange(defaultValue)}
+            className="text-meta font-medium text-accent-ink hover:underline"
+          >
+            Restablecer
+          </button>
+        ) : null}
         <output htmlFor={id} className="tnum text-meta text-ink-3">
           {format(value)}
         </output>
-      </label>
+      </div>
       <input
         id={id}
         type="range"
@@ -99,8 +120,15 @@ export function Slider({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full accent-accent"
+        className="range"
+        style={{ '--range-fill': fill } as React.CSSProperties}
       />
+      {ends ? (
+        <div aria-hidden className="flex items-end justify-between text-meta text-ink-4">
+          <span>{ends[0]}</span>
+          <span>{ends[1]}</span>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -135,15 +163,13 @@ function PointerPreview() {
   )
 }
 
-/** «Cursor y lectura», dentro de Apariencia. En pantallas táctiles no hay
- *  puntero que configurar, así que esa parte no se enseña. */
-export function CursorSettings({ tablet, coarse }: { tablet: boolean; coarse: boolean }) {
+/** Grupo «Puntero». En pantallas táctiles no hay puntero que configurar,
+ *  así que Ajustes no lo enseña. */
+export function PointerSettings({ tablet }: { tablet: boolean }) {
   const prefs = useCursorPrefs()
   const set = prefs.setPrefs
 
   return (
-    <>
-      {coarse ? null : (
         <Group title="Puntero">
           {tablet ? (
             <Segmented
@@ -170,6 +196,7 @@ export function CursorSettings({ tablet, coarse }: { tablet: boolean; coarse: bo
             max={SIZE_MAX}
             step={0.25}
             format={(v) => `${v}×`}
+            defaultValue={1}
             disabled={prefs.pointer === 'system'}
             onChange={(size) => set({ size })}
           />
@@ -188,8 +215,15 @@ export function CursorSettings({ tablet, coarse }: { tablet: boolean; coarse: bo
             />
           </div>
         </Group>
-      )}
+  )
+}
 
+/** «Ayuda de lectura», en Preferencias. */
+export function ReadingAidSettings({ tablet }: { tablet: boolean }) {
+  const prefs = useCursorPrefs()
+  const set = prefs.setPrefs
+
+  return (
       <Group title="Ayuda de lectura">
         {tablet ? (
           <Segmented
@@ -248,6 +282,5 @@ export function CursorSettings({ tablet, coarse }: { tablet: boolean; coarse: bo
           />
         </div>
       </Group>
-    </>
   )
 }

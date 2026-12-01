@@ -48,15 +48,15 @@ const openSettings = async (page: Page): Promise<void> => {
 }
 
 /** Los ajustes ya no son una columna única: cada grupo vive en su sección y
- *  se entra por el raíl. Abre siempre en «Apariencia». */
+ *  se entra por el raíl. Abre siempre en «Preferencias». */
 const openPane = async (page: Page, name: string): Promise<void> => {
   await page.getByRole('tab', { name }).click()
-  await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible()
+  await expect(page.getByRole('heading', { name, level: 2, exact: true })).toBeVisible()
 }
 
 const openStorage = async (page: Page): Promise<void> => {
   await openSettings(page)
-  await openPane(page, 'Almacenamiento')
+  await openPane(page, 'Biblioteca')
 }
 
 const importBackup = (page: Page, text: string) =>
@@ -76,7 +76,7 @@ test('⚙ abre los ajustes y ✕ vuelve por donde se vino', async ({ page }) => 
 
   await openSettings(page)
   expect(new URL(page.url()).hash).toBe('#/ajustes')
-  await openPane(page, 'Almacenamiento')
+  await openPane(page, 'Biblioteca')
   await expect(page.getByText('1 documento · sin anotaciones')).toBeVisible()
 
   await page.getByRole('button', { name: 'Cerrar los ajustes' }).click()
@@ -193,7 +193,7 @@ test('una copia cuyo documento no está aquí lo dice por su nombre', async ({ p
   await openPane(page, 'Biblioteca')
   await expect(page.getByText('Todavía no has añadido ningún PDF')).toBeVisible()
 
-  await openPane(page, 'Almacenamiento')
+  await openPane(page, 'Biblioteca')
   await importBackup(page, file.text)
   await expect(page.getByText(/1 sin documento en esta biblioteca \(libro\)/)).toBeVisible()
 })
@@ -284,8 +284,8 @@ test('cursor y ayuda de lectura se eligen en ajustes y se aplican en el lector',
   page,
 }) => {
   await openSettings(page)
-  await page.getByRole('radiogroup', { name: 'Puntero' }).getByRole('radio', { name: 'Contraste' }).click()
   await page.getByRole('radiogroup', { name: 'Ayuda de lectura' }).getByRole('radio', { name: 'Regla' }).click()
+  await page.getByRole('radiogroup', { name: 'Puntero' }).getByRole('radio', { name: 'Contraste' }).click()
   await page.getByRole('switch', { name: 'Halo' }).click()
   await expect(page.getByRole('switch', { name: 'Halo' })).toHaveAttribute('aria-checked', 'true')
 
