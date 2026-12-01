@@ -618,6 +618,21 @@
   filter: invert(0.83) hue-rotate(180deg);
 }
 
+/* Texto que se lee fuera de la página: traducción, cita y nota. El tamaño lo
+   pone `store/textSize` en `--read-size`; aquí solo las proporciones. */
+:root {
+  --read-size: 1rem;
+}
+@utility read-text {
+  font-size: var(--read-size);
+}
+@utility read-quote {
+  font-size: calc(var(--read-size) * 0.9375);
+}
+@utility read-note {
+  font-size: calc(var(--read-size) * 0.875);
+}
+
 @utility eyebrow {
   font-size: var(--text-eyebrow);
   line-height: 1.3;

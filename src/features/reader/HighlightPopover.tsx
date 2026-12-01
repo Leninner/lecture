@@ -138,7 +138,7 @@ export function HighlightPopover() {
       aria-label={translating ? 'Traducción' : editing ? 'Anotación' : 'Subrayar la selección'}
       className={`fixed z-50 animate-pop rounded-panel bg-surface px-3 py-2.5 shadow-popover ${
         translating
-          ? 'flex w-[300px] max-w-[calc(100vw-16px)] flex-col gap-2'
+          ? 'flex w-[calc(var(--read-size)*20)] max-w-[calc(100vw-16px)] flex-col gap-2'
           : 'flex items-center gap-2.5'
       }`}
       style={{
@@ -164,6 +164,29 @@ export function HighlightPopover() {
               {labelOf(from)} → {labelOf(to)}
             </span>
             <span className="flex-1" />
+            {/* Se oye el original mientras se lee la traducción: no depende de
+                que la traducción haya llegado, ni de la red. */}
+            {canSpeak ? (
+              <Tooltip label={speaking ? 'Detener' : 'Pronunciar en inglés'}>
+                <button
+                  type="button"
+                  aria-label={speaking ? 'Detener pronunciación' : 'Pronunciar en inglés'}
+                  aria-pressed={speaking}
+                  onClick={toggleSpeech}
+                  className={`${BUTTON} ${
+                    speaking
+                      ? 'bg-accent-soft text-accent-ink'
+                      : 'bg-fill text-ink-2 hover:bg-fill-hover hover:text-ink'
+                  }`}
+                >
+                  {speaking ? (
+                    <StopIcon className="size-[15px]" />
+                  ) : (
+                    <SpeakerIcon className="size-[15px]" />
+                  )}
+                </button>
+              </Tooltip>
+            ) : null}
             {state.status === 'done' ? (
               <Tooltip label={copiedTranslation ? 'Copiado' : 'Copiar traducción'}>
                 <button
@@ -191,7 +214,7 @@ export function HighlightPopover() {
             {state.status === 'loading' ? (
               <p className="text-meta text-ink-3">Traduciendo…</p>
             ) : state.status === 'done' ? (
-              <p className="text-body text-ink">{state.text}</p>
+              <p className="read-text leading-[1.55] text-ink">{state.text}</p>
             ) : state.status === 'error' ? (
               <div className="flex flex-col items-start gap-1.5">
                 <p className="text-meta text-ink-2">{MESSAGES[state.kind]}</p>

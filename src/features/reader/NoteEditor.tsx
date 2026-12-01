@@ -55,7 +55,7 @@ export function NoteEditor({ note }: { note: AnnotationRecord }) {
         {note.quote === null ? (
           <span className="text-label text-ink-3">Resaltado por área</span>
         ) : (
-          <span className="max-h-28 overflow-y-auto font-read text-label leading-[1.6] text-ink-2">
+          <span className="max-h-28 overflow-y-auto font-read read-quote leading-[1.6] text-ink-2">
             {note.quote}
           </span>
         )}
@@ -70,7 +70,7 @@ export function NoteEditor({ note }: { note: AnnotationRecord }) {
         }}
         placeholder="Escribe aquí…"
         aria-label="Nota de la anotación"
-        className="min-h-0 flex-1 resize-none bg-transparent text-body leading-[1.6] text-ink outline-none placeholder:text-ink-dim"
+        className="min-h-0 flex-1 resize-none bg-transparent read-text leading-[1.6] text-ink outline-none placeholder:text-ink-dim"
       />
 
       <p className="border-t border-hairline pt-3 text-eyebrow text-ink-4">

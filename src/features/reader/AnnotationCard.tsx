@@ -55,12 +55,12 @@ export function AnnotationCard({
         {area ? (
           <span className="text-label text-ink-3">Resaltado por área</span>
         ) : (
-          <span className="font-read text-label leading-[1.6] text-ink-2">{note.quote}</span>
+          <span className="font-read read-quote leading-[1.6] text-ink-2">{note.quote}</span>
         )}
       </button>
 
       {note.note ? (
-        <p className="mt-2.5 rounded-btn bg-note px-[11px] py-2.5 text-meta leading-[1.55] whitespace-pre-wrap text-ink shadow-hair">
+        <p className="mt-2.5 rounded-btn bg-note px-[11px] py-2.5 read-note leading-[1.55] whitespace-pre-wrap text-ink shadow-hair">
           {note.note}
         </p>
       ) : null}

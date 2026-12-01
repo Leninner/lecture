@@ -27,6 +27,12 @@ import { LAYOUT_OPTIONS, useLayoutPref } from '../../store/layout'
 import { useRoute } from '../../store/route'
 import { DIM_MAX, useNight, WARMTH_MAX, WARMTH_MIN } from '../../store/nightLight'
 import { PALETTE_OPTIONS, THEME_OPTIONS, useTheme } from '../../store/theme'
+import {
+  TEXT_SIZE_MAX,
+  TEXT_SIZE_MIN,
+  TEXT_SIZE_STEP,
+  useTextSize,
+} from '../../store/textSize'
 import { useTranslationPrefs } from '../../store/translation'
 import { BackupPanel } from './BackupPanel'
 import { CollectionsPanel } from './CollectionsPanel'
@@ -134,6 +140,8 @@ export function Settings() {
   const setNight = useNight((s) => s.setNight)
   const layout = useLayoutPref((s) => s.pref)
   const setLayout = useLayoutPref((s) => s.setPref)
+  const textSize = useTextSize((s) => s.size)
+  const setTextSize = useTextSize((s) => s.setSize)
   const from = useTranslationPrefs((s) => s.from)
   const to = useTranslationPrefs((s) => s.to)
   const setFrom = useTranslationPrefs((s) => s.setFrom)
@@ -233,6 +241,30 @@ export function Settings() {
             Atenuar baja el brillo por debajo del mínimo del sistema: es lo que más ayuda a leer de
             noche, también en modo oscuro.
           </p>
+        </Group>
+
+        <Group title="Texto de traducciones y anotaciones">
+          <Slider
+            id="text-size"
+            label="Tamaño"
+            value={textSize}
+            min={TEXT_SIZE_MIN}
+            max={TEXT_SIZE_MAX}
+            step={TEXT_SIZE_STEP}
+            format={(v) => `${Math.round(v * 16)} px`}
+            onChange={setTextSize}
+          />
+          <div
+            aria-hidden
+            className="flex flex-col gap-2 rounded-panel bg-sunken p-3.5 ring-1 ring-hairline ring-inset"
+          >
+            <span className="font-read read-quote leading-[1.6] text-ink-2">
+              In a village of La Mancha, the name of which I have no desire to call to mind.
+            </span>
+            <span className="read-text leading-[1.55] text-ink">
+              En un lugar de la Mancha, de cuyo nombre no quiero acordarme.
+            </span>
+          </div>
         </Group>
 
         <Group title="Disposición de las páginas">
