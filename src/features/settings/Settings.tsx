@@ -66,7 +66,17 @@ const PANES: ReadonlyArray<{
 
 const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="flex flex-col gap-2.5">
-    <h2 className="eyebrow">{title}</h2>
+    <h4 className="eyebrow">{title}</h4>
+    {children}
+  </section>
+)
+
+/** Un capítulo es una columna con nombre: agrupa lo que se decide junto y le
+ *  da a la página tres cosas que leer en vez de nueve grupos del mismo peso.
+ *  Dentro, los grupos van holgados entre sí y apretados por dentro. */
+const Chapter = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="flex min-w-0 flex-col gap-8">
+    <h3 className="-mb-2 border-b border-hairline pb-3 text-title font-semibold">{title}</h3>
     {children}
   </section>
 )
@@ -161,6 +171,7 @@ export function Settings() {
   const panes: Record<PaneId, React.ReactNode> = {
     preferencias: (
       <>
+        <Chapter title="Apariencia">
         <Group title="Tema">
           {tablet ? (
             <ThemeTiles
@@ -225,7 +236,9 @@ export function Settings() {
             ) : null}
           </div>
         </Group>
+        </Chapter>
 
+        <Chapter title="Lectura">
         <Group title="Texto de traducciones y anotaciones">
           <Slider
             id="text-size"
@@ -274,8 +287,6 @@ export function Settings() {
         </Group>
 
         <ReadingAidSettings tablet={tablet} />
-        {/* Sin puntero no hay nada que configurar. */}
-        {coarse ? null : <PointerSettings tablet={tablet} />}
 
         <Group title="Traducción">
           <div className="flex items-center gap-2">
@@ -284,13 +295,19 @@ export function Settings() {
             <LanguageSelect value={to} onChange={setTo} label="Traducir a" />
           </div>
         </Group>
+        </Chapter>
 
-        <GestureSettings />
+        {/* Sin puntero no hay nada que configurar. */}
+        <Chapter title={coarse ? 'Señas' : 'Puntero y señas'}>
+          {coarse ? null : <PointerSettings tablet={tablet} />}
+          <GestureSettings />
+        </Chapter>
       </>
     ),
 
     biblioteca: (
       <>
+        <Chapter title="Colecciones y documentos">
         <Group title="Colecciones">
           <CollectionsPanel collections={collections ?? []} counts={perCollection} />
         </Group>
@@ -302,11 +319,14 @@ export function Settings() {
             onRemove={setRemoving}
           />
         </Group>
+        </Chapter>
 
+        <Chapter title="Datos">
         <Group title="Espacio">
           <StorageCard status={storage} documents={docCount} annotations={noteCount} />
         </Group>
         <BackupPanel />
+        </Chapter>
       </>
     ),
   }
@@ -326,10 +346,11 @@ export function Settings() {
 
   const content = (
     <>
-      {/* Los grupos se reparten en columnas según el ancho del panel, no de la
+      {/* Cada capítulo es una columna, según el ancho del panel y no de la
           ventana: una en tablet y teléfono, dos y tres cuando el escritorio
-          da para ello. Ningún grupo se parte entre columnas. */}
-      <div className="@[1040px]:columns-2 @[1560px]:columns-3 gap-x-12 [&>*]:mb-7 [&>*]:break-inside-avoid [&>*:last-child]:mb-0">
+          da para ello. El canalón es ancho para que las columnas no se lean
+          como una sola rejilla. */}
+      <div className="grid grid-cols-1 items-start gap-x-16 gap-y-12 @[1040px]:grid-cols-2 @[1560px]:grid-cols-3">
         {panes[current]}
       </div>
       {removingDocs.length > 0 ? (

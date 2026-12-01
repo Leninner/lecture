@@ -16,7 +16,7 @@ export function GestureSettings() {
 
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 className="eyebrow">Leer con señas</h2>
+      <h4 className="eyebrow">Leer con señas</h4>
 
       <div className="grid grid-cols-4 gap-2">
         {SIGN_LABELS.map((l) => (

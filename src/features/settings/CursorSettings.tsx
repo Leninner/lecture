@@ -16,7 +16,7 @@ import { OptionList } from './OptionTiles'
 
 const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="flex flex-col gap-2.5">
-    <h2 className="eyebrow">{title}</h2>
+    <h4 className="eyebrow">{title}</h4>
     {children}
   </section>
 )
